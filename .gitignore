@@ -5,3 +5,12 @@
 node_modules/
 .DS_Store
 Aurora-Tien-do-*.json
+
+.wrangler/
+.dev.vars*
+Kich-hoat-*.html
+*activation*.html
+cloud/public/*
+!cloud/public/office.html
+!cloud/public/office.css
+!cloud/public/office.js

@@ -17,8 +17,8 @@
 </svg>
 <header><nav>
 <a class="brand" href="./index.html" aria-label="Trang chủ Aurora AI"><svg width="41" height="40" viewBox="0 0 48 44"><path fill="#69f2cf" stroke="none" d="m5 39 16-34q2-4 5 0l16 34-10-4-9-21-8 19Z"/><path stroke="#73b9ff" stroke-width="3" d="M11 27C-12 47 29 30 42 14q6-8-9-2"/><circle cx="39" cy="18" r="3" fill="white" stroke="none"/></svg>AURORA <span>AI</span></a>
-<div class="links"><a class="here" href="#explore">Khám phá</a><a href="#journey">Hành trình</a><button data-help>Hướng dẫn</button></div>
-<a class="chat" href="./aurora.html#zalo"><svg><use href="#chat"/></svg>Zalo Bot</a>
+<div class="links"><a class="here" href="#explore">Khám phá</a><a href="#office">Văn phòng</a><a href="#journey">Hành trình</a><button data-help>Hướng dẫn</button></div>
+<a class="chat" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot"><svg><use href="#chat"/></svg>Zalo Bot</a>
 </nav></header>
 <main>
 <section class="hero">
@@ -32,21 +32,37 @@
 <div class="slides"><button class="sel" aria-label="Thành phố" aria-pressed="true"></button><button aria-label="Trực thăng" aria-pressed="false"></button><button aria-label="Trạm Selene" aria-pressed="false"></button></div>
 <div class="arrows"><button id="prev" aria-label="Cảnh trước"><svg><use href="#arrow"/></svg></button><button id="next" aria-label="Cảnh tiếp"><svg><use href="#arrow"/></svg></button></div>
 </section>
-<section id="explore"><div class="title"><h2>Khám phá Aurora</h2><a href="aurora.html#hub">Trung tâm điều hành<svg><use href="#arrow"/></svg></a></div>
+<div class="quick"><a class="focal" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office">Văn phòng 24/7</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop">Đặt đơn từ xa</a><a href="./aurora.html#team">Nhân sự</a><a href="./aurora.html#data">Bản lưu</a></div><section id="explore"><div class="title"><h2>Khám phá Aurora</h2><a href="aurora.html#hub">Trung tâm điều hành</a></div>
 <div class="cards">
-<a href="aurora.html#factory"><img src="assets/build.webp" alt=""><span>01 &nbsp; / &nbsp; CÔNG NGHIỆP</span><b>Xưởng chế tạo</b><svg><use href="#out"/></svg></a>
-<a href="aurora.html#heli"><img src="assets/heli.webp" alt=""><span>02 &nbsp; / &nbsp; TIẾP VẬN</span><b>Trực thăng</b><svg><use href="#out"/></svg></a>
-<a href="aurora.html#pad"><img src="assets/launch.webp" alt=""><span>03 &nbsp; / &nbsp; VỆ TINH</span><b>Trạm AU 07</b><svg><use href="#out"/></svg></a>
-<a href="aurora.html#moon"><img src="assets/moon.webp" alt=""><span>04 &nbsp; / &nbsp; MẶT TRĂNG</span><b>Trạm Selene</b><svg><use href="#out"/></svg></a>
+<a href="aurora.html#factory"><img src="assets/build.webp" alt=""><span>CÔNG NGHIỆP</span><b>Xưởng chế tạo</b></a>
+<a href="aurora.html#heli"><img src="assets/heli.webp" alt=""><span>TIẾP VẬN</span><b>Trực thăng</b></a>
+<a href="aurora.html#pad"><img src="assets/launch.webp" alt=""><span>VỆ TINH</span><b>Trạm AU 07</b></a>
+<a href="aurora.html#moon"><img src="assets/moon.webp" alt=""><span>MẶT TRĂNG</span><b>Trạm Selene</b></a>
 </div></section>
-<section id="journey"><div class="title"><h2>Hành trình của bạn</h2><a href="aurora.html#data">Bản lưu<svg><use href="#arrow"/></svg></a></div>
+<section id="office">
+<div class="officeArt"><img src="./assets/hq.webp" alt="Phòng họp và các nhóm đang làm việc tại tầng bốn trụ sở Aurora"><a href="aurora.html#hq">Vào tầng 4</a></div>
+<div class="officeText"><span>VĂN PHÒNG TRỰC TUYẾN</span><h2>Giao việc ngay từ Zalo</h2>
+<p>Chọn người phụ trách, đặt hạn và xem kết quả trên điện thoại. Đơn sản xuất trực tuyến vẫn chạy khi bạn đã đóng trang.</p>
+<div class="workLinks"><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office">Bảng công việc</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop">Đặt sản xuất</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=report">Báo cáo</a></div>
+<div class="topic"><button data-info="0" class="on">Giao việc</button><button data-info="1">Sản xuất</button><button data-info="2">Duyệt</button></div>
+<div id="example"><button id="copy" aria-label="Sao chép lệnh">Sao chép</button><code id="command">/viec Kiểm tra trạm | Thu Hà</code><p id="how">Bot trả về mã việc. Nhắn /nhan kèm mã để bắt đầu.</p></div>
+</div>
+</section>
+<section id="details"><div class="title"><h2>Đội ngũ và nhiệm vụ</h2><a href="./aurora.html#team">96 nhân sự</a></div>
+<div class="dept"><img id="scene" loading="lazy" src="./assets/room.webp" alt="Cuộc họp trong trụ sở Aurora"><div>
+<div class="topic"><button class="on" data-zone="0">Trụ sở</button><button data-zone="1">Sân bay</button><button data-zone="2">Selene</button></div>
+<h3 id="area">Tám tầng hoạt động</h3><p id="body">Thăm phòng họp, xem nhân viên làm việc và giao nhiệm vụ theo chuyên môn. Trò chuyện với từng người bằng bảng nhân sự.</p>
+<a class="play" id="visit" href="./aurora.html#hq">Tham quan trụ sở</a>
+</div></div></section>
+
+<section id="journey"><div class="title"><h2>Hành trình của bạn</h2><a href="aurora.html#data">Bản lưu</a></div>
 <div class="progress"><a class="badge" href="aurora.html#badges"><svg><use href="#award"/></svg><div><b id="badges">0 / 9</b> Huy hiệu<div class="bar"><i id="fill"></i></div></div></a>
 <a href="aurora.html#flight"><strong id="flight">0</strong> Chuyến bay</a>
 <a href="aurora.html#heli"><strong id="supply">0</strong> Lượt tiếp vận</a>
 <a href="aurora.html#pad"><strong id="orbit">0</strong> Vệ tinh</a>
 <a href="aurora.html#moon"><strong id="bases">0 / 3</strong> Công trình Selene</a>
 </div></section>
-<section class="short"><a href="aurora.html#job">Giao việc</a><a href="aurora.html#flight">Bay ngắm cảnh</a><a href="aurora.html#pilot">Lái máy bay</a><a href="aurora.html#statue">Tượng Lê Trung Hiếu</a><a href="aurora.html#more">Tất cả lối tắt</a></section>
+<section class="short"><a href="aurora.html#job">Giao việc trong 3D</a><a href="aurora.html#flight">Bay ngắm cảnh</a><a href="aurora.html#pilot">Lái máy bay</a><a href="aurora.html#statue">Tượng Lê Trung Hiếu</a><a href="aurora.html#more">Tất cả lối tắt</a></section>
 </main>
 <footer><span>AURORA AI &nbsp;·&nbsp; <span id="cache">Manchester &amp; Selene</span></span><button data-help>Trợ giúp</button></footer>
 <dialog id="help"><form method="dialog"><h2>Bắt đầu khám phá</h2><button aria-label="Đóng">×</button></form>
@@ -54,6 +70,6 @@
 <details><summary>Điều khiển trực thăng</summary><p>Giữ Lên để cất cánh rồi dùng Tiến và hai phím xoay. Đến bãi H thì nhả Tiến và giữ Hạ. Tự giao hàng sẽ lái cả chuyến đi và về. Phím C đổi góc nhìn.</p></details>
 <details><summary>Du hành và xây trạm</summary><p>Chọn Trạm Selene để đặt vé bằng tiền trong trò chơi. Đến nơi, chọn Xuống tàu để đi bộ. Mở rộng cho phép giao việc cho ba đội và xây ba công trình.</p></details>
 <details><summary>Chuyển tiến độ</summary><p>Vào Bản lưu để tải hoặc nhập tệp JSON. Trình duyệt giữ dữ liệu theo từng địa chỉ web. Chuyển máy hoặc mở bản trên máy tính cần nhập lại bản lưu.</p></details>
-<details><summary>Zalo Bot</summary><p>Bản web công khai có phần thử lệnh. Để ghép nối thật, chạy Start-Aurora.cmd trong gói đầy đủ trên Windows với Node.js 22 trở lên, rồi chọn Zalo Bot. Chỉ nhập Bot Token trên trang cục bộ này.</p></details>
+<details><summary>Zalo Bot và văn phòng 24/7</summary><p>Chủ văn phòng mở tệp kích hoạt riêng trên thiết bị tin cậy. Trong thẻ Zalo Bot, nhập token và gửi mã ghép đến bot bằng tin nhắn riêng. Nhắn /web để đăng nhập trên điện thoại. Đơn trực tuyến chạy trên Cloudflare. Chọn Vào 3D trong văn phòng để nhận thành phẩm.</p><p>Trang GitHub và trang Cloudflare lưu mô hình riêng. Để chuyển thành phố, dùng Dữ liệu để xuất và nhập bản lưu JSON. Chế độ thử không gửi tin thật.</p></details>
 </dialog>
 </body></html>

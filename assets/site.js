@@ -37,3 +37,38 @@ addEventListener('pageshow',draw);addEventListener('storage',draw)
 if('serviceWorker'in navigator&&location.protocol!=='file:'&&location.hostname!=='127.0.0.1'){
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>byId('cache').textContent='Sẵn sàng ngoại tuyến').catch(()=>{})
 }
+
+const activities=[
+ ['/viec Kiểm tra trạm | Thu Hà','Bot trả về mã việc. Nhắn /nhan kèm mã để bắt đầu.'],
+ ['/maybay','Đơn được xử lý trên máy chủ. Nhắn /trangthai để kiểm tra tiến độ.'],
+ ['/duyet 12','Thay 12 bằng mã việc đang chờ duyệt. Dùng /tralai nếu cần sửa.']
+]
+const departments=[
+ ['room','Tám tầng hoạt động','Thăm phòng họp, xem nhân viên làm việc và giao nhiệm vụ theo chuyên môn. Trò chuyện với từng người bằng bảng nhân sự.','Tham quan trụ sở','hq'],
+ ['heli','Đội bay Aurora','Theo dõi động tác lắp ráp, cất cánh từ bãi H và giao hàng tại bệnh viện. Bạn có thể tự lái hoặc giao chuyến bay cho hệ thống.','Mở bãi H','heli'],
+ ['moon','Sáu thành viên trên Selene','Đi bộ đến trạm, ghé phòng thí nghiệm và phân công từng đội xây trạm liên lạc, vườn sinh thái hoặc nhà mẫu đá.','Đặt vé khứ hồi','moon']
+]
+function tabs(key,select){
+ const controls=document.querySelectorAll('[data-'+key+']')
+ controls.forEach((btn,i)=>{btn.setAttribute('aria-pressed',i===0);btn.onclick=()=>{
+  controls.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
+  select(i)
+ }})
+}
+tabs('info',i=>{
+ byId('command').textContent=activities[i][0]
+ byId('how').textContent=activities[i][1]
+})
+tabs('zone',i=>{
+ const [pic,title,body,btn,id]=departments[i]
+ byId('scene').src='assets/'+pic+'.webp';byId('scene').alt=title;byId('area').textContent=title;byId('body').textContent=body
+ byId('visit').textContent=btn;byId('visit').href='aurora.html#'+id
+})
+byId('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(byId('command').textContent);byId('copy').textContent='Đã chép'}catch{byId('copy').textContent='Chọn lệnh'}
+ setTimeout(()=>byId('copy').textContent='Sao chép',2100)
+}
+if(location.hostname==='127.0.0.1'){
+ document.querySelector('.chat').href='./aurora.html#zalo'
+ document.querySelector('.chat').lastChild.textContent='Zalo cục bộ'
+}

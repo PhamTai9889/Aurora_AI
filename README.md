@@ -1,6 +1,6 @@
 # Aurora AI · Manchester và Selene
 
-[**Mở trang web**](https://phamtai9889.github.io/Aurora_AI/) · [Vào thành phố 3D](https://phamtai9889.github.io/Aurora_AI/aurora.html) · [Tải gói đầy đủ](https://github.com/PhamTai9889/Aurora_AI/archive/refs/heads/main.zip)
+[**Văn phòng 24/7**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) · [**Mở trang web**](https://phamtai9889.github.io/Aurora_AI/) · [Vào thành phố 3D](https://phamtai9889.github.io/Aurora_AI/aurora.html) · [Tải gói đầy đủ](https://github.com/PhamTai9889/Aurora_AI/archive/refs/heads/main.zip)
 
 ![Máy bay trên thành phố Aurora](assets/jet.webp)
 
@@ -13,14 +13,61 @@ Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng,
 - **Trong thành phố** nhấn logo AURORA hoặc phím J để mở Trung tâm Aurora. Chọn đồ họa nhẹ, lưu ảnh PNG, xem chín huy hiệu hoặc tìm lối tắt. Phím L chuyển giữa ban ngày, hoàng hôn, ban đêm và tự động. Nút #7 mở tượng Lê Trung Hiếu.
 - **Đổi thiết bị** vào AURORA → Dữ liệu → Tải bản lưu JSON ở nơi cũ rồi chọn Nhập bản lưu ở nơi mới. Web và máy chủ cục bộ lưu riêng.
 
-## Kết nối Zalo Bot trên máy tính
+## Điều hành trên điện thoại
 
-Trang GitHub Pages cung cấp nút **Zalo Bot** để thử lệnh trực tiếp trong mô hình. Các nút thử không gửi tin ra Zalo. Kết nối thật chạy trên máy tính qua máy chủ Node.js riêng ở địa chỉ vòng lặp. Không đặt token trong HTML, URL trang web, bản lưu hay kho Git.
+[Vào văn phòng 24/7](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) · [Kết nối Zalo Bot](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot) · [Mở thành phố nhận bàn giao](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#hub)
+
+Bảng công việc và quy trình duyệt lấy cảm hứng từ [3S Virtual Office](https://github.com/sogvu/3s-virtual-office). Khách có thể dùng thử với dữ liệu mẫu lưu trên trình duyệt. Chỉ tài khoản quản trị đã đăng nhập mới có quyền truy cập văn phòng riêng, thay đổi cài đặt hoặc gửi lệnh lên máy chủ.
+
+1. Chủ tài khoản Cloudflare mở tệp kích hoạt riêng trên thiết bị tin cậy. Bấm **Mở văn phòng riêng** trong vòng 24 giờ kể từ khi tạo. Mỗi liên kết chỉ dùng được một lần. Tệp này cấp quyền quản trị, giữ riêng và tránh đưa vào thư mục web, ZIP hoặc Git.
+2. Tạo một bot dành riêng cho Aurora qua [Zalo Bot Manager](https://docs.zaloplatforms.com/docs/BOT/create_bot). Nếu từng dùng máy chủ cục bộ, hãy dừng tiến trình đó trước. Trong văn phòng chọn **Zalo Bot → Nhập Bot Token**. Chọn chế độ báo tin rồi **Đăng ký webhook**. Chỉ nhập token trên đúng tên miền Cloudflare của bạn. Aurora giữ nguyên webhook nếu bot đang kết nối một dịch vụ khác.
+3. Nhắn riêng cho bot lệnh `/ghep` và mã 8 chữ số hiện trên màn hình trong vòng 3 phút. Người đầu tiên ghép đúng sẽ quản lý văn phòng qua Zalo. Khi thấy **Đã ghép**, chọn **Gửi tin thử**. Nếu hết hạn hãy tạo mã mới. Để đổi bot, chọn **Ngắt kết nối** trước.
+4. Nhắn `/web` cho bot để lấy mã đăng nhập một lần có hiệu lực 5 phút. Mở văn phòng trên điện thoại và bấm **Đăng nhập**. Phiên có hiệu lực tối đa 30 ngày. Đăng xuất khỏi web không làm dừng bot. Nếu chưa ghép Zalo mà đã đăng xuất, hãy cấp lại tệp kích hoạt bằng tài khoản Cloudflare.
+5. Nhắn `/tructhang` rồi đóng trang. Sau khoảng 11 giây, xem tin báo hoàn tất nếu đã bật báo tin. Nhắn `/trangthai` để kiểm tra. **Vào 3D** trên văn phòng để nhận thành phẩm. Đơn và báo cáo được xử lý bằng [Cloudflare Durable Objects và hẹn giờ](https://developers.cloudflare.com/durable-objects/api/alarms/). Máy tính có thể tắt. Thời điểm nhận tin phụ thuộc vào dịch vụ và hạn mức của Cloudflare và Zalo.
+
+| Nhắn bot riêng | Kết quả |
+| --- | --- |
+| `/viec Kiểm tra bãi đáp \| Minh Anh` | Tạo việc và nhận mã |
+| `/nhan 12`, `/xong 12 Đã kiểm tra` | Nhận việc và nộp kết quả. Thay 12 bằng mã việc |
+| `/duyet 12`, `/tralai 12` | Duyệt hoặc yêu cầu làm lại |
+| `/maybay`, `/tenlua` | Xếp đơn mô phỏng đến A1 hoặc AU 07, khoảng 53 giây mỗi đơn khi dây chuyền trống |
+| `/tructhang`, `/tiepvan` | Lắp trực thăng hoặc thực hiện chuyến tiếp vận |
+| `/ngay`, `/dem` | Đổi ánh sáng thành phố khi đồng bộ |
+| `/trangthai`, `/baocao`, `/trogiup` | Xem tiến độ, tổng hợp hoặc danh sách lệnh |
+| `/bat`, `/tat` | Bật hoặc tắt báo hoàn thành và nhắc hạn |
+| `/nhac 18`, `/huy` | Hẹn báo cáo hằng ngày lúc 18 giờ Việt Nam hoặc tắt cả báo cáo và báo tin |
+| `/web` | Lấy mã đăng nhập văn phòng |
+
+Trên web, chọn **Giao việc** để đặt hạn và mô tả bàn giao. Bảng có bộ lọc nhân sự, tìm kiếm và bốn bước từ chờ nhận đến hoàn tất. Người dùng thực hiện các bước duyệt việc. Đơn sản xuất tự chạy theo dây chuyền riêng. Bảng giữ tối đa 48 việc mở và 180 việc gần nhất. Nhật ký hiển thị 40 hoạt động gần nhất. Bảng đơn và bộ đếm dùng chung trên các thiết bị đăng nhập.
+
+Các chuyển động, chuyến bay, phóng vệ tinh và thám hiểm vẫn cần mở mô hình 3D. Thành phố 3D lưu riêng trên từng trình duyệt. Đơn trực tuyến được nhận một lần cho từng bản lưu khi mở mô hình trên **cùng tên miền Cloudflare** đã đăng nhập. Tên lửa chờ tới khi bệ trống. Để chuyển thành phố cũ từ GitHub Pages, hãy xuất JSON ở trang cũ và nhập trên Cloudflare. Lệnh trực tiếp trong mô hình vẫn chạy tại máy. Bản tải ngoại tuyến dùng được mô hình 3D và có lối tắt tới văn phòng khi có mạng.
+
+## Triển khai hoặc cập nhật máy chủ riêng
+
+Ứng dụng sử dụng một Cloudflare Worker và một Durable Object SQLite. GitHub Pages lưu trang giới thiệu và mô hình tĩnh. Khóa mã hóa nằm trong Worker Secrets. Bot Token được mã hóa trước khi lưu trên máy chủ. Webhook xác minh [tiêu đề bí mật của Zalo](https://docs.zaloplatforms.com/docs/BOT/webhook). Tên việc và kết quả được lưu trên Cloudflare và có thể xuất hiện trong báo cáo Zalo. Không nhập mật khẩu hoặc tài liệu nhạy cảm vào tên việc.
+
+- Dùng Node.js 22 trở lên và chạy các lệnh ở thư mục gốc của mã nguồn. Khi tự triển khai bản riêng, đặt tên Worker của bạn trong `cloud/wrangler.jsonc`, thay địa chỉ Worker trong `index.html`, `aurora.html` và `cloud/activate.mjs` bằng địa chỉ của bạn. Đăng nhập đúng tài khoản Cloudflare.
+- Nếu chỉ cập nhật bản đã cài, giữ nguyên tên Worker, tên đối tượng, cấu hình lưu trữ và khóa `AURORA_MASTER`. Chạy lại bước tạo tài nguyên và triển khai. Đẩy mã lên GitHub riêng lẻ không cập nhật máy chủ.
+
+```shell
+npm install --no-save wrangler@4.177.0
+npx wrangler login
+node cloud/build.mjs
+npx wrangler deploy --config cloud/wrangler.jsonc
+```
+
+Chỉ ở lần cài mới, chạy `node cloud/activate.mjs ../Kich-hoat-Aurora.html --first`. Tiện ích tạo khóa máy chủ nếu chưa có, tạo mã ngẫu nhiên và ghi tệp kích hoạt bên ngoài kho. Mã hết hạn sau 24 giờ, bot đã ghép vẫn chạy.
+
+Để cấp lại quyền truy cập, đăng nhập Wrangler bằng chính tài khoản chủ sở hữu và chạy `node cloud/activate.mjs ../Kich-hoat-Aurora-moi.html`. Liên kết chưa dùng trước đó sẽ hết hiệu lực. Khi mở liên kết mới, các phiên quản trị cũ bị đăng xuất. Không chia sẻ các tệp kích hoạt.
+
+## Zalo cục bộ tùy chọn
+
+Chế độ này dành cho người muốn chạy bot trên máy cá nhân. Chế độ thử trong mô hình chỉ minh họa lệnh. Để bot hoạt động cả khi tắt máy, dùng văn phòng Cloudflare ở trên. Không chạy hai chế độ cho cùng một bot.
 
 1. Cài [Node.js](https://nodejs.org/) 22 trở lên. Giải nén gói đầy đủ trên nhánh main. Không cần cài gói npm bổ sung.
 2. Trên Windows, mở **Start-Aurora.cmd** và giữ cửa sổ đó chạy. Trên macOS hoặc Linux, chạy `node bridge/server.mjs` tại thư mục dự án. Mở [trang cục bộ](http://127.0.0.1:4317/).
 3. Dùng một bot riêng được cấp qua Zalo Bot Manager theo [hướng dẫn tạo bot](https://docs.zaloplatforms.com/docs/BOT/create_bot). Nếu bot đang kết nối webhook, Aurora sẽ dừng ghép và giữ nguyên webhook. Không chạy thêm một bộ đọc tin khác trên cùng bot.
-4. Chọn **Zalo Bot** trên trang cục bộ. Nhập Bot Token trong ô bảo mật, nhấn **Kiểm tra và ghép nối**. Máy chủ cũng hỗ trợ biến môi trường `ZALO_BOT_TOKEN` nếu được cấu hình trước. Chỉ dùng máy tính cá nhân tin cậy. Các tiến trình khác có quyền trên máy có thể truy cập dịch vụ cục bộ.
+4. Chọn **Zalo cục bộ** trên trang cục bộ. Nhập Bot Token trong ô bảo mật, nhấn **Kiểm tra và ghép nối**. Máy chủ cũng hỗ trợ biến môi trường `ZALO_BOT_TOKEN` nếu được cấu hình trước. Chỉ dùng máy tính cá nhân tin cậy. Các tiến trình khác có quyền trên máy có thể truy cập dịch vụ cục bộ.
 5. Nhắn riêng lệnh ghép do Aurora hiển thị đến bot trong vòng 3 phút. Giữ mã ghép riêng tư. Tài khoản đầu tiên gửi đúng mã được ghép. Khi hiển thị **Đã ghép nối**, chọn **Gửi tin thử** nếu muốn. Thông báo tự động mặc định tắt, có thể bật riêng. Tin gửi dùng hạn mức Zalo.
 6. Để **một cửa sổ mô hình** hoạt động ở phía trước. Lệnh chưa xử lý hết hạn sau 60 giây. Nhấn **Ngắt kết nối** khi xong, dùng Ctrl+C để tắt máy chủ. Khởi động lại cần ghép lại. Nếu cấu hình qua biến môi trường, cần xóa biến ở nơi đã cấu hình khi không còn dùng.
 
@@ -35,9 +82,10 @@ Bot chỉ tiếp nhận các lệnh liệt kê, không thực thi mã, không đ
 
 ## Cấu trúc và kiểm thử
 
+- `cloud/` chứa máy chủ, giao diện văn phòng, bộ hẹn giờ và tiện ích triển khai. Máy chủ đăng ký [webhook qua API Zalo](https://docs.zaloplatforms.com/docs/BOT/apis/setWebhook).
 - `index.html`, `assets/` tạo trang chủ. `aurora.html` chứa bộ mô phỏng, âm thanh và tài nguyên 3D.
 - `sw.js`, `manifest.webmanifest`, hai biểu tượng PNG và `.nojekyll` phục vụ bản web. Khi thay tài nguyên, cập nhật phiên bản bộ nhớ đệm trong `sw.js`.
-- `bridge/`, `Start-Aurora.cmd` và `tests/` dành cho máy tính. Chạy `node --test tests/bot.test.mjs` để kiểm tra ghép bot với dữ liệu giả lập, không cần token.
+- `bridge/`, `Start-Aurora.cmd` và `tests/` dành cho máy tính. Chạy `node --test tests/bot.test.mjs tests/cloud.test.mjs` để kiểm tra ghép bot với dữ liệu giả lập, không cần token.
 - Khi triển khai lên kho khác, chọn nguồn xuất bản GitHub Pages tại thư mục gốc của nhánh chứa các tệp tĩnh theo [tài liệu GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Không cần chuyển máy chủ Zalo lên Pages.
 
 
@@ -80,5 +128,3 @@ Bản lưu gồm khu đã hoàn thành, ngân quỹ, trạng thái sản xuất,
 ## Dữ liệu kèm theo
 
 Mô hình, thư viện 3D, phông chữ và âm thanh của bản gốc đã được nhúng trong HTML. Chế độ **Quy tắc ngoại tuyến** xử lý các lệnh thông dụng. Chế độ Qwen tùy chọn cần mạng khi tải mô hình và thiết bị hỗ trợ WebGPU. ZIP không chứa máy chủ AI. Trước khi công khai, hãy kiểm tra quyền chia sẻ hình ảnh, chân dung, âm thanh và các tư liệu gốc.
-
-
