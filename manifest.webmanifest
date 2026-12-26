@@ -1,0 +1,26 @@
+{
+  "name": "Aurora AI · Manchester & Selene",
+  "short_name": "Aurora AI",
+  "lang": "vi",
+  "description": "Xây dựng thành phố, điều hành sân bay và khám phá Mặt Trăng.",
+  "display": "standalone",
+  "scope": "./",
+  "id": "./",
+  "start_url": "./",
+  "background_color": "#091a2c",
+  "theme_color": "#091a2c",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

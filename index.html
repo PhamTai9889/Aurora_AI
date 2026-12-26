@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aurora AI · Thành phố 3D</title>
+<meta name="description" content="Lắp ráp máy bay, lái trực thăng và đưa đoàn thám hiểm lên Mặt Trăng trong thành phố Aurora.">
+<meta name="theme-color" content="#07111d"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./assets/site.css"><script src="./assets/site.js" defer></script>
+</head><body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M22 11c0-5-4.5-9-10-9S2 6 2 11c0 2 .8 4.1 2 5.6L3 22l6-2.3Q22 21 22 11Z"/><path d="M8 11h.1M12 11h.1M16 11h.1" stroke-width="2.8"/></symbol>
+<symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-2 7 6-3 6 3-2-7M10 9l1.6 1.5L15 7"/></symbol>
+</svg>
+<header><nav>
+<a class="brand" href="./index.html" aria-label="Trang chủ Aurora AI"><svg width="41" height="40" viewBox="0 0 48 44"><path fill="#69f2cf" stroke="none" d="m5 39 16-34q2-4 5 0l16 34-10-4-9-21-8 19Z"/><path stroke="#73b9ff" stroke-width="3" d="M11 27C-12 47 29 30 42 14q6-8-9-2"/><circle cx="39" cy="18" r="3" fill="white" stroke="none"/></svg>AURORA <span>AI</span></a>
+<div class="links"><a class="here" href="#explore">Khám phá</a><a href="#journey">Hành trình</a><button data-help>Hướng dẫn</button></div>
+<a class="chat" href="./aurora.html#zalo"><svg><use href="#chat"/></svg>Zalo Bot</a>
+</nav></header>
+<main>
+<section class="hero">
+<img id="sky" src="assets/jet.webp" fetchpriority="high" alt="Máy bay Aurora bay trên thành phố">
+<div class="heroCopy">
+<div class="tag"><i></i><span id="tag">MANCHESTER &nbsp; / &nbsp; TRÁI ĐẤT</span></div>
+<h1 id="name">Aurora <em>3D</em></h1>
+<p id="desc">Điều hành thành phố, làm chủ bầu trời và xây trạm nghiên cứu trên Mặt Trăng.</p>
+<div class="actions"><a class="play" id="enter" href="aurora.html"><svg><use href="#play"/></svg><span>Vào thành phố</span></a><button class="guide" data-help><svg><use href="#book"/></svg>Hướng dẫn</button></div>
+</div>
+<div class="slides"><button class="sel" aria-label="Thành phố" aria-pressed="true"></button><button aria-label="Trực thăng" aria-pressed="false"></button><button aria-label="Trạm Selene" aria-pressed="false"></button></div>
+<div class="arrows"><button id="prev" aria-label="Cảnh trước"><svg><use href="#arrow"/></svg></button><button id="next" aria-label="Cảnh tiếp"><svg><use href="#arrow"/></svg></button></div>
+</section>
+<section id="explore"><div class="title"><h2>Khám phá Aurora</h2><a href="aurora.html#hub">Trung tâm điều hành<svg><use href="#arrow"/></svg></a></div>
+<div class="cards">
+<a href="aurora.html#factory"><img src="assets/build.webp" alt=""><span>01 &nbsp; / &nbsp; CÔNG NGHIỆP</span><b>Xưởng chế tạo</b><svg><use href="#out"/></svg></a>
+<a href="aurora.html#heli"><img src="assets/heli.webp" alt=""><span>02 &nbsp; / &nbsp; TIẾP VẬN</span><b>Trực thăng</b><svg><use href="#out"/></svg></a>
+<a href="aurora.html#pad"><img src="assets/launch.webp" alt=""><span>03 &nbsp; / &nbsp; VỆ TINH</span><b>Trạm AU 07</b><svg><use href="#out"/></svg></a>
+<a href="aurora.html#moon"><img src="assets/moon.webp" alt=""><span>04 &nbsp; / &nbsp; MẶT TRĂNG</span><b>Trạm Selene</b><svg><use href="#out"/></svg></a>
+</div></section>
+<section id="journey"><div class="title"><h2>Hành trình của bạn</h2><a href="aurora.html#data">Bản lưu<svg><use href="#arrow"/></svg></a></div>
+<div class="progress"><a class="badge" href="aurora.html#badges"><svg><use href="#award"/></svg><div><b id="badges">0 / 9</b> Huy hiệu<div class="bar"><i id="fill"></i></div></div></a>
+<a href="aurora.html#flight"><strong id="flight">0</strong> Chuyến bay</a>
+<a href="aurora.html#heli"><strong id="supply">0</strong> Lượt tiếp vận</a>
+<a href="aurora.html#pad"><strong id="orbit">0</strong> Vệ tinh</a>
+<a href="aurora.html#moon"><strong id="bases">0 / 3</strong> Công trình Selene</a>
+</div></section>
+<section class="short"><a href="aurora.html#job">Giao việc</a><a href="aurora.html#flight">Bay ngắm cảnh</a><a href="aurora.html#pilot">Lái máy bay</a><a href="aurora.html#statue">Tượng Lê Trung Hiếu</a><a href="aurora.html#more">Tất cả lối tắt</a></section>
+</main>
+<footer><span>AURORA AI &nbsp;·&nbsp; <span id="cache">Manchester &amp; Selene</span></span><button data-help>Trợ giúp</button></footer>
+<dialog id="help"><form method="dialog"><h2>Bắt đầu khám phá</h2><button aria-label="Đóng">×</button></form>
+<details open><summary>Lần đầu chơi</summary><p>Mở Xưởng chế tạo, chọn Chạy cả hai xưởng và theo dõi đơn hàng. Dùng 4× để chạy nhanh. Khi đã bàn giao, bạn có thể lên máy bay ở A1 hoặc đưa vệ tinh lên quỹ đạo tại AU 07.</p></details>
+<details><summary>Điều khiển trực thăng</summary><p>Giữ Lên để cất cánh rồi dùng Tiến và hai phím xoay. Đến bãi H thì nhả Tiến và giữ Hạ. Tự giao hàng sẽ lái cả chuyến đi và về. Phím C đổi góc nhìn.</p></details>
+<details><summary>Du hành và xây trạm</summary><p>Chọn Trạm Selene để đặt vé bằng tiền trong trò chơi. Đến nơi, chọn Xuống tàu để đi bộ. Mở rộng cho phép giao việc cho ba đội và xây ba công trình.</p></details>
+<details><summary>Chuyển tiến độ</summary><p>Vào Bản lưu để tải hoặc nhập tệp JSON. Trình duyệt giữ dữ liệu theo từng địa chỉ web. Chuyển máy hoặc mở bản trên máy tính cần nhập lại bản lưu.</p></details>
+<details><summary>Zalo Bot</summary><p>Bản web công khai có phần thử lệnh. Để ghép nối thật, chạy Start-Aurora.cmd trong gói đầy đủ trên Windows với Node.js 22 trở lên, rồi chọn Zalo Bot. Chỉ nhập Bot Token trên trang cục bộ này.</p></details>
+</dialog>
+</body></html>
