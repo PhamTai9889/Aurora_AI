@@ -7263,7 +7263,7 @@ const shiftNames=['Ban ngày','Hoàng hôn','Ban đêm','Tự động']
 function restoreAtlas(o={}){
  o=o||{}
  const num=(v,max=100000)=>Number.isInteger(v)?clamp(v,0,max):0
- return {rotor:Number.isFinite(o.rotor)?clamp(o.rotor,0,22):0,supply:num(o.supply),shift:num(o.shift,3),duties:num(o.duties,4095),trips:num(o.trips),flights:num(o.flights),sites:num(o.sites,15),low:typeof o.low==='boolean'?o.low:null,bases:[0,1,2].map(i=>Number.isFinite(o.bases?.[i])?clamp(o.bases[i]):0)}
+ return {cloud:cloudData(o.cloud),rotor:Number.isFinite(o.rotor)?clamp(o.rotor,0,22):0,supply:num(o.supply),shift:num(o.shift,3),duties:num(o.duties,4095),trips:num(o.trips),flights:num(o.flights),sites:num(o.sites,15),low:typeof o.low==='boolean'?o.low:null,bases:[0,1,2].map(i=>Number.isFinite(o.bases?.[i])?clamp(o.bases[i]):0)}
 }
 function atlasInherit(){
  const b=state.ticket
@@ -7361,7 +7361,7 @@ function zaHTML(){
  const tag=!local?'Thử lệnh':ready?'Đã ghép nối':stage==='pair'?'Đang ghép':stage==='checking'?'Đang kiểm tra':'Chưa kết nối'
  const top='<div id="za"><div class="zaHeading"><strong>Zalo Bot</strong><b>'+tag+'</b></div>'
  let main=''
- if(!local)main='<p>Dùng các nút bên dưới để thử lệnh ngay trên mô hình. Chế độ thử không gửi tin nhắn Zalo.</p><details><summary>Kết nối bot thật trên máy tính</summary><p>Giải nén gói Aurora AI, cài Node.js 22 trở lên và chạy <b>Start-Aurora.cmd</b>. Mở Zalo Bot trong cửa sổ vừa hiện. Dùng bot riêng được tạo từ Zalo Bot Manager.</p></details>'
+ if(!local)main='<p>Dùng các nút bên dưới để thử lệnh ngay trên mô hình. Chế độ thử không gửi tin nhắn Zalo.</p><div class="zaNav"><a href="'+cloudBase+'/office?tab=bot">Mở Zalo Cloud 24/7</a></div><details><summary>Kết nối bot thật trên máy tính</summary><p>Giải nén gói Aurora AI, cài Node.js 22 trở lên và chạy <b>Start-Aurora.cmd</b>. Mở Zalo Bot trong cửa sổ vừa hiện. Dùng bot riêng được tạo từ Zalo Bot Manager.</p></details>'
  else if(stage==='off'||stage==='checking')main='<p>Dùng một bot riêng từ Zalo Bot Manager. Kết nối chỉ hoạt động trên máy này. Token được giữ trong bộ nhớ đến khi ngắt hoặc dừng máy chủ.</p>'+(zaState.configured?'<p>Đã có token trong cấu hình máy chủ.</p>':'<label for="zaToken">Zalo Bot Token</label><input id="zaToken" type="password" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="400" placeholder="Nhập token của bot tại đây">')+btn('zaStart',stage==='checking'?'Đang kiểm tra…':'Kiểm tra và ghép nối','hubPrimary')+'<small>Chỉ nhập Bot Token. Không dùng mật khẩu, cookie hoặc mã OTP.</small>'
  else if(stage==='pair')main='<p>Nhắn lệnh sau trong cuộc trò chuyện riêng với <b id="zaName"></b> trong vòng 3 phút. Ai gửi đúng mã trước sẽ có quyền điều khiển.</p><code id="zaCode"></code><div class="zaRow">'+btn('zaCopy','Sao chép lệnh')+btn('zaStop','Hủy ghép')+'</div>'
  else main='<p><b id="zaName"></b> · <span id="zaCount"></span> tin đã gửi trong phiên. Chỉ nhận tin nhắn riêng từ tài khoản đã ghép.</p><div class="zaRow">'+btn('zaTest','Gửi tin thử','hubPrimary')+btn('zaStop','Ngắt kết nối')+'</div>'+btn('zaNotify',zaState.alerts?'Tắt thông báo tự động':'Bật thông báo tự động')+'<small>Thông báo gồm bàn giao, chuyến bay và nhiệm vụ Selene. Tin gửi qua bot tính vào hạn mức Zalo.</small>'
@@ -7448,13 +7448,104 @@ async function zaPulse(){
   if(next.command)zaRun(next.command)
  }catch{zaReachable=false;if($('za')){zaNote='Kiểm tra lại máy chủ cục bộ.';zaLabels()}}
 }
+// Cloud orders run independently and completed assets are imported once per save.
+const cloudBase='https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev'
+const isCloud=location.origin===cloudBase
+let lastCloud=null,readingCloud=false
+function cloudData(raw={}){
+ const r=raw||{},num=k=>Number.isSafeInteger(r[k])&&r[k]>=0?r[k]:0
+ return {world:typeof r.world==='string'?r.world.slice(0,48):'',plane:num('plane'),rocket:num('rocket'),supply:num('supply'),heli:num('heli'),lightAt:num('lightAt'),waiting:num('waiting')}
+}
+function cloudNav(){
+ return '<div class="zaNav"><a href="'+cloudBase+'/office">Văn phòng 24/7</a><a href="'+cloudBase+'/office?tab=bot">Zalo Cloud</a></div><small id="cloudLabel" style="display:block;color:#99c2d4;margin-top:8px;line-height:1.5;font-size:13px"></small>'
+}
+function cloudLabel(){
+ if(!$('cloudLabel'))return
+ const state=lastCloud
+ let msg=isCloud?'Đang kết nối văn phòng…':'Để nhận thành phẩm trực tuyến, mở Văn phòng 24/7 và chọn Vào 3D.'
+ if(state===false)msg='Đăng nhập Văn phòng 24/7 để đồng bộ.'
+ else if(state?.error)msg='Đang ngoại tuyến. Thành phố vẫn hoạt động.'
+ else if(state?.counts){
+  const names={heli:'Trực thăng',plane:'Máy bay',supply:'Tiếp vận',rocket:'Tên lửa'}
+  msg='Đã đồng bộ · '+(state.active?.map(j=>names[j.kind]+' '+Math.max(0,Math.round((j.end-state.now)/1000))+' giây').join(' · ')||'Không có đơn đang chạy')
+  if(atlas.cloud.waiting)msg+=' · '+atlas.cloud.waiting+' tên lửa chờ bệ trống'
+ }
+ setText('cloudLabel',msg)
+ if(!state?.counts)return
+ const update=(action,text)=>{
+  const node=document.querySelector('#hub [data-act="'+action+'"] small')
+  if(node)node.textContent=text
+ }
+ document.querySelectorAll('#hub [data-act="hubLight"]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.id)===atlas.shift))
+ update('hubLine',(fab.filter(fabIsMoving).length+(state.active?.length||0))+' đơn hoạt động')
+ if(atlas.rotor>=22)update('rotor',atlas.supply+' chuyến tiếp vận')
+ if(fab[0].delivered>0){
+  update('hubFlight','Tự động từ A1')
+  update('hubPilot','Đã giao '+fab[0].delivered+' máy bay')
+ }
+ if(fab[1].phase===2)update('hubPad','Đã có tên lửa trên bệ')
+}
+function receiveOnline(v){
+ if(!v||!v.counts||typeof v.world!=='string'||importing)return
+ const c=atlas.cloud
+ if(c.world!==v.world)Object.assign(c,cloudData({world:v.world}))
+ const num=k=>Number.isSafeInteger(v.counts[k])?Math.max(0,Math.min(v.counts[k]-c[k],100000)):0
+ const a=fab[0],r=fab[1],notes=[]
+ let dirty=false
+ if(v.lightAt>c.lightAt&&[0,2].includes(v.light)){
+   atlas.shift=v.light;c.lightAt=v.lightAt;dirty=true
+ }
+ if(num('plane')&&[0,2].includes(a.phase)){
+  const n=num('plane');a.phase=2;a.t=0;a.num+=n;a.delivered+=n;c.plane+=n
+  dirty=true;notes.push(n+' máy bay tới A1')
+ }
+ if(num('rocket')){const n=num('rocket');c.rocket+=n;c.waiting+=n;dirty=true}
+ if(c.waiting&&[0,7].includes(r.phase)&&!r.queue){
+  r.phase=2;r.t=0;r.num++;r.delivered++;r.hold=false;c.waiting--;dirty=true;notes.push('Tên lửa tới AU 07')
+ }
+ if((num('heli')||num('supply'))&&!aviation?.rotor){
+  const supplied=num('supply')
+  c.heli+=num('heli');c.supply+=supplied;atlas.supply+=supplied;atlas.rotor=22;dirty=true
+  notes.push(supplied?'Hoàn thành '+supplied+' chuyến tiếp vận':'AU-H01 đã sẵn sàng')
+ }
+ if(dirty){
+  if(notes.length){
+   record('Văn phòng · '+notes.join(' · '),5);toast(notes.join(' · '))
+   if(elDialog.open&&elDialog.querySelector('.fOrder'))fabOrders()
+  }
+  saveCity()
+ }
+}
+async function cloudPoll(){
+ if(!isCloud||readingCloud||document.hidden)return
+ readingCloud=true
+ try{
+  const response=await fetch('/api/sync',{cache:'no-store',signal:AbortSignal.timeout(8000)})
+  if(!response.ok)throw Error()
+  const v=await response.json()
+  lastCloud=v.login===false?false:v
+  receiveOnline(lastCloud)
+ }catch{lastCloud={error:true}}
+ finally{readingCloud=false;cloudLabel()}
+}
+function startCloud(){
+ if(!isCloud)return
+ cloudPoll()
+ setInterval(()=>{if(lastCloud!==false)cloudPoll()},9000)
+ window.addEventListener('pageshow',cloudPoll)
+ document.addEventListener('visibilitychange',cloudPoll)
+}
+
 function zaInit(){
+ startCloud()
  if(zaLocal)zaPulse()
  elDialog.addEventListener('close',()=>{if(!elDialog.open&&$('zaToken'))$('zaToken').value=''})
  if(zaLocal)setInterval(zaPulse,2200);else elDialog.addEventListener('close',()=>{if(!elDialog.open)zaOrder=null})
  const action=({hub:'hubOpen',zalo:'zaOpen',heli:'rotor',moon:'ticket',factory:'fabOrders',pad:'fabPort',flight:'hubFlight',pilot:'boardPlane',job:'compose',statue:'statueFocus',more:'hubMore'})[location.hash.slice(1)]
  if(location.hash==='#data')opsOpen(2)
  else if(location.hash==='#badges')opsOpen(1)
+ else if(location.hash==='#hq')enterFloor(10,4)
+ else if(location.hash==='#team')showCompany()
  else if(typeof action==='string')handle(action,-1)
  if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
@@ -7488,7 +7579,8 @@ function opsOpen(tab=0){
   html='<h3>Chuyển tiến độ sang thiết bị khác</h3><p>Sao lưu thành phố đã xây, ngân quỹ, đơn sản xuất, huy hiệu, trạm Selene và vé hiện tại. Bản sao không gồm hội thoại, lệnh xây dở hoặc vị trí đang lái.</p>'+
    '<div class="hubData">'+opButton('hubSave',icon('download',17)+'Tải bản lưu JSON','hubPrimary')+opButton('hubLoad',icon('history',17)+'Nhập bản lưu')+(undo?opButton('hubUndo','Khôi phục trước lần nhập gần nhất'):'')+'</div><input type="file" id="hubFile" accept=".json,application/json" hidden><p id="hubStatus" role="status">Bản lưu nằm trên trình duyệt này. Hãy tải một bản trước khi xóa dữ liệu trình duyệt.</p><div class="hubFoot">'+opButton('hubHistory',icon('history',15)+'Nhật ký')+opButton('hubManual',icon('help-circle',15)+'Hướng dẫn')+'</div>'
  }
- modal('Trung tâm Aurora','<div id="hub">'+(tab===2?'':hero)+'<div class="hubTabs">'+nav+'</div>'+html+'<div class="zaNav">'+btn('zaOpen',icon('bot',17)+'Zalo Bot')+"<a href=\"./index.html\">Trang chủ</a>"+'</div></div>')
+ modal('Trung tâm Aurora','<div id="hub">'+(tab===2?'':hero)+'<div class="hubTabs">'+nav+'</div>'+html+cloudNav()+'<div class="zaNav">'+btn('zaOpen',icon('bot',17)+(zaLocal?'Zalo cục bộ':'Thử lệnh'))+"<a href=\"./index.html\">Trang chủ</a>"+'</div></div>')
+ cloudLabel();cloudPoll()
  if($('hubFile'))$('hubFile').onchange=async e=>{
   const file=e.target.files[0]
   if(!file)return
