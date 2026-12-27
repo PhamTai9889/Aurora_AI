@@ -1,15 +1,15 @@
-import {setupTeam,memberPicker,detailsFor} from './team.js?v=5'
+import {setupTeam,memberPicker,detailsFor} from './team.js?v=6'
 import {directory,floors} from './staff.js'
-import {fresh,apply,view,tick,stages,kinds,templates,stock,balance,paid,ready,dateAt,VN,safeURL} from './jobs.js?v=5'
+import {fresh,apply,view,tick,stages,kinds,templates,stock,balance,paid,ready,dateAt,VN,safeURL} from './jobs.js?v=6'
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const df=(v,date=false)=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',...(date?{day:'2-digit',month:'2-digit'}:{})}).format(v)
 const button=(a,t,id='',c='')=>'<button type="button" data-op="'+a+'" data-id="'+id+'" class="'+c+'">'+t+'</button>'
 const field=(s,label,html)=>'<label for="'+s+'">'+label+'</label>'+html
 const sections=[
- ['Cá nhân',['today','review','mine','chat']],
+ ['Không gian làm việc',['overview','today','review','mine','chat']],
  ['Dự án',['projects','board','calendar','outputs']],
- ['Công ty',['overview','report','feed','people','accounts','flows']],
+ ['Công ty',['report','feed','people','accounts','flows']],
  ['Vận hành',['shop','stock','handover','cash','bot','city']]
 ]
 const title={accounts:'Tài khoản',stock:'Kho hàng',handover:'Bàn giao',cash:'Sổ thu chi',today:'Hôm nay',review:'Chờ tôi duyệt',chat:'Chat nội bộ',mine:'Việc của tôi',projects:'Dự án',board:'Công việc',calendar:'Lịch đăng kênh',outputs:'Thành phẩm',overview:'Tổng quan',report:'Báo cáo',feed:'Bảng tin',people:'Nhân sự',flows:'Quy trình',shop:'Xưởng sản xuất',bot:'Zalo Bot',city:'Văn phòng 3D'}
@@ -44,7 +44,7 @@ const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+strokes[k]+
 
 const errors={stale:'Bài đã thay đổi. Hãy tải lại trước khi duyệt.',cancelled:'Đã giữ nguyên người nhận.',denied:'Bạn không có quyền thực hiện thao tác này.',account:'Hãy chọn tài khoản đang hoạt động.',authExpired:'Phiên đăng nhập đã hết hạn.',capacity:'Sổ đã đạt giới hạn lưu trữ.',quantity:'Số lượng phải là số nguyên từ 1 đến 100.000.',stock:'Tồn khả dụng không đủ. Kiểm tra các phiếu đang giữ hàng.',debt:'Số tiền vượt phần còn phải thu hoặc phiếu chưa giao.',recipient:'Cần tên người nhận.',amount:'Hãy nhập số tiền nguyên hợp lệ bằng đồng Việt Nam.',duplicate:'Tên mặt hàng trống hoặc đã có trong kho.',url:'Chỉ nhận liên kết HTTPS hợp lệ, tối đa 560 ký tự.',missing:'Dự án đã thay đổi. Hãy tải lại.',auth:'Phiên đã hết hạn. Nhắn /web cho bot để đăng nhập lại.',code:'Mã không đúng, đã dùng hoặc đã hết hạn.',existing:'Bot đang có webhook khác. Dùng bot riêng cho Aurora để giữ cấu hình cũ.',network:'Không kết nối được Zalo. Kiểm tra mạng và thử lại.',rejected:'Zalo từ chối yêu cầu. Hãy kiểm tra Bot Token và quyền sử dụng API.',invalid:'Không xử lý được. Hãy tải lại và kiểm tra trạng thái.',token:'Nhập đúng Bot Token do Zalo Bot Manager cấp.',unverified:'Zalo chưa xác minh webhook. Vui lòng thử kết nối lại.',busy:'Bot đã được cấu hình. Ngắt bot cũ trước khi đổi.',full:'Đã có 48 việc đang mở. Hãy duyệt bớt việc.',phase:'Bước này đã thay đổi. Hãy tải lại bảng.',title:'Hãy nhập nội dung công việc.',due:'Hạn phải trong 366 ngày tới, theo giờ Việt Nam.',pending:'Máy chủ đang kiểm tra bot. Thử lại sau một lát.',offline:'Chưa kết nối được máy chủ. Hãy thử lại.'}
 const demoKey='aurora.office.trial.3'
-let demo,live=false,tab='today',s,offset=0,query='',team='',noticeTimer,onSubmit,pending=false,loading=false,refreshId=0
+let demo,live=false,tab='overview',s,offset=0,query='',team='',noticeTimer,onSubmit,pending=false,loading=false,refreshId=0
 const fragment=new URLSearchParams(location.hash.slice(1))
 let claim=fragment.get('claim'),invitation=fragment.get('join')
 fragment.delete('claim');fragment.delete('join')
@@ -118,10 +118,10 @@ const acceptReady=()=>active().filter(p=>tasks(p).every(j=>j.closed))
 const teams=()=>[...new Set([...s.jobs.map(j=>j.team),...directory.map(a=>a[0]),'Điều phối','Xưởng 04','Xưởng 06','Tổ tiếp vận'])]
 const byDue=(a,b)=>Number(!!b.urgent)-Number(!!a.urgent)||(a.due||Infinity)-(b.due||Infinity)||b.id-a.id
 const outURL=j=>j.url?'<a class="plain" href="'+esc(safeURL(j.url))+'" rel="noopener noreferrer" target="_blank">Mở liên kết ↗</a>':''
-let layout='kanban',personQ='',floor=0,sidebarOpen=false,chatProject=0,outputQuery='',prodFilter=0,calDay='',month='',selected=Number(new URLSearchParams(location.search).get('id'))||0,myTeam=''
+let stageFilter='',layout='kanban',personQ='',floor=0,sidebarOpen=false,chatProject=0,outputQuery='',prodFilter=0,calDay='',month='',selected=Number(new URLSearchParams(location.search).get('id'))||0,myTeam=''
 const shortcut=key=>'<button data-tab="'+key+'" type="button">'+ico(key)+'<span>'+title[key]+'</span><b></b></button>'
 $('tabs').innerHTML=sections.map(([label,keys])=>'<div class="sec">'+label+'</div>'+keys.map(shortcut).join('')).join('')
-$('dock').innerHTML=shortcut('today')+shortcut('projects')+'<button id="createMobile" aria-label="Tạo mới">'+ico('add')+'</button>'+shortcut('review')+'<button id="moreMenu">'+ico('menu')+'Menu</button>'
+$('dock').innerHTML=shortcut('overview')+shortcut('projects')+'<button id="createMobile" aria-label="Tạo mới">'+ico('add')+'</button>'+shortcut('review')+'<button id="moreMenu">'+ico('menu')+'Menu</button>'
 $('hamb').innerHTML=ico('menu')
 $('lookup').innerHTML=ico('search')+'<span>Tìm dự án, công việc, nhân sự…</span><kbd>Ctrl K</kbd>'
 function drawer(on){
@@ -149,7 +149,7 @@ function searchAll(){
 $('term').oninput=searchAll;$('lookup').onclick=showFind;$('exitSearch').onclick=()=>$('finder').close()
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&sidebarOpen)drawer(false)
- if(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)&&!$('box').open){e.preventDefault();showFind()}
+ if(!document.querySelector('dialog[open]')&&!document.body.classList.contains('employee')&&e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)&&!$('box').open){e.preventDefault();showFind()}
 })
 function demoExtras(d){
  if(d.example)return
@@ -240,7 +240,7 @@ function timers(){
  }
 }
 function lanes(){
- const rows=s.jobs.filter(j=>(!team||team===j.team)&&(/^#\d+$/.test(query)?'#'+j.id===query:includes([j.title,j.team,j.note,proc(j.project)?.title,'#'+j.id].join(' '),query)))
+ const rows=s.jobs.filter(j=>(!stageFilter||(stageFilter==='open'?!j.closed:stageFilter==='late'?late(j):j.phase===+stageFilter))&&(!team||team===j.team)&&(/^#\d+$/.test(query)?'#'+j.id===query:includes([j.title,j.team,j.note,proc(j.project)?.title,'#'+j.id].join(' '),query)))
  $('lanes').className=layout==='kanban'?'board':layout==='list'?'duo':'card'
  if(layout!=='kanban'){
   $('lanes').innerHTML=layout==='list'?(rows.map(item).join('')||blank('Không có việc phù hợp')):extraViews(rows)
@@ -248,13 +248,14 @@ function lanes(){
  }
  $('lanes').innerHTML=stages.map((name,i)=>{
   const subset=rows.filter(j=>j.phase===i)
-  return '<section class="lane" style="--tone:'+['#93bde8','#70e3fa','#ffcc82','#79f3d0'][i]+'"><h2>'+name+'<span>'+subset.length+'</span></h2>'+(subset.map(item).join('')||'<p>Chưa có việc</p>')+'</section>'
+  return '<section class="lane" style="--tone:'+['#425d81','#533fb3','#9a5300','#02745c'][i]+'"><h2>'+name+'<span>'+subset.length+'</span></h2>'+(subset.map(item).join('')||'<p>Chưa có việc</p>')+'</section>'
  }).join('');timers()
 }
 function board(){
  const teams=[...new Set(s.jobs.map(j=>j.team))]
  if(!teams.includes(team))team=''
  $('content').innerHTML='<div class="choices">'+[['kanban','Kanban'],['list','Danh sách'],['dates','Hạn chót'],['loads','Khối lượng']].map(([k,v])=>action('layout',v,k,layout===k?'picked':'')).join('')+'<div class="filters"><input aria-label="Tìm công việc" placeholder="Tìm tên việc, mã hoặc người phụ trách" id="q" type="search"><select id="team" aria-label="Lọc theo người phụ trách"><option value="">Tất cả nhân sự</option>'+teams.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></div><div class="board" id="lanes"></div>'
+ if(stageFilter)$('lanes').insertAdjacentHTML('beforebegin',action('clearStage',(stageFilter==='open'?'Việc đang mở':stageFilter==='late'?'Quá hạn':stages[+stageFilter])+' &nbsp; ×',0,'clearStage'))
  $('q').value=query;$('team').value=team
  $('q').oninput=e=>{query=e.target.value;lanes()};$('team').onchange=e=>{team=e.target.value;lanes()}
  lanes()
@@ -368,9 +369,38 @@ function news(chat=false){
  const msgs=s.messages.filter(m=>m.channel===(chat?'chat':'news')&&(!chat||!chatProject||m.project===chatProject))
  return '<div class="two"><div>'+group(chat?'Trao đổi nội bộ':'Thông báo',action(chat?'write':'announce',chat?'Viết tin':'Đăng tin',0,'mint'),(chat?'<p>Ghi chú và tin nhắn từ các thiết bị dùng chung văn phòng. Gửi /tin kèm nội dung từ Zalo để lưu tại đây.</p><select id="room" aria-label="Trao đổi theo dự án">'+opt(0,'Tất cả hội thoại')+s.projects.map(p=>opt(p.id,p.title,p.id===chatProject)).join('')+'</select>':'')+(msgs.map(m=>'<div class="event">'+avatar(m.source,m.id)+'<div><b>'+esc(m.source)+(m.project?' · '+esc(proc(m.project)?.title):'')+'</b><small>'+df(m.created,true)+'</small><p class="rowText">'+esc(m.note)+'</p></div></div>').join('')||blank('Chưa có nội dung')))+'</div>'+group('Nhật ký gần đây',go('report','Báo cáo'),journal(chat?5:20))+'</div>'
 }
-function overview(){
+function classicSummary(){
  return metrics()+'<div class="two"><div>'+group('Phân bổ công việc',go('board','Bảng việc'),loadRows(s.jobs))+group('Tiến độ dự án',go('projects','Tất cả'),s.projects.slice(0,6).map(projectCard).join('')||blank('Chưa có dự án'))+'</div><div>'+group('Tình hình vận hành',go('shop','Mở xưởng'),Object.entries(kinds).map(([k,v])=>'<div class="path"><span>'+v[0]+'</span>'+chip(s.counts[k],3)+'</div>').join('')+'<hr><div class="path">'+go('handover','Chờ bàn giao')+chip(s.handoffs.filter(h=>h.status==='open').length,1)+'</div><div class="path">'+go('cash','Số dư sổ quỹ')+esc(money(balance(s)))+'</div>')+group('Nhật ký','',journal(6))+'</div></div>'
 }
+function overview(){
+ const open=list(),overdue=open.filter(late),due=open.filter(j=>j.due).sort((a,b)=>a.due-b.due)
+ const today=due.filter(j=>j.due>=midnight()&&j.due<midnight()+86400000)
+ const pending=needs().length+acceptReady().length
+ const message=overdue.length?'Bạn có '+overdue.length+' việc quá hạn cần xử lý.':today.length?'Có '+today.length+' việc đến hạn hôm nay.':pending?'Có '+pending+' mục đang chờ bạn duyệt.':'Không có việc nào đến hạn hôm nay.'
+ const hero='<section class="spaceHero welcome"><div class="stardust"></div><div class="orbitArt"><img src="/assets/miu.webp" alt=""></div>'+
+  '<div class="greeting"><small>✦ &nbsp; '+esc(longDate(clock()))+'</small><h2>Chào bạn, mình là Miu!</h2><p>'+message+'</p><div class="jump"><button type="button" data-miu="Nên làm gì trước?">Gợi ý ưu tiên '+ico('arrow')+'</button>'+action('view','Khối lượng','loads')+'</div></div></section>'
+ const metrics='<div class="metrics">'+pull('Dự án đang chạy',active().length,'projects',4)+action('stage',ico('board')+'<span>Việc đang mở</span><b>'+open.length+'</b>','open','metric c0')+pull('Chờ tôi duyệt',pending,'review',1)+action('stage',ico('alert')+'<span>Quá hạn</span><b>'+overdue.length+'</b>','late','metric c2')+'</div>'
+ const total=s.jobs.length,colors=['#acb9d5','#7160e8','#ffb554','#25bda6']
+ let angle=0
+ const slices=[],keys=stages.map((name,i)=>{
+  const n=s.jobs.filter(j=>j.phase===i).length,start=angle
+  angle+=total?360*n/total:0
+  if(n)slices.push(colors[i]+' '+start+'deg '+angle+'deg')
+  return action('stage','<i style="background:'+colors[i]+'"></i>'+name+'<b>'+n+'</b>',i,'slice')
+ }).join('')
+ const chart='<div class="orbitChart"><div class="ring" style="background:'+(total?'conic-gradient('+slices.join(',')+')':'#eceefa')+'"><span><strong>'+total+'</strong>công việc</span></div><div>'+keys+'</div></div>'
+ const projects=active().slice().sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)).slice(0,4).map(p=>{
+  const jobs=tasks(p),done=jobs.filter(j=>j.closed).length,pct=jobs.length?Math.round(done*100/jobs.length):0
+  return action('detail',image(art(p))+'<span class="bodytext"><strong>'+esc(p.title)+'</strong><small>'+esc(p.team)+' · '+done+'/'+jobs.length+' việc</small><progress value="'+pct+'" max="100" aria-label="Tiến độ"></progress></span><b>'+pct+'%</b>',p.id,'proj')
+ }).join('')
+ return hero+metrics+'<div class="missionGrid">'+
+  group('Tiến độ dự án',go('projects','Tất cả →'),projects||blank('Chưa có dự án đang chạy',go('flows','Chọn quy trình')))+
+  group('Trạng thái công việc',action('view','Kanban →','kanban','subtle'),chart)+
+  group('Hạn gần nhất',action('view','Lịch hạn →','dates','subtle'),rows(due.slice(0,5),'Chưa có việc đặt hạn'))+
+  group('Hoạt động gần đây',go('feed','Bảng tin →'),journal(4))+'</div>'+
+  '<details class="moreStats" '+(showMore?'open':'')+'><summary>Phân bổ công việc và tình hình vận hành</summary>'+classicSummary()+'</details>'
+}
+let showMore=false
 function stats(){
  const timed=s.jobs.filter(j=>j.closed&&j.due),onTime=timed.filter(j=>j.closed<=j.due).length
  const checks=s.jobs.filter(j=>j.closed&&j.submitted),avg=checks.reduce((n,j)=>n+j.closed-j.submitted,0)/checks.length
@@ -445,6 +475,7 @@ function draw(){
  if(!s)return
  const member=s.me?.role==='member'
  document.body.classList.toggle('employee',member)
+ window.Miu?.sync()
  $('personal').hidden=!member
  if(member){access.render();return}
  document.title=title[tab]+' · Aurora Work'
@@ -461,6 +492,7 @@ function draw(){
  else if(tab==='bot')bot()
  else if(tab==='report'){report();$('content').insertAdjacentHTML('afterbegin',stats())}
  else $('content').innerHTML=renderers[tab]()
+ const more=$('content').querySelector('.moreStats');if(more)more.ontoggle=()=>showMore=more.open
  const listen=(k,fn,event='change')=>{if($(k))$(k).addEventListener(event,e=>fn(e.target.value))}
  listen('me',v=>{myTeam=v;draw()})
  listen('floor',v=>{floor=+v;$('staffList').innerHTML=staffList()})
@@ -473,22 +505,25 @@ function switchTo(name,id=0,push=true){
  if(s?.me?.role==='member')return
  if(!s||!Object.hasOwn(title,name))return
  drawer(false)
+ if(name!=='board')stageFilter=''
  tab=name;selected=id
  if(push)history.pushState(null,'',location.pathname+'?tab='+name+(id?'&id='+id:''))
  draw();window.scrollTo(0,0)
 }
-window.onpopstate=()=>{const q=new URLSearchParams(location.search);switchTo(q.get('tab')||'today',+q.get('id')||0,false)}
+window.onpopstate=()=>{const q=new URLSearchParams(location.search);switchTo(q.get('tab')||'overview',+q.get('id')||0,false)}
 document.addEventListener('click',e=>{
  const nav=e.target.closest('[data-tab]'),b=e.target.closest('[data-go]')
  if(!s||pending)return
- if(nav){query=team='';switchTo(nav.dataset.tab);return}
+ if(nav){stageFilter=query=team='';switchTo(nav.dataset.tab);return}
  if(!b)return
  if($('finder').open)$('finder').close()
  const k=b.dataset.go,v=b.dataset.value,id=+v,j=s.jobs.find(v=>v.id===id)
- if(k==='nav'){team=query='';if(v==='board')layout=b.querySelector('.c2')||b.classList.contains('c2')?'dates':'kanban';if(v==='outputs'){prodFilter=0;outputQuery=''}switchTo(v);return}
- if(k==='job'){team='';layout='list';query='#'+id;switchTo('board');return}
+ if(k==='stage'||k==='view'){goBoard(k==='stage'?'list':v,k==='stage'?v:'');return}
+ if(k==='clearStage'){stageFilter='';draw();return}
+ if(k==='nav'){stageFilter=team=query='';if(v==='board')layout=b.querySelector('.c2')||b.classList.contains('c2')?'dates':'kanban';if(v==='outputs'){prodFilter=0;outputQuery=''}switchTo(v);return}
+ if(k==='job'){stageFilter=team='';layout='list';query='#'+id;switchTo('board');return}
  if(k==='edit')return newTask('',0,j)
- if(k==='layout'){layout=v;draw();return}
+ if(k==='layout'){stageFilter='';layout=v;draw();return}
  if(k==='assign')return newTask(v)
  if(k==='addStep')return newTask('',id)
  if(k==='detail')return switchTo('projects',id)
@@ -557,8 +592,31 @@ async function start(){
  if(invitation)access.invite(invitation)
  invitation=claim=null
  setInterval(()=>{if(!document.hidden)timers()},1000)
- setInterval(()=>{if(!document.hidden&&!$('box').open&&!$('teamDialog').open&&!document.activeElement?.matches('input,select,textarea'))refresh()},5000)
+ setInterval(()=>{if(!document.hidden&&!$('box').open&&!$('teamDialog').open&&($('miuDialog')?.open||!document.activeElement?.matches('input,select,textarea')))refresh()},5000)
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)})
 }
+function goBoard(mode,stage='',term=''){
+ layout=mode;team='';query=term;stageFilter=stage;switchTo('board')
+}
+function openSuggestion(key,value){
+ if(s.me?.role==='member'){
+  const page=key==='accounts'?'profile':key==='feed'&&s.me.rights.news?'news':'jobs'
+  document.querySelector('[data-team="page"][data-key="'+page+'"]')?.click()
+  if(page==='jobs'){
+   const f=key==='review'?'2':key==='outputs'?'3':'all'
+   document.querySelector('[data-team="filter"][data-key="'+f+'"]')?.click()
+   $('mySearch').value=key==='job'?'#'+value:''
+   $('mySearch').dispatchEvent(new Event('input',{bubbles:true}))
+   $('myJobs').scrollIntoView({block:'center'})
+  }
+  return
+ }
+ if(key==='job')goBoard('list','','#'+value)
+ else if(key==='dates'||key==='loads')goBoard(key)
+ else if(key==='late')goBoard('list','late')
+ else if(key==='board')goBoard('kanban')
+ else switchTo(key)
+}
+window.Miu?.mount({read:()=>s,clock,open:openSuggestion,stock,balance,paid})
 start()

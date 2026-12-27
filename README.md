@@ -6,19 +6,35 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 5 · 20 mục quản lý trên web
+## Aurora Work 6 · Tổng quan và trợ lý Miu
+
+[Mở Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview) để xem tiến độ dự án, hạn gần nhất và hoạt động mới. Chọn một dòng chú thích cạnh biểu đồ để lọc công việc theo trạng thái. Mở **Phân bổ công việc và tình hình vận hành** ở cuối trang để xem chi tiết xưởng, kho và sổ quỹ.
+
+Chọn **Hỏi Miu** ở góc phải. Trên điện thoại, nút nằm trong thanh dưới của Tổng quan hoặc cạnh nút đăng xuất của nhân viên. Miu trả lời ngay bằng quy tắc tiếng Việt trên thiết bị. Trang chủ hướng dẫn cách dùng. Trong văn phòng, câu trả lời sử dụng dữ liệu đã tải theo quyền của người đang đăng nhập. Khi thấy nhãn **Bản thử**, số liệu chỉ thuộc thiết bị đó.
+
+| Muốn xem | Gõ trong khung chat |
+| --- | --- |
+| Danh sách lệnh | /trogiup |
+| Tóm tắt công việc | /trangthai hoặc /baocao |
+| Một việc cụ thể | /viec 12 hoặc #12, rồi hỏi “Ai phụ trách?” |
+| Thứ tự ưu tiên và thời hạn | /uutien, /homnay, /quahan, /choduyet |
+| Dự án, lịch đăng, tồn khả dụng và số dư của chủ văn phòng | /duan, /lich, /kho, /quy |
+
+Miu chỉ tra cứu và hướng dẫn. Câu hỏi không được chuyển sang Zalo hoặc dịch vụ AI bên ngoài. Bấm nút mở trong câu trả lời để thực hiện thao tác tại đúng màn hình. Dùng nút ↺ để xóa hội thoại. Tin nhắn không được lưu khi tải lại trang. Không gửi mã, khóa đăng nhập hay token trong khung chat. Bot Zalo đã ghép vẫn dùng kênh và tập lệnh riêng.
+
+## 20 mục quản lý trên web
 
 [**Quản lý tài khoản**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts) · [Hướng dẫn quản trị và nộp việc](HUONG-DAN-NHAN-VIEN.md)
 
-Aurora Work 5 dùng khóa đăng nhập WebAuthn qua [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server). Chủ tạo tài khoản, mời từng người và kiểm soát quyền nhận, nộp, trao đổi và xem bảng tin. Nhân viên chỉ nhận dữ liệu thuộc các nhiệm vụ của mình. Ứng dụng giữ tên Worker, kho dữ liệu, các phiên quản trị và cấu hình bot từ bản trước.
+Aurora Work dùng khóa đăng nhập WebAuthn qua [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server). Chủ tạo tài khoản, mời từng người và kiểm soát quyền nhận, nộp, trao đổi và xem bảng tin. Nhân viên chỉ nhận dữ liệu thuộc các nhiệm vụ của mình. Ứng dụng giữ tên Worker, kho dữ liệu, các phiên quản trị và cấu hình bot từ bản trước.
 
 Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today). Trên điện thoại, chọn **Menu** ở dưới cùng để mở danh mục. Trên máy tính, dùng thanh bên và **Ctrl K** để tìm việc, nhân sự hoặc dự án. Mô hình `aurora.html` giữ nguyên. Các lối tắt trong Văn phòng 3D dùng chính các điểm vào trước đây.
 
 | Nhóm | Mục trên web |
 | --- | --- |
-| Cá nhân | Hôm nay, Chờ tôi duyệt, Việc của tôi, Chat nội bộ |
+| Không gian làm việc | Tổng quan, Hôm nay, Chờ tôi duyệt, Việc của tôi, Chat nội bộ |
 | Dự án | Dự án, Công việc, Lịch đăng kênh, Thành phẩm |
-| Công ty | Tổng quan, Báo cáo, Bảng tin, Nhân sự, Tài khoản, Quy trình |
+| Công ty | Báo cáo, Bảng tin, Nhân sự, Tài khoản, Quy trình |
 | Vận hành | Xưởng sản xuất, Kho hàng, Bàn giao, Sổ thu chi, Zalo Bot, Văn phòng 3D |
 
 ### Từ giao dự án đến nghiệm thu
