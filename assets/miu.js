@@ -6,7 +6,7 @@
  const day=t=>Math.floor((t+7*3600000)/86400000)
  const title=['Chờ nhận','Đang làm','Chờ duyệt','Hoàn tất']
  const vn=n=>n.toLocaleString('vi-VN')+' ₫'
- const labels={accounts:'Tài khoản',overview:'Tổng quan',board:'Công việc',job:'Xem công việc',dates:'Hạn chót',bot:'Zalo Bot',review:'Chờ duyệt',projects:'Dự án',outputs:'Thành phẩm',calendar:'Lịch đăng kênh',stock:'Kho hàng',handover:'Bàn giao',cash:'Sổ thu chi',shop:'Xưởng sản xuất',feed:'Bảng tin',loads:'Khối lượng',late:'Việc quá hạn',three:'Vào thành phố 3D'}
+ const labels={city:'Văn phòng 3D',accounts:'Tài khoản',overview:'Tổng quan',board:'Công việc',job:'Xem công việc',dates:'Hạn chót',bot:'Zalo Bot',review:'Chờ duyệt',projects:'Dự án',outputs:'Thành phẩm',calendar:'Lịch đăng kênh',stock:'Kho hàng',handover:'Bàn giao',cash:'Sổ thu chi',shop:'Xưởng sản xuất',feed:'Bảng tin',loads:'Khối lượng',late:'Việc quá hạn',three:'Vào thành phố 3D'}
  const guides=[
   [/dang nhap|mat khau|khoa thiet bi|kich hoat/,'Nhân viên mở lời mời riêng rồi lưu khóa thiết bị để đăng nhập lần sau. Chủ văn phòng nhắn /web tới bot đã ghép để lấy mã.','accounts'],
   [/tai khoan|phan quyen|moi nhan vien|them nhan vien/,'Chủ văn phòng vào Tài khoản để mời nhân viên và đặt quyền nhận việc, nộp kết quả, trao đổi, xem bảng tin. Chỉ gửi liên kết cho đúng người.','accounts'],
@@ -19,11 +19,11 @@
   [/\bkho\b|ton hang|kha dung/,'Kho hàng hiển thị tồn và số lượng đã giữ cho các phiếu bàn giao. Chỉ số lượng khả dụng mới có thể xuất tiếp.','stock'],
   [/thu chi|\bquy\b|cong no|ghi thu|ghi chi|so du|phai thu|tong thu|tong chi/,'Sổ thu chi theo dõi thu, chi và số dư. Tiền thu của đơn bàn giao cần ghi theo phiếu để giảm khoản phải thu.','cash'],
   [/tao du an|lap du an|quy trinh/,'Chọn ＋ Dự án, chọn quy trình rồi đặt tên, người phụ trách và thời hạn. Mở dự án để theo dõi từng bước.','projects'],
-  [/san xuat|dat don|che tao|lap rap/,'Mở Xưởng sản xuất để đặt đơn và theo dõi tiến độ. Kho trên web hoạt động độc lập với phương tiện trong thành phố 3D.','shop'],
+  [/san xuat|dat don|che tao|lap rap/,'Mở Xưởng sản xuất để đặt đơn và theo dõi tiến độ. Máy bay, tên lửa và trực thăng hoàn thành trong bản 3D đồng bộ được ghi nhận vào kho.','shop'],
   [/3d|mat trang|selene|san bay|truc thang|may bay|ten lua|au 07|thanh pho/,'Vào thành phố 3D để tham quan trụ sở, tới sân bay lái máy bay hoặc đến trạm AU 07 để khởi hành lên Mặt Trăng.','three'],
   [/bang tin/,'Bảng tin hiển thị thông báo chung cho những tài khoản có quyền xem.','feed']
  ]
- const commands={trangthai:'tổng quan',baocao:'báo cáo',kho:'tồn kho',quy:'số dư quỹ',duan:'tiến độ dự án',lich:'lịch đăng',homnay:'đến hạn hôm nay',quahan:'quá hạn',choduyet:'chờ duyệt',uutien:'nên làm gì trước',web:'đăng nhập',zalo:'Zalo Bot',nhan:'cách nhận việc',xong:'cách nộp kết quả',duyet:'cách duyệt',tralai:'trả lại',maybay:'đặt đơn',tenlua:'đặt đơn',tructhang:'đặt đơn',tiepvan:'đặt đơn'}
+ const commands={'3d':'tiến độ 3D',trangthai:'tổng quan',baocao:'báo cáo',kho:'tồn kho',quy:'số dư quỹ',duan:'tiến độ dự án',lich:'lịch đăng',homnay:'đến hạn hôm nay',quahan:'quá hạn',choduyet:'chờ duyệt',uutien:'nên làm gì trước',web:'đăng nhập',zalo:'Zalo Bot',nhan:'cách nhận việc',xong:'cách nộp kết quả',duyet:'cách duyệt',tralai:'trả lại',maybay:'đặt đơn',tenlua:'đặt đơn',tructhang:'đặt đơn',tiepvan:'đặt đơn'}
  function answer(raw,api,lastJob){
   const command=raw.match(/^\/(\w+)(?:\s+(.+))?$/),cmd=command?.[1].toLowerCase()
   const q=norm(cmd==='viec'&&command[2]?'#'+command[2]:Object.hasOwn(commands,cmd)?commands[cmd]:raw).replace(/^(?:miu oi |miu |cho (?:toi|minh) hoi )/,'')
@@ -34,10 +34,15 @@
    const j=s.jobs.find(j=>j.id===(explicit?+explicit[1]:lastJob))
    return j?[['#'+j.id+' · '+j.title,title[j.phase]+(member?'':' · '+j.team),j.due?'Hạn '+dates.format(j.due):'Chưa đặt hạn',j.feedback?'Góp ý: '+j.feedback:'',j.note||''].filter(Boolean).join('\n'),'job',j.id]:['Mình không tìm thấy mã việc này trong danh sách bạn được xem.','board']
   }
+  if(s&&(/(3d|mo phong|thanh pho|xuong).*(lam gi|dang|tien do|hoat dong|nhiem vu|cong viec|san xuat)|(?:tien do|viec|nhiem vu|hoat dong).*(?:3d|mo phong|xuong)/.test(q)||q==='3d'&&cmd)){
+   if(member)return ['Bạn chỉ xem được các việc giao cho tài khoản của mình.','board']
+   const a=s.jobs.filter(j=>!j.closed&&(j.city||j.end))
+   return [a.length?[a.length+' hoạt động 3D đang chạy',...a.slice(0,5).map(j=>'#'+j.id+' · '+j.title+' · '+(j.city?j.city.percent+'% · '+j.note:title[j.phase]))].join('\n'):'Hiện chưa có nhiệm vụ 3D hay đơn sản xuất đang chạy.', 'city']
+  }
   const guide=guides.find(([re])=>re.test(q)),topic=guide?.[2]
   const deny=['Tài khoản này không có quyền xem mục đó. Mình có thể tra cứu việc được giao cho bạn.','board']
   if(/^(tro giup|trogiup|lenh|help|start|menu|huong dan|ban lam duoc gi|ban co the lam gi)$/.test(norm(raw))){
-   return ['Bạn có thể hỏi bằng tiếng Việt hoặc gõ lệnh.\n\n/trangthai · Tiến độ\n/viec 12 · Tra cứu việc #12\n/uutien · Nên làm gì trước\n/homnay · Đến hạn hôm nay\n/quahan · Việc quá hạn\n/choduyet · Đang chờ duyệt'+(member?'':'\n/duan · Tiến độ dự án\n/lich · Lịch đăng\n/kho · Tồn khả dụng\n/quy · Số dư')+'\n\nMiu chỉ tra cứu và hướng dẫn. Bạn xác nhận thao tác ngay trong văn phòng.',s?undefined:'overview']
+   return ['Bạn có thể hỏi bằng tiếng Việt hoặc gõ lệnh.\n\n/trangthai · Tiến độ\n/viec 12 · Tra cứu việc #12\n/uutien · Nên làm gì trước\n/homnay · Đến hạn hôm nay\n/quahan · Việc quá hạn\n/choduyet · Đang chờ duyệt'+(member?'':'\n/3d · Tiến độ mô phỏng\n/duan · Tiến độ dự án\n/lich · Lịch đăng\n/kho · Tồn khả dụng\n/quy · Số dư')+'\n\nMiu chỉ tra cứu và hướng dẫn. Bạn xác nhận thao tác ngay trong văn phòng.',s?undefined:'overview']
   }
   if(cmd==='viec'&&!/^\d+$/.test(command[2]||''))return ['Gõ /viec 12 để xem việc #12. Để tạo việc, hãy mở Công việc và chọn Giao việc.', 'board']
   if(cmd&&!Object.hasOwn(commands,cmd)&&cmd!=='viec')return ['Mình chưa có lệnh này. Gõ /trogiup để xem các lệnh tra cứu.']

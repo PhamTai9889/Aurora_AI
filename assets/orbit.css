@@ -186,3 +186,12 @@ body:has(dialog[open]) #miuLaunch,body.menuOpen #miuLaunch{visibility:hidden}
 #tabs button.active,#tabs button.active:hover{color:#593dc2;background:#f0edff}
 @media(max-height:390px){#miuDialog .miuHead{padding-block:3px}#miuDialog #miuChoices{display:none}#miuDialog #miuForm{margin:3px 9px}}
 @media(max-width:360px){#dock button{font-size:10px}#dock #miuLaunch span{font-size:10px}}
+
+.livePanel{background:linear-gradient(120deg,#f2eeff,#fcfbff 70%,#eef6ff);padding:16px 20px;margin:0 0 16px;border:1px solid #e2def9;border-radius:17px}
+.livePanel .sectionHead{margin:0}.livePanel h2{display:flex;gap:10px;align-items:center;margin:0 0 3px;font-size:16px}
+.livePanel i{width:9px;height:9px;border-radius:50%;background:#16a58d;box-shadow:0 0 0 4px #d3f7ec}
+.livePanel .jobrow{border-top:1px solid #e4e2fa;margin-top:10px;text-align:left}
+.fromCity{margin:8px 0}.fromCity progress{display:block;margin:8px 0}.see3d{display:inline-block;margin-block:6px}
+@media(max-width:550px){.livePanel{padding:13px 15px;margin-bottom:12px}.livePanel .sectionHead{gap:10px}.livePanel .plain{width:100%}.personalTabs{flex-wrap:wrap;gap:5px}.personalTabs a{order:3}}
+
+.jump a.syncedCity{color:white;background:#ffffff18;border:1px solid #ffffff66;box-shadow:none}.jump a.syncedCity:hover{background:#ffffff30;color:white}
