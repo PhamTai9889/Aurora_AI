@@ -1,5 +1,5 @@
-import {watchOffice,trialState} from './live.js?v=7'
-import {apply,stages,storeTrial,cityEvent} from './jobs.js?v=7'
+import {watchOffice,trialState} from './live.js?v=8'
+import {apply,stages,storeTrial,cityEvent} from './jobs.js?v=8'
 
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -12,7 +12,7 @@ const errorLabel={denied:'Quyền thực hiện đã thay đổi.',auth:'Phiên 
 
 async function request(path,data){
  const res=await fetch('/api/'+path,{method:data?'POST':'GET',body:data?JSON.stringify(data):null,
-  headers:{'X-Aurora':'office-v3','Content-Type':'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)})
+  keepalive:path==='city'&&!!data,headers:{'X-Aurora':'office-v3','Content-Type':'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)})
  const out=await res.json()
  if(!res.ok)throw Error(out.error||'offline')
  return out
@@ -33,11 +33,13 @@ export function connectCity(ui){
    if(el)el.textContent=(id==='workTab'?'Việc':'Công việc web')+(n?' · '+n:'')
   }
   if($('linkState'))$('linkState').textContent=connection+(flushing||outbox.size?' · Đang gửi '+outbox.size:'')
+  if($('shiftLabel'))$('shiftLabel').textContent=outbox.size?'Đang gửi '+outbox.size+' lệnh lên máy chủ':owner()?'24/7 · Đã đồng bộ':trial()?'Bản thử trên máy':connection
   if($('staffWork'))$('staffWork').textContent='Việc web · '+forStaff(+$('staffWork').dataset.staff).length
  }
  function draw(){
   updateLabel()
   if(!$('cityRows')||!state)return
+  if($('dutyInfo'))$('dutyInfo').textContent=owner()?(state.duty?state.duty.name+' · '+(state.duty.person||state.duty.team)+' · '+state.duty.robot+' trực 24/7':'Máy chủ xử lý các lệnh đã nhận khi đóng web.'):trial()?'Bản thử chỉ chạy trên máy. Đăng nhập văn phòng để giao việc 24/7.':'Chỉ hiển thị việc được giao cho bạn.'
   const match=v=>String(v).toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
   const all=state.jobs.filter(j=>(staff===null||assigned(j)===staff)&&(!query||match([j.title,j.team,'#'+j.id].join(' ')).includes(match(query))))
   const list=all.filter(j=>mode==='all'||(mode==='open'?j.phase!==3:mode==='3d'?j.city:mode==='2'?j.phase===2:j.phase===3))
@@ -74,7 +76,7 @@ export function connectCity(ui){
   ui.modal('Công việc · Aurora Work',`<section id="wc">
    <div class="wcLine"><small id="linkState"></small><a href="/office?tab=overview" target="_blank" rel="noopener">Văn phòng ↗</a></div>
    ${staff!==null?'<div class="wcButtons"><b>'+esc(ui.person(staff)?.name)+'</b>'+action('reset','Tất cả nhân sự')+'</div>':''}
-   <div class="wcButtons" id="wcTabs">${[['open','Đang mở'],['2','Chờ duyệt'],['3d','Mô phỏng'],['3','Đã đóng'],['all','Tất cả']].map(([id,name])=>action('mode',name,id)).join('')}</div>
+   <div id="dutyInfo"></div><div class="wcButtons" id="wcTabs">${[['open','Đang mở'],['2','Chờ duyệt'],['3d','Mô phỏng'],['3','Đã đóng'],['all','Tất cả']].map(([id,name])=>action('mode',name,id)).join('')}</div>
    <div class="wcLine"><input id="wcSearch" placeholder="Tên, mã việc, nhân sự…" aria-label="Tìm công việc"><div id="wcCreate" hidden>${action('new','＋ Giao việc')}</div></div>
    <div id="wcForm"></div><small id="wcNote" role="status"></small>
    <div id="cityRows" aria-live="polite">Đang tải công việc…</div>
@@ -152,7 +154,8 @@ export function connectCity(ui){
   entry.last=value
   entry.finished=['done','stopped'].includes(data.state)
   const event={...data,key:entry.key,step:++entry.step}
-  if(['plane','rocket','heli','moon'].includes(data.type))Object.assign(target,{key:event.key,step:event.step,scope:account})
+  if(['plane','rocket','heli','moon','supply'].includes(data.type))Object.assign(target,{key:event.key,step:event.step,scope:account})
+  if(owner())ui.tracked(target,event)
   outbox.set(event.key,event)
   retain()
   updateLabel()
@@ -169,6 +172,7 @@ export function connectCity(ui){
  async function flush(){
   if(flushing||!state||member()||!outbox.size)return
   const eventsToSend=[...outbox.values()].slice(0,3)
+  while(eventsToSend.length>1&&new TextEncoder().encode(JSON.stringify(eventsToSend)).length>7400)eventsToSend.pop()
   let retry=200
   flushing=true
   try{
@@ -177,7 +181,10 @@ export function connectCity(ui){
     if(copy.world!==state.world)throw Error('auth')
     for(const d of eventsToSend)cityEvent(copy,d,Date.now())
     storeTrial(copy)
-   }else await request('city',{events:eventsToSend,world:state.world})
+   }else{
+    await request('city',{events:eventsToSend,world:state.world})
+    if(eventsToSend.some(d=>d.step===1))ui.notice('Máy chủ đã nhận nhiệm vụ 24/7')
+   }
    for(const d of eventsToSend)if(outbox.get(d.key)===d)outbox.delete(d.key)
    retain();events.changed()
    poll()
@@ -213,6 +220,9 @@ export function connectCity(ui){
    for(const j of v.jobs)if(j.phase<3){
     const index=assigned(j)
     if(Number.isInteger(index)&&!desks.has(index))desks.set(index,j)
+   }
+   if(owner()&&Number.isInteger(v.duty?.staff)&&!desks.has(v.duty.staff)){
+    desks.set(v.duty.staff,{id:v.duty.robot,title:v.duty.task+' · '+v.duty.name})
    }
    if(owner()&&changed){
     try{

@@ -4284,7 +4284,7 @@ function restoreCity(){
   for(const item of saved.stable)if(item.design&&!validatedDesign(item.design))return
   state.people=s.people;state.cash=s.cash;state.launches=s.launches;state.units=s.units
   state.assets={};completed=saved.completed;fabRestore(saved.production)
-  atlas=restoreAtlas(saved.atlas);if(atlas.low!==null)lite=atlas.low
+  atlas=restoreAtlas(saved.atlas);if(saved.atlas?.pendingWork&&typeof saved.atlas.pendingWork==='object')atlas.pendingWork=saved.atlas.pendingWork;if(atlas.low!==null)lite=atlas.low
   if(typeof restoreTicket==="function")state.ticket=restoreTicket(s.ticket)
   atlasInherit()
   for(const spec of saved.stable)unlockSite(createDistrict(spec,1))
@@ -7286,7 +7286,7 @@ const shiftNames=['Ban ngày','Hoàng hôn','Ban đêm','Tự động']
 function restoreAtlas(o={}){
  o=o||{}
  const num=(v,max=100000)=>Number.isInteger(v)?clamp(v,0,max):0
- return {cloud:cloudData(o.cloud),heliTask:o.heliTask?.key?{key:o.heliTask.key,step:o.heliTask.step,scope:o.heliTask.scope}:undefined,rotor:Number.isFinite(o.rotor)?clamp(o.rotor,0,22):0,supply:num(o.supply),shift:num(o.shift,3),duties:num(o.duties,4095),trips:num(o.trips),flights:num(o.flights),sites:num(o.sites,15),low:typeof o.low==='boolean'?o.low:null,bases:[0,1,2].map(i=>Number.isFinite(o.bases?.[i])?clamp(o.bases[i]):0)}
+ return {settled:Array.isArray(o.settled)?o.settled.filter(k=>typeof k==="string").slice(-512):[],pendingWork:{},cloud:cloudData(o.cloud),heliTask:o.heliTask?.key?{key:o.heliTask.key,step:o.heliTask.step,scope:o.heliTask.scope}:undefined,rotor:Number.isFinite(o.rotor)?clamp(o.rotor,0,22):0,supply:num(o.supply),shift:num(o.shift,3),duties:num(o.duties,4095),trips:num(o.trips),flights:num(o.flights),sites:num(o.sites,15),low:typeof o.low==='boolean'?o.low:null,bases:[0,1,2].map(i=>Number.isFinite(o.bases?.[i])?clamp(o.bases[i]):0)}
 }
 function atlasInherit(){
  const b=state.ticket
@@ -7492,7 +7492,15 @@ function missionSync(j,stop=false){
  const phase=stop||j.status==='blocked'?'stopped':ended?'done':j.status==='queued'?'queued':'active'
  const pct=j.graph?.length?j.graph.filter(n=>n.done).length/j.graph.length:j.route?.length?(j.stage+Math.min(1,j.t/STAGE))/j.route.length:0
  const detail=stop?'Dừng mô phỏng':ended?j.result||j.reason||'Đã hoàn tất':phase==='queued'?j.reason||'Chờ phân công':j.pending||('Bước '+(j.stage+1)+' · '+(departments[j.route?.[j.stage]]||'Triển khai'))
- tracking3d(j,{type:'mission',title:j.title,team:j.delegate?.name||'Điều phối 3D',staff:j.delegate?.agent,state:phase,detail,percent:Math.floor(pct*10)*10})
+ const stats=resources()
+ const steps=j.graph?.length?j.graph.map(n=>n.label):j.jobs||['Phân công','Di chuyển đến khu vực','Thực hiện nhiệm vụ','Kiểm tra và báo cáo']
+ const report=j.construction?'Đã hoàn thành mô phỏng · '+j.cost+' CR · '+(j.spec.modules||[]).map(k=>parts[k]?.[0]).join(', '):
+  j.spec.kind==='operate'?['Hoàn tất quy trình vệ tinh','Thêm 1 cụm pin','Thêm 1 vòm cây','Thêm 100 chỗ ở','Khảo sát môi trường · +45 CR','Kiểm tra hệ thống'][j.spec.op]+' · Nguồn điện lúc giao '+stats.power+' MW':
+  'Đã kiểm tra · Số liệu lúc giao việc: '+stats.power+' MW dự phòng, '+stats.oxygen+' t O₂, '+stats.beds+' chỗ trống.'
+ const after=j.after.map(id=>campaign?.jobs[id]?.webKey).filter(Boolean)
+ const seconds=Math.min(520,Math.ceil(30+(j.duration||Math.max(1,steps.length)*STAGE)))
+ const blocked=j.status==='queued'&&/^Chờ ngân sách/.test(j.reason||'')
+ tracking3d(j,{type:'mission',title:j.title,team:j.delegate?.name||'Điều phối 3D',staff:j.delegate?.agent,state:phase,detail,percent:Math.floor(pct*10)*10,after,paused:blocked,steps:steps.slice(0,8).map(k=>String(k).slice(0,64)),summary:report.slice(0,190),seconds})
 }
 function endTrackedRun(){
  for(const j of campaign?.jobs||[])if(!['complete','blocked'].includes(j.status))missionSync(j,true)
@@ -7502,13 +7510,86 @@ function lineSync(i,complete=false){
  if(!isCloud||j.online||!j.track)return
  const n=fabStep(j)
  tracking3d(j.track,{type:i?'rocket':'plane',title:fabSerial(i)+' · '+fabType[i],team:'Xưởng '+pad(fabBay[i]+1),
-  state:complete?'done':'active',percent:complete?100:Math.floor(100*j.t/53),
+  paused:!!j.hold,state:complete?'done':'active',percent:complete?100:Math.floor(100*j.t/53),
   detail:complete?'Bàn giao tại '+fabGate[i]:(fabNames[i][n]||['Nâng khỏi xưởng','Đang vận chuyển','Hạ xuống điểm nhận'][n-6]||'Đang lắp ráp')})
 }
 function moonSync(j,i,status){
  if(!isCloud||!j)return
  j.webTask??={}
- tracking3d(j.webTask,{type:'moon',team:evaCrew[i][0],title:'Selene · '+evaCrew[i][j.type+2],state:status,detail:status==='done'?evaCrew[i][4+j.type]:status==='stopped'?'Đã hủy nhiệm vụ':'Làm việc trên Mặt Trăng',percent:status==='active'?Math.floor(evaProgress(i)*4)*25:0})
+ tracking3d(j.webTask,{type:'moon',seconds:evaDuration(i,j.type),summary:evaCrew[i][4+j.type],steps:['Phân công tại Selene','Tiếp cận điểm làm việc',evaCrew[i][j.type+2],'Báo cáo cho trạm'],team:evaCrew[i][0],title:'Selene · '+evaCrew[i][j.type+2],state:status,detail:status==='done'?evaCrew[i][4+j.type]:status==='stopped'?'Đã hủy nhiệm vụ':'Làm việc trên Mặt Trăng',percent:status==='active'?Math.floor(evaProgress(i)*4)*25:0})
+}
+function rememberTask(target,d){
+ if(d.type==='mission'&&target.spec){
+  target.webKey=d.key
+  if(!atlas.pendingWork[d.key]&&d.state!=='done'&&d.state!=='stopped'){
+   const b=target.spec
+   atlas.pendingWork[d.key]={kind:b.kind,op:b.op,cost:target.cost,title:target.title,spec:b.kind==='build'?{name:b.name,modules:b.modules,design:b.design}:undefined}
+   saveCity()
+  }
+ }
+ if(d.state==='done'||d.state==='stopped'){
+  settleKey(d.key)
+ }else if(d.step===1)saveCity()
+}
+function settleKey(key){
+ if(!atlas.settled.includes(key))atlas.settled=[...atlas.settled.slice(-511),key]
+ delete atlas.pendingWork[key]
+}
+function applyBackground(v){
+ if(importing||!v?.jobs)return
+ let modified=false
+ for(const job of v.jobs.slice().reverse()){
+  const c=job.city
+  if(!c||!c.run||atlas.settled.includes(c.key))continue
+  const i=c.type==='rocket'?1:c.type==='plane'?0:-1
+  if(i>=0){
+   const j=fab[i],same=j.track?.key===c.key
+   if(j.online)continue
+   const ahead=j.future?.findIndex(k=>k.key===c.key)??-1
+   if(!['done','stopped'].includes(c.state)){
+    if(same&&j.phase===1&&!j.hold&&c.run.start<=v.now)j.t=Math.max(j.t,Math.min(52.98,(v.now-c.run.start)/1000))
+    continue
+   }
+   if(ahead>=0){j.future.splice(ahead,1);j.queue=Math.max(0,j.queue-1)}
+   if(c.state==='done'){
+    if(same&&j.phase===1){j.phase=2;j.t=0;j.hold=false;j.delivered++}
+    else if(i===0){
+     j.delivered++;j.num++
+     if(!j.phase)j.phase=2
+    }else if([0,7].includes(j.phase)){j.phase=2;j.t=0;j.num++;j.delivered++}
+    else atlas.cloud.waiting++
+   }
+  }else if(!['done','stopped'].includes(c.state))continue
+  else if(c.state==='done'){
+   if(c.type==='heli')atlas.rotor=22
+   if(c.type==='supply'&&aviation?.delivery?.key!==c.key){atlas.rotor=22;atlas.supply++}
+   if(c.type==='moon'){
+    const ops=state.ticket?.ops,index=ops?.findIndex(o=>o?.webTask?.key===c.key)??-1
+    if(index>=0){const x=ops[index];x.done=true;atlas.duties|=1<<(index*2+x.type)}
+   }
+   const saved=atlas.pendingWork[c.key]
+   if(saved&&c.type==='mission'){
+    if(campaign?.jobs.some(j=>j.webKey===c.key&&['queued','active','transfer'].includes(j.status)))continue
+    const cost=Number.isSafeInteger(saved.cost)?Math.max(0,saved.cost):0
+    if(cost>state.cash)continue
+    if(saved.kind==='build'){
+     if(expansions.length>=24||!Array.isArray(saved.spec?.modules)||typeof saved.spec.name!=='string')continue
+     unlockSite(createDistrict({...saved.spec,name:labelText(saved.spec.name,64)},1))
+     refreshLabels()
+    }else if(saved.kind==='operate'){
+     const order=orders[saved.op]
+     if(!order)continue
+     if(saved.op===0)state.launches++
+     if(saved.op===4)state.cash+=45
+     if(order.unit!=null)state.units[order.unit]=Math.min(8,state.units[order.unit]+1)
+    }
+    state.cash-=cost;completed++
+    record('Bàn giao 24/7 · '+job.title,1)
+   }
+  }
+  settleKey(c.key);modified=true
+ }
+ if(modified){saveCity();dirty=true;if(elDialog.open&&elDialog.querySelector('.fOrder'))fabOrders()}
 }
 function localLines(){return fab.map(j=>j.online?{...j.online.before,queue:j.queue}:j)}
 function clearRemote(){
@@ -7522,6 +7603,7 @@ function mirror(v){
   if(prev&&prev.id!==task?.id)fab[i]={...prev.before,queue:fab[i].queue}
  }
  receiveOnline(v)
+ applyBackground(v)
  for(let i=0;i<2;i++){
   const task=v.active.find(j=>j.kind===(i?'rocket':'plane'))
   const j=fab[i]
@@ -7537,8 +7619,9 @@ function beginDesk(){
  const tab=document.createElement('button')
  tab.id='workTab';tab.type='button';tab.textContent='Việc web';tab.onclick=()=>openWork()
  $('tabs').append(tab)
- import('/city-link.js?v=7').then(({connectCity})=>{
+ import('/city-link.js?v=8').then(({connectCity})=>{
   deskLink=connectCity({
+   tracked:rememberTask,
    modal:(title,html)=>{if(elDialog.open)elDialog.close();modal(title,html)},
    close:()=>elDialog.close(),notice:toast,
    find:name=>companyNames.indexOf(name)>=0?companyNames.indexOf(name):null,
@@ -7577,7 +7660,7 @@ function cloudLabel(){
  else if(state?.error)msg='Đang ngoại tuyến. Thành phố vẫn hoạt động.'
  else if(state?.counts){
   const names={heli:'Trực thăng',plane:'Máy bay',supply:'Tiếp vận',rocket:'Tên lửa'}
-  msg='Đã đồng bộ · '+(state.active?.map(j=>names[j.kind]+' '+Math.max(0,Math.round((j.end-state.now)/1000))+' giây').join(' · ')||'Không có đơn đang chạy')
+  msg=(state.duty?state.duty.name+' · '+state.duty.robot+' trực 24/7 · ':'Đã đồng bộ · ')+(state.active?.map(j=>names[j.kind]+' '+Math.max(0,Math.round((j.end-state.now)/1000))+' giây').join(' · ')||'Không có đơn đang chạy')
   if(atlas.cloud.waiting)msg+=' · '+atlas.cloud.waiting+' tên lửa chờ bệ trống'
  }
  setText('cloudLabel',msg);deskLink?.updateLabel()
@@ -7853,7 +7936,8 @@ function fabRestore(a){
   for(const k of ['num','delivered','launched','flights','queue'])if(Number.isSafeInteger(x[k]))j[k]=clamp(x[k],0,k==='queue'?99:1e7)
   j.phase=x.phase;j.t=Number.isFinite(x.t)?clamp(x.t,0,53):0
   j.hold=x.hold===true
-  if(j.phase===1&&x.track?.key)j.track={key:x.track.key,step:x.track.step,scope:x.track.scope}
+  if(Array.isArray(x.future))j.future=x.future.slice(0,j.queue).map(k=>k?.key?{key:k.key,step:k.step,scope:k.scope}:{})
+  if(x.track?.key)j.track={key:x.track.key,step:x.track.step,scope:x.track.scope}
   if(j.phase===5){j.phase=4;j.t=0;j.hold=false}
   return j
  })
@@ -7865,7 +7949,7 @@ function fabReport(i,message,chatIt=false){
  if(chatIt&&fabView<0&&!walk&&!tour)toast(msg)
 }
 function fabStart(i){
- const j=fab[i];j.track={}
+ const j=fab[i];j.track=j.future?.shift()||{}
  j.phase=1;j.t=0;j.num++;j.queue--;j.hold=false;lineSync(i)
  fabReport(i,'Bắt đầu lắp ráp tại xưởng '+pad(fabBay[i]+1))
 }
@@ -7880,6 +7964,14 @@ function fabOrder(amounts,raw=''){
  let first=-1
  for(let i=0;i<2;i++)if(amounts[i]){
   const j=fab[i]
+  if(isCloud){
+   j.future??=[]
+   for(let k=0;k<amounts[i];k++){
+    const target={}
+    j.future.push(target)
+    tracking3d(target,{type:i?'rocket':'plane',title:fabSerial(i,{num:j.num+j.queue+k+1})+' · '+fabType[i],team:'Xưởng '+pad(fabBay[i]+1),state:'queued',percent:0,detail:'Đã nhận đơn 3D'})
+   }
+  }
   j.queue+=amounts[i]
   if(j.phase===0||j.phase===7||(!i&&j.phase===2)){fabStart(i);if(first<0)first=i}
   const waiting=i&&j.queue>0&&[2,3,4,5,6].includes(j.phase)
@@ -8493,10 +8585,13 @@ function fabHandle(a,id){
   case 'fabPort':fabOpen(1,true);break
   case 'fabExit':fabExit();break
   case 'fabMake':fabOrder(id===2?[1,1]:[+(id===0),+(id===1)]);break
-  case 'fabDrop':fab[id].queue=Math.max(0,fab[id].queue-1);saveCity();fabOrders();break
+  case 'fabDrop':{
+   const tail=fab[id].future?.pop()
+   if(tail?.key)tracking3d(tail,{type:id?'rocket':'plane',state:'stopped',detail:'Rút một đơn chờ'})
+  }fab[id].queue=Math.max(0,fab[id].queue-1);saveCity();fabOrders();break
   case 'fabPlay':playing=!playing;dirty=true;break
   case 'fabRate':speed=id;dirty=true;break
-  case 'fabHold':if(j.online){toast('Đơn văn phòng chạy theo giờ máy chủ.');break}j.hold=!j.hold;if(!j.hold)playing=true;saveCity();break
+  case 'fabHold':if(j.online){toast('Đơn văn phòng chạy theo giờ máy chủ.');break}j.hold=!j.hold;if(!j.hold)playing=true;if(j.phase===1)lineSync(i);saveCity();break
   case 'fabCam':fabStyle=(fabStyle+1)%3;fabRoll=fabTilt=0;fabZoom=1;break
   case 'fabCenter':fabStyle=fabRoll=fabTilt=0;fabZoom=1;break
   case 'fabZoom':fabZoom=clamp(fabZoom*(id===1?.8:1.25),.45,2.35);break
@@ -8823,7 +8918,7 @@ function rotorStep(f,dt,k){
  if(d<1.98&&f.airborne&&Math.abs(f.v)<1.9&&f.alt<=goalY+.103){
   f.x=dst.x;f.z=dst.z;f.alt=goalY;f.v=f.bank=f.pitch=0
   if(!f.leg){f.mode='drop';f.rest=0;record('AU-H01 · Đã giao hàng tại '+f.roof.name+'.',5)}
-  else{f.mode='done';atlas.supply++;tracking3d({},{title:'Tiếp vận bệnh viện',team:'Bãi H',type:'supply',state:'done',detail:'Đã giao hàng và về sân bay'});zaEvent('heli');record('AU-H01 · Hoàn thành chuyến tiếp vận.',5);saveCity();rotorSheet(true)}
+  else{f.mode='done';atlas.supply++;tracking3d(f.delivery||{},{title:'Tiếp vận bệnh viện',team:'Bãi H',type:'supply',state:'done',detail:'Đã giao hàng và về sân bay'});zaEvent('heli');record('AU-H01 · Hoàn thành chuyến tiếp vận.',5);saveCity();rotorSheet(true)}
  }
  if(Math.hypot(f.x,f.z-104)>152&&!f.auto){airClear();f.auto={active:true}}
  f.dist+=Math.abs(f.v)*dt
@@ -9014,7 +9109,11 @@ function airAction(a){
   resize();focus(-1);saveCity();last=0;return
  }
  if(a==='again'){airRestart();return}
- if(f.rotor&&a==='home'){if(!f.pause&&f.mode==='heli'){airClear();f.auto=f.auto?null:{active:true}}return}
+ if(f.rotor&&a==='home'){if(!f.pause&&f.mode==='heli'){airClear();f.auto=f.auto?null:{active:true}
+  if(f.auto&&!f.delivery){
+   f.delivery={}
+   tracking3d(f.delivery,{type:'supply',state:'active',title:'Tiếp vận bệnh viện',team:'Bãi H',steps:['Cất cánh','Đến bệnh viện','Bàn giao','Bay về'],detail:'Tiếp vận tự động'})
+  }}return}
  if(f.mode==='done')return
  if(a==='pause'||a==='resume'){
   if(f.pause){f.pause=false;$('airSheet').hidden=true;last=0}

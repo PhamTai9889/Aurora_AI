@@ -1,4 +1,4 @@
-import {demoKey,readTrial,storeTrial,ready,tick,apply,fresh} from './jobs.js?v=7'
+import {demoKey,readTrial,storeTrial,ready,tick,apply,fresh} from './jobs.js?v=8'
 
 // Notifications contain no office data. Reload using the session currently in the browser.
 export function watchOffice(onChange,scope){
@@ -69,10 +69,20 @@ function demoExtras(d){
   seed('take',{id:first.id});seed('submit',{id:first.id,result:'Đã lập danh sách điểm khảo sát và lịch bàn giao mẫu.'});seed('approve',{id:first.id})
   seed('take',{id:first.id+1})
   seed('project',{title:'Phim giới thiệu đội bay',template:0,team:'Lan Chi',due:t+2*86400000})
+  for(const [template,title,team,days] of [[3,'Kiểm tra sân đỗ A1','Đội sân bay',3],[6,'Đối soát kho vật tư','Kho vận',1]]){
+   seed('project',{template,title,team,due:t+days*86400000})
+   const steps=d.jobs.filter(j=>j.project===d.projects[0].id).sort((a,b)=>a.step-b.step)
+   for(const j of steps.slice(0,2)){
+    seed('take',{id:j.id})
+    if(j===steps[1]&&days===1)continue
+    seed('submit',{id:j.id,result:'Đã đối chiếu dữ liệu mẫu và chuyển cho bộ phận phụ trách.'})
+    if(j===steps[0])seed('approve',{id:j.id})
+   }
+  }
   seed('post',{title:'Một vòng trên bầu trời Aurora',channel:'YouTube',due:t+3600000,project:d.projects[0].id})
   seed('message',{channel:'news',note:'Lịch trải nghiệm đội bay đã sẵn sàng. Xem lịch đăng để kiểm tra giờ phát hành.'})
   seed('message',{note:'Tổng hợp nội dung bàn giao tại đây để dễ tìm lại trên điện thoại.'})
-  d.jobs.find(j=>j.id===2).due=t+14400000
+  d.jobs.find(j=>j.id===2).due=t-3600000
   seed('in',{sku:3,qty:24,note:'Mẫu · Lô phụ tùng đầu kỳ'})
   seed('in',{sku:4,qty:12,note:'Mẫu · Thiết bị kho A1'})
   seed('handoff',{sku:3,qty:4,recipient:'Đội kỹ thuật A1',amount:800000})

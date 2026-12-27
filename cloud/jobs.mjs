@@ -66,6 +66,7 @@ export function apply(s,op,d,now,source='Web',actor=null){
   if(op!=='message')record(s,text,now)
   return text
  }
+ if(['autoJob','duty','shiftNote'].includes(op))return dutyAction(s,op,d,now,source)
  if(op==='stopCity'){
   const job=s.jobs.find(j=>j.kind==='city'&&j.id===d.id)
   if(!job||job.closed)throw Error('phase')
@@ -76,7 +77,9 @@ export function apply(s,op,d,now,source='Web',actor=null){
  if(op==='prefs'){
   if(!Number.isInteger(d.hour)||d.hour<0||d.hour>23)throw Error('time')
   s.alerts=d.alerts===true;s.daily=d.daily===true;s.hour=d.hour
-  if(!s.alerts&&!s.daily)s.out=[]
+  if(typeof d.cityAlerts==='boolean')s.cityAlerts=d.cityAlerts
+  if(typeof d.shiftAlerts==='boolean')s.shiftAlerts=d.shiftAlerts
+  if(!s.alerts&&!s.daily&&!s.cityAlerts&&!s.shiftAlerts)s.out=[]
   s.nextDaily=nextHour(now,s.hour)
   return 'Đã lưu thiết lập báo tin.'
  }
@@ -129,10 +132,12 @@ export function tick(s,t){
  let dirty=false
  for(const j of [...s.jobs].reverse()){
   if(j.closed)continue
+  if(j.city){if(runStep(s,j,t))dirty=true;continue}
   if(j.end&&j.end<=t){
    j.closed=j.end;j.phase=3;s.counts[j.kind]++
+   j.result='Đã bàn giao tại '+kinds[j.kind][3]+'.'
    const msg='Đã bàn giao #'+j.id+' · '+j.title
-   record(s,msg,j.end);notify(s,msg,t);dirty=true
+   record(s,msg,j.end);if((s.cityAlerts??s.alerts))notify(s,msg+' · '+j.team+'\n'+j.result,t,true);dirty=true
   }else if(j.end&&j.start<=t&&j.phase===0){j.phase=1;dirty=true}
   else if(j.due&&j.due<=t&&!j.late){
    j.late=true;const msg='Đến hạn #'+j.id+' · '+j.title+' · '+j.team
@@ -144,13 +149,16 @@ export function tick(s,t){
   const msg='Đến giờ đăng · '+p.channel+' · '+p.title
   record(s,msg,t);notify(s,msg,t)
  }
+ if(s.duty&&wakeDuty(s,t))dirty=true
  if(s.daily&&s.nextDaily<=t){notify(s,report(s,t),t,true);s.nextDaily=nextHour(t,s.hour);dirty=true}
  return dirty
 }
 export function nextWake(s){
  const wake=[]
+ if(s.duty?.on&&s.duty.next)wake.push(s.duty.next)
  if(s.daily&&s.nextDaily)wake.push(s.nextDaily)
  for(const j of s.jobs)if(!j.closed){
+  if(j.city){const at=scheduleStep(j);if(at)wake.push(at);continue}
   if(j.end)wake.push(j.phase===0?j.start:j.end)
   if(j.due&&!j.late)wake.push(j.due)
  }
@@ -160,9 +168,9 @@ export function nextWake(s){
 }
 export function view(s,now){
  ready(s)
- return {now,revision:s.revision||0,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:s.jobs,feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
+ return {now,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:s.jobs,feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
 }
-export const help='Aurora · /trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
+export const help='Aurora · /3d /ca /robot a1 /robot stock /robot jobs\n/trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
 export function receive(s,event,t,base,oneTimeCode){
  const m=event?.message
  if(!s.bot||event?.event_name!=='message.text.received'||m?.chat?.chat_type!=='PRIVATE'||m.from?.is_bot!==false||!m.chat.id||!m.from.id||!m.message_id||typeof m.text!=='string'||m.text.length>580)return false
@@ -181,8 +189,17 @@ export function receive(s,event,t,base,oneTimeCode){
  const action=({trangthai:'report',baocao:'report',maybay:'plane',tenlua:'rocket',tructhang:'heli',tiepvan:'supply',ngay:'day',dem:'night',viec:'task',nhan:'take',xong:'submit',duyet:'approve',tralai:'return'})[cmd]
  let result
  try{
-  if(['bat','tat','nhac','huy'].includes(cmd)){
+  if(cmd==='3d'){
+   result=s.jobs.filter(j=>j.city||j.end).slice(0,10).map(j=>'#'+j.id+' · '+j.title+' · '+(j.closed?j.result||'Hoàn tất':j.city?j.city.percent+'% · '+j.note:stages[j.phase])).join('\n')||'Chưa có lệnh mô phỏng.'
+  }else if(cmd==='robot'){
+   result=Object.hasOwn(routines,tail)?startRobot(s,tail,t,'Zalo'):'Chọn /robot a1, /robot jobs, /robot stock hoặc /robot shift.'
+  }else if(cmd==='ca'){
+   wakeDuty(s,t)
+   result=s.duty.on?s.duty.current.name+' · '+s.duty.current.person+' · '+s.duty.current.robot+'\n'+s.duty.current.last:'Đang tạm dừng ca trực.'
+  }else if(['bat','tat','nhac','huy'].includes(cmd)){
    const on=cmd==='bat',off=cmd==='huy',daily=cmd==='nhac'
+   if(on||off||cmd==='tat')s.cityAlerts=on
+   if(off||cmd==='tat')s.shiftAlerts=false
    apply(s,'prefs',{alerts:off||cmd==='tat'?false:on||s.alerts,daily:off?false:daily||s.daily,hour:daily?Number(tail||18):s.hour},t)
    result='Báo hoàn thành '+(s.alerts?'bật':'tắt')+' · Báo cáo hằng ngày '+(s.daily?s.hour+'h Việt Nam':'tắt')+'.'
   }else if(cmd==='kho'){
@@ -377,31 +394,37 @@ export function cityEvent(s,d,t){
  if(!j){
   if(!title||s.retiredCity?.includes(d.key))return ''
   const active=s.jobs.filter(j=>j.kind==='city'&&!j.closed)
-  if(active.length>=48)throw Error('full')
+  if(active.length>=224)throw Error('full')
   const type=['plane','rocket','heli','supply','moon','mission'].includes(d.type)?d.type:'mission'
   const staff=Number.isInteger(d.staff)&&d.staff>=0&&d.staff<96?d.staff:null
-  j={id:++s.seq,kind:'city',source:'Aurora 3D',title,team:txt(d.team,42)||'Đội mô phỏng',created:t,start:0,end:0,due:0,closed:0,city:{key:d.key,step:0,type,staff}}
+  j={id:++s.seq,kind:'city',phase:0,source:'Aurora 3D',title,team:txt(d.team,42)||'Đội mô phỏng',created:t,start:0,end:0,due:0,closed:0,city:{key:d.key,step:0,type,staff}}
   s.jobs.unshift(j)
   trimJobs(s)
  }
  if(j.closed||d.step<=j.city.step||(j.city.state==='active'&&d.state==='queued'))return ''
- Object.assign(j.city,{state:d.state,step:d.step,updated:t,percent:Math.min(99,Math.max(0,Math.floor(+d.percent||0)))})
- j.phase=states[d.state]
- if(j.phase===1&&!j.start)j.start=t
- j.note=detail
- if(j.phase===3){
-  j.closed=t;j.result=detail
-  if(d.state==='done'){
-   j.city.percent=100
-   const k=j.city.type
-   if(['plane','rocket','heli','supply'].includes(k)){
-    s.cityMade??={}
-    s.cityMade[k]=(s.cityMade[k]||0)+1
-   }
-  }
+ const c=j.city
+ c.step=d.step;c.updated=t
+ if(!c.run)planRun(s,j,d,t)
+ const r=c.run
+ if(d.state==='done'||d.state==='stopped'){
+  closeRun(s,j,t,d.state==='stopped',detail||resultFor(s,j,t))
+  return j.result
  }
- const msg='3D · #'+j.id+' · '+j.title+' · '+(detail||stages[j.phase])
- if(j.closed||d.step===1)record(s,msg,t)
+ if(d.summary&&!r.routine)r.summary=txt(d.summary,210)
+ if(d.paused===true&&!r.paused)r.paused=t
+ if(r.paused&&d.paused===false){
+  const delta=t-r.paused
+  r.start+=delta;r.end+=delta;delete r.paused
+ }
+ const pct=Math.min(99,Math.max(0,Math.floor(+d.percent||0)))
+ if(pct>=(c.percent||0)||d.paused===true)j.note=r.paused?'Đã tạm dừng · '+detail:detail||j.note||'Đã nhận việc'
+ c.percent=Math.max(c.percent||0,pct)
+ if(!r.paused&&r.start<=t&&d.state==='active'&&!r.after.length){
+  c.state='active';j.phase=1;j.start||=t
+ }
+ if(!c.state)c.state='queued'
+ const msg='3D · #'+j.id+' · '+j.title+' · '+j.note
+ if(d.step===1)record(s,msg,t)
  return msg
 }
 function trimJobs(s){
@@ -419,4 +442,168 @@ export function readTrial(){
 }
 export function storeTrial(d){
  try{const value=JSON.stringify(d);if(localStorage.getItem(demoKey)!==value)localStorage.setItem(demoKey,value)}catch{}
+}
+
+// Server time is authoritative for simulations. Human assignments only change through dispatch.
+const minute=60000,hour=60*minute
+export const routines={
+ a1:['Kiểm tra đội bay A1','Điều phối sân bay','R-01',['Xác nhận đội bay','Đối chiếu tồn kho','Kiểm tra bàn giao','Lập báo cáo']],
+ jobs:['Rà soát tiến độ dự án','Điều phối dự án','R-02',['Tổng hợp công việc','So hạn chót','Kiểm tra mục chờ duyệt','Lập báo cáo']],
+ stock:['Kiểm kê kho vật tư','Kho vận','R-03',['Đọc sổ kho','Đối chiếu phiếu giữ hàng','Tính số khả dụng','Lập báo cáo']],
+ shift:['Kiểm tra bàn giao ca','Trực vận hành','R-04',['Kiểm tra nhân sự','Rà soát hoạt động 3D','Tổng hợp việc tồn','Bàn giao ca']]
+}
+// The four duty stations use staff IDs from the 3D directory.
+export const operators={a1:[79,'Thành Công'],jobs:[72,'Minh Tâm'],stock:[78,'Ngọc Mai'],shift:[83,'Đức Long']}
+const lineStages=['Nhận vật tư','Ghép thân','Lắp cụm chính','Lắp thiết bị','Hoàn thiện','Nghiệm thu','Rời xưởng','Vận chuyển','Hạ tại điểm nhận']
+const lineTimes=[0,5,10,16,21,26,31,37,47,53]
+const factory=k=>['plane','rocket'].includes(k)
+const cleanList=a=>Array.isArray(a)?a.map(x=>txt(x,72)).filter(Boolean).slice(0,9):[]
+function planRun(s,j,d,t){
+ const c=j.city,k=c.type
+ const routine=Object.hasOwn(routines,d.routine)?d.routine:''
+ const labels=routine?routines[routine][3]:factory(k)?lineStages:cleanList(d.steps)
+ const seconds=routine?40:factory(k)?53:k==='heli'?11:k==='supply'?42:Math.max(8,Math.min(600,Math.round(Number(d.seconds)|| (k==='moon'?18:60))))
+ const group=factory(k)?k:routine?'robot-'+routine:c.staff!=null?'staff-'+c.staff:''
+ const predecessor=group?s.jobs.filter(other=>other!==j&&!other.closed&&other.city?.run?.group===group).reduce((n,other)=>Math.max(n,other.city.run.end),0):0
+ const start=Math.max(t-Math.round(seconds*10*Math.max(0,Math.min(99,+d.percent||0))),predecessor)
+ const steps=labels.length?labels:['Nhận nhiệm vụ','Phân công nhân viên','Robot thực hiện','Kiểm tra','Bàn giao']
+ c.run={group,routine,start,end:start+seconds*1000,steps,summary:txt(d.summary,210),stage:-1,
+  after:Array.isArray(d.after)?d.after.filter(key=>typeof key==='string'&&/^[a-f0-9-]{36}$/.test(key)).slice(0,12):[]}
+ if(start>t){j.phase=0;c.state='queued';j.note='Chờ lượt thực hiện'}
+}
+function facts(s,t){
+ ready(s)
+ const pending=s.jobs.filter(j=>j.kind==='task'&&!j.closed)
+ return {open:pending.length,late:pending.filter(j=>j.due&&j.due<=t).length,review:pending.filter(j=>j.phase===2).length,
+  running:s.jobs.filter(j=>j.city&&!j.closed).length,projects:s.projects.filter(p=>!p.closed).length,
+  planes:stock(s,0).available,heli:stock(s,2).available,held:s.handoffs.filter(h=>h.status==='open').length}
+}
+export function routineResult(s,t,key){
+ const f=facts(s,t)
+ if(key==='a1')return 'Kho khả dụng · '+f.planes+' máy bay, '+f.heli+' trực thăng. '+f.held+' phiếu đang giữ hàng.'
+ if(key==='jobs')return f.projects+' dự án mở · '+f.open+' việc còn lại · '+f.late+' quá hạn · '+f.review+' chờ duyệt.'
+ if(key==='stock'){
+  const skus=s.catalog.map((name,i)=>stock(s,i))
+  return skus.length+' mặt hàng · '+skus.reduce((n,row)=>n+row.onHand,0)+' tồn · '+skus.reduce((n,row)=>n+row.reserved,0)+' giữ chỗ · '+skus.filter(row=>row.available<=0).length+' hết hàng.'
+ }
+ return (s.members||[]).filter(m=>m.enabled).length+' tài khoản nhân viên đang bật · '+f.open+' việc tồn · '+f.running+' lệnh 3D · '+f.held+' phiếu cần bàn giao.'
+}
+function startRobot(s,key,t,source){
+ if(!Object.hasOwn(routines,key))throw Error('invalid')
+ const [title,team,robot]=routines[key]
+ const [staff,person]=operators[key]
+ const keyId=crypto.randomUUID()
+ cityEvent(s,{key:keyId,step:1,type:'mission',routine:key,staff,state:'active',team:person+' · '+team+' · '+robot,title,detail:'Chuẩn bị dữ liệu'},t)
+ const job=s.jobs.find(j=>j.city?.key===keyId)
+ job.source=source+' · 24/7'
+ return 'Đã nhận #'+job.id+' · '+title+' · '+robot
+}
+function resultFor(s,j,t){
+ const c=j.city,r=c.run
+ if(r.routine)return routineResult(s,t,r.routine)
+ if(factory(c.type))return 'Đã hoàn tất lắp ráp và bàn giao tại '+(c.type==='plane'?'sân đỗ A1.':'bệ AU 07.')
+ if(c.type==='heli')return 'Đã bàn giao trực thăng AU-H01 tại bãi H.'
+ if(c.type==='supply')return 'Đã giao hàng và trở về sân bay.'
+ return r.summary||('Đã thực hiện '+r.steps.length+' bước mô phỏng · '+r.steps.at(-1))
+}
+function closeRun(s,j,t,stopped,detail){
+ const c=j.city
+ if(j.closed)return
+ c.updated=t;c.state=stopped?'stopped':'done'
+ j.phase=3;j.closed=t;j.result=j.note=txt(detail,360)
+ if(!stopped){
+  c.percent=100
+  if(Object.hasOwn(kinds,c.type)){
+   s.cityMade??={}
+   s.cityMade[c.type]=(s.cityMade[c.type]||0)+1
+  }
+ }
+ const text='3D · #'+j.id+' · '+j.title+' · '+j.result
+ record(s,text,t)
+ if((s.cityAlerts??s.alerts))notify(s,'AURORA 3D · '+(stopped?'Đã dừng':'Hoàn tất')+' #'+j.id+'\n'+j.title+'\n'+j.team+'\n'+j.result,t,true)
+}
+function scheduleStep(j){
+ const c=j.city,r=c?.run
+ if(!r||j.closed||r.paused)return 0
+ if(r.retryAt)return r.retryAt
+ if(r.stage<0)return r.start
+ if(factory(c.type))return r.start+1000*lineTimes[Math.min(lineTimes.length-1,r.stage+1)]
+ return Math.min(r.end,r.start+Math.ceil((r.end-r.start)*(r.stage+1)/r.steps.length))
+}
+function runStep(s,j,t){
+ const c=j.city
+ if(!c.run)planRun(s,j,{percent:c.percent},t)
+ const r=c.run
+ if(r.paused||j.closed)return false
+ const at=scheduleStep(j)
+ if(at>t)return false
+ const prior=r.group&&s.jobs.find(p=>p.id<j.id&&!p.closed&&p.city?.run?.group===r.group)
+ if(prior){
+  r.retryAt=Math.max(t+5000,prior.city.run.end)
+  j.phase=0;c.state='queued';j.note='Chờ lượt thực hiện'
+  return true
+ }
+ const blockers=r.after.map(key=>s.jobs.find(p=>p.city?.key===key))
+ if(blockers.some(p=>p?.city.state==='stopped')){
+  closeRun(s,j,t,true,'Bước trước đã dừng');return true
+ }
+ if(blockers.some(p=>!p?.closed)){
+  if(t-j.created>86400000){closeRun(s,j,t,true,'Chưa có kết quả bước trước. Cần kiểm tra lại.');return true}
+  r.retryAt=t+15000;j.note='Chờ bước trước hoàn thành';return true
+ }
+ if(r.retryAt){r.end=t+r.end-r.start;r.start=t;delete r.retryAt}
+ if(t>=r.end){
+  closeRun(s,j,r.end,false,resultFor(s,j,r.end));return true
+ }
+ const pct=(t-r.start)/(r.end-r.start)
+ const stage=factory(c.type)?lineTimes.findLastIndex(n=>n*1000<=t-r.start):Math.floor(pct*r.steps.length)
+ r.stage=Math.min(r.steps.length-1,Math.max(0,stage))
+ if(!j.start)j.start=r.start
+ c.updated=t;c.state='active';j.phase=1
+ const before=c.percent||0
+ c.percent=Math.max(before,Math.min(99,Math.floor(pct*100)))
+ if(before<=Math.floor(pct*100)||!j.note)j.note=(r.stage+1)+'/'+r.steps.length+' · '+r.steps[r.stage]
+ return true
+}
+const interval=30*minute
+const shiftSize=8*hour
+const shiftStart=t=>Math.floor((t+VN-6*hour)/shiftSize)*shiftSize-VN+6*hour
+function shiftName(t){return ({6:'Ca sáng',14:'Ca chiều',22:'Ca đêm'})[new Date(t+VN).getUTCHours()]}
+export function wakeDuty(s,t){
+ if(!s.duty)s.duty={on:true,history:[],notes:[],next:t}
+ const d=s.duty
+ if(!d.on||d.next>t)return false
+ const start=shiftStart(t),slot=Math.floor((t-start)/interval)
+ if(d.current&&start!==d.current.start){
+  const prev=d.current
+  d.history=[{...prev,end:prev.start+shiftSize},...d.history].slice(0,21)
+  if(s.shiftAlerts&&prev.start+shiftSize>t-shiftSize)notify(s,'AURORA · '+prev.name+' · '+prev.done+' lượt trực\n'+[...new Map(prev.checks.slice().reverse().map(c=>[c.key,c.detail])).values()].join('\n'),t,true)
+  d.current=null
+ }
+ d.current??={start,name:shiftName(start),done:0,checks:[]}
+ const cur=d.current
+ const k=Object.keys(routines)[slot%4],r=routines[k]
+ const detail=routineResult(s,t,k)
+ if(cur.checks[0]?.slot!==slot){
+  cur.checks.unshift({at:t,slot,key:k,detail})
+  cur.done++
+ }
+ cur.staff=operators[k][0];cur.person=operators[k][1];cur.task=r[0]
+ cur.team=r[1];cur.robot=r[2];cur.last=detail;cur.at=t
+ d.next=start+(slot+1)*interval
+ return true
+}
+function dutyAction(s,op,d,t,source){
+ if(op==='autoJob')return startRobot(s,d.routine,t,source)
+ wakeDuty(s,t)
+ if(op==='shiftNote'){
+  const note=txt(d.note,420)
+  if(!note)throw Error('text')
+  s.duty.notes=[{at:t,note,detail:routineResult(s,t,'shift')},...s.duty.notes].slice(0,36)
+  record(s,'Bàn giao ca · '+note,t)
+  return 'Đã ghi sổ bàn giao ca.'
+ }
+ s.duty.on=d.on===true
+ if(s.duty.on){s.duty.next=t;wakeDuty(s,t)}
+ return s.duty.on?'Đã bật ca trực tự động.':'Đã tạm dừng ca trực. Các nhiệm vụ đã giao vẫn chạy.'
 }

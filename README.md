@@ -6,13 +6,20 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 7 · Tự cập nhật giữa web và 3D
+## Aurora Work 8 · Điều hành 24/7
+
+* Đăng nhập tài khoản chủ trên [Công việc AI](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=automation). Ca trực tự bật lần đầu. Bạn có thể tạm dừng hoặc bật lại. Ca trực lấy số liệu thực tế từ văn phòng mỗi 30 phút và luân phiên kiểm tra đội bay, hạn việc, kho và bàn giao. Các ca bắt đầu lúc 6h, 14h và 22h theo giờ Việt Nam. [Bàn giao ca](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shifts) có lịch sử 21 ca và sổ ghi chú.
+* Mở xưởng hoặc giao nhiệm vụ trong thành phố trên cùng tên miền Cloudflare. Chờ máy chủ xác nhận trước khi đóng trang. Mục **Công việc AI** có bốn lệnh dùng số liệu văn phòng, mỗi lượt khoảng 40 giây. Phần trăm giữa các mốc là ước tính. Máy chủ xác nhận khi hoàn tất.
+* Ghép [Zalo Bot](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot) với tài khoản riêng rồi vào **Cài đặt báo tin**. Có thể chọn báo từng kết quả 3D, tổng kết cuối ca hoặc báo cáo hằng ngày. Báo cuối ca mặc định tắt. Nhắn **/3d**, **/ca**, **/robot a1**, **/robot jobs**, **/robot stock** hoặc **/robot shift**. Lệnh **/bat** bật báo công việc và kết quả. Dùng **/tat** để tắt báo từng việc và ca, **/huy** để tắt cả báo cáo hằng ngày. Việc gửi tin phụ thuộc kết nối và hạn mức của bot.
+* Cloudflare Durable Object lưu công đoạn và đặt lịch theo mốc thời gian. Cron kiểm tra bổ sung vào phút thứ 7 mỗi giờ. Tác vụ chạy theo quy tắc mô phỏng và dữ liệu có sẵn. Khi không mở trang, máy chủ vẫn xử lý các lệnh đã nhận. Hoạt ảnh, tự lái và thao tác phóng cần mở 3D. Tòa nhà và chi phí trong bản lưu 3D được đối chiếu trên trình duyệt đã giao việc khi mở lại. Giữ bản lưu nếu chuyển thiết bị. Những việc giao cho tài khoản người thật vẫn cần người đó nhận, nộp và người quản lý duyệt.
+
+### Đồng bộ web và 3D
 
 Mở [Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview) và [Bảng việc 3D](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#work). Để dùng dữ liệu thật, đăng nhập trên từng thiết bị. Trang GitHub Pages có nút **3D đồng bộ** để mở đúng máy chủ. Bản HTML tải về và thành phố riêng trên GitHub Pages vẫn dùng bản lưu tại chỗ. Chúng không tự tải dữ liệu cũ lên máy chủ.
 
 * Trong 3D, chọn **Việc** cạnh Hội thoại hoặc mở Trung tâm Aurora → Công việc web. Từ hồ sơ một nhân vật ở trụ sở, chọn **Việc web**. Nếu đã gắn nhân vật với tài khoản nhân viên, biểu mẫu chọn sẵn tài khoản đó. Kiểm tra đúng tên người nhận trước khi giao.
 * Việc ở hai nơi có cùng mã. Nhân viên nhận, nộp kết quả theo quyền. Chủ xem bài, yêu cầu sửa hoặc duyệt. Để đính kèm hoặc mở tệp, chọn **Xem trên web**. Khi mất kết nối, trang sẽ thử kết nối lại và tải dữ liệu mới. Dữ liệu cá nhân được đọc qua phiên đăng nhập trên từng thiết bị.
-* Chủ văn phòng có thể theo dõi công việc mô phỏng mới trong **Tổng quan**, **Công việc** và **Văn phòng 3D**. Trong Miu, gõ /3d. Nhiệm vụ mô phỏng chạy trong tab thành phố, có thể tạm dừng khi đóng, ẩn tab hoặc mở hộp thoại. Dùng **Dừng theo dõi** để đóng thẻ khi cần. Hoàn thành mô phỏng không duyệt thay bài của nhân viên.
+* Chủ văn phòng có thể theo dõi công việc mô phỏng mới trong **Tổng quan**, **Công việc** và **Văn phòng 3D**. Trong Miu, gõ /3d. Máy chủ xử lý các bước mô phỏng đã đồng bộ, kể cả khi bạn tắt máy tính. Đơn tạm dừng và nhiệm vụ đang chờ điều kiện cần được tiếp tục trong thành phố. Dùng **Dừng theo dõi** để đóng thẻ khi cần. Hoàn thành mô phỏng không duyệt thay bài của nhân viên.
 * Đơn đặt tại **Xưởng sản xuất** trên web hoặc Zalo chạy trên Cloudflare ngay cả khi đóng trình duyệt. Với máy bay và tên lửa, bạn có thể xem tiến độ lắp ráp trong 3D khi dây chuyền và điểm nhận còn trống. Sản phẩm mô phỏng từ 3D được cộng vào kho sau khi hoàn thành và đồng bộ. Từng bản lưu thành phố nhận thành phẩm từ máy chủ theo bộ đếm riêng.
 * Bản thử chỉ chia sẻ trong cùng trình duyệt trên cùng tên miền Cloudflare. Chưa đăng nhập thì đơn mẫu không được nhập vào thành phố thật. Không dùng bản thử để giao việc cho người khác.
 
@@ -32,7 +39,7 @@ Chọn **Hỏi Miu** ở góc phải. Trên điện thoại, nút nằm trong th
 
 Miu chỉ tra cứu và hướng dẫn. Câu hỏi không được chuyển sang Zalo hoặc dịch vụ AI bên ngoài. Bấm nút mở trong câu trả lời để thực hiện thao tác tại đúng màn hình. Dùng nút ↺ để xóa hội thoại. Tin nhắn không được lưu khi tải lại trang. Không gửi mã, khóa đăng nhập hay token trong khung chat. Bot Zalo đã ghép vẫn dùng kênh và tập lệnh riêng.
 
-## 20 mục quản lý trên web
+## 27 mục quản lý trên web
 
 [**Quản lý tài khoản**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts) · [Hướng dẫn quản trị và nộp việc](HUONG-DAN-NHAN-VIEN.md)
 
@@ -42,8 +49,9 @@ Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aur
 
 | Nhóm | Mục trên web |
 | --- | --- |
+| Điều hành | Điều phối dự án, Công việc AI, Bàn giao ca, Kinh doanh |
 | Không gian làm việc | Tổng quan, Hôm nay, Chờ tôi duyệt, Việc của tôi, Chat nội bộ |
-| Dự án | Dự án, Công việc, Lịch đăng kênh, Thành phẩm |
+| Dự án | Dự án, Công việc, Kanban công việc, Lịch hạn chót, Khối lượng việc, Lịch đăng kênh, Thành phẩm |
 | Công ty | Báo cáo, Bảng tin, Nhân sự, Tài khoản, Quy trình |
 | Vận hành | Xưởng sản xuất, Kho hàng, Bàn giao, Sổ thu chi, Zalo Bot, Văn phòng 3D |
 

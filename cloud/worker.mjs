@@ -1,6 +1,6 @@
 import {identity,officeView,accessErrors,manage,logout,dispatch} from './access.mjs'
 import {maxBody,attachments,upload,download} from './files.mjs'
-import {fresh,cityEvent,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
+import {fresh,wakeDuty,cityEvent,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
 const enc=new TextEncoder()
 const hex=a=>Array.from(a,v=>v.toString(16).padStart(2,'0')).join('')
 const unhex=s=>Uint8Array.from(s.match(/.{2}/g)||[],x=>parseInt(x,16))
@@ -46,6 +46,7 @@ export class AuroraOffice{
   const outcome=await this.ctx.blockConcurrencyWhile(async()=>{
    const s=await this.read(),t=Date.now()
    tick(s,t)
+   if(!s.duty&&(s.keys?.length||s.bot))wakeDuty(s,t)
    const before=attachments(s)
    let result
    try{result=await fn(s,t)}catch(error){return {error}}
@@ -116,7 +117,7 @@ export class AuroraOffice{
     if(s.bot?.wh!==wh)throw Error('busy')
     s.busy=0;s.bot.connected=true
     s.pair={code:pin(),created:t,expires:t+180000,wrong:0}
-    s.alerts=stage.alerts===true;s.daily=stage.daily===true
+    s.alerts=stage.alerts===true;s.cityAlerts=s.alerts;s.shiftAlerts=false;s.daily=stage.daily===true
     apply(s,'prefs',{daily:s.daily,hour:18,alerts:s.alerts},t)
     record(s,'Đã đăng ký webhook Zalo',t);return identity(s,sid,t)==='owner'?json(officeView(s,t)):json({},401)
    })
@@ -130,9 +131,13 @@ export class AuroraOffice{
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:7,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:8,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
-  const s=await this.read()
+  let s=await this.read()
+  if(u.pathname==='/internal/duty'){
+   if((s.keys?.length||s.bot)&&(!s.duty||s.duty.on&&s.duty.next<=t||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
+   return json({ok:true})
+  }
   if(op==='webhook'){
    if(!s.bot||req.method!=='POST'||s.bot.wh!==await hash(req.headers.get('X-Bot-Api-Secret-Token')||''))return json({},403)
    const data=await payload(req)
@@ -163,12 +168,17 @@ export class AuroraOffice{
     }else return json({error:'code'},403)
     v.keys=v.keys.filter(k=>k.until>now).slice(-5)
     v.keys.push({id,until:now+lifetime})
+    wakeDuty(v,now)
     return json(officeView(v,now),200,pass)
    })
   }
   if(req.method==='GET'&&!who&&['state','sync','city'].includes(op))return json({login:false})
   if(!who)return json({error:'auth'},401)
   if(req.method==='GET'){
+   if(who==='owner'&&!s.duty&&['state','city'].includes(op)){
+    await this.write((v,now)=>{wakeDuty(v,now)})
+    s=await this.read()
+   }
    if(op==='events'){
     if(req.headers.get('Origin')!==u.origin||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({},403)
     const [client,socket]=Object.values(new WebSocketPair())
@@ -187,7 +197,7 @@ export class AuroraOffice{
      phase:j.phase,kind:j.kind||'task',due:j.due,start:j.start,end:j.end,submitted:j.submitted,urgent:j.urgent,
      result:j.result,note:j.note,feedback:j.feedback,city:j.city,hasFile:!!(j.file||j.url)
     }))
-    const production=owner?{world:s.world,counts:s.counts,light:s.light,lightAt:s.lightAt,active:jobs.filter(j=>j.phase===1&&j.end)}:{}
+    const production=owner?{world:s.world,duty:s.duty?.on?s.duty.current:null,counts:s.counts,light:s.light,lightAt:s.lightAt,active:jobs.filter(j=>j.phase===1&&j.end)}:{}
     return json({now:t,me:{id,name,role,rights},jobs,accounts,...production})
    }
    if(op==='file')return download(this.db,s,who,u.searchParams.get('id'))
@@ -240,6 +250,10 @@ export class AuroraOffice{
 }
 function dateVN(t){return new Date(t+7*3600000).toISOString().slice(0,16).replace('T',' ')+' (VN)'}
 export default {
+ async scheduled(event,env,ctx){
+  const office=env.OFFICE.get(env.OFFICE.idFromName('aurora-live-v1'))
+  ctx.waitUntil(office.fetch('https://internal/internal/duty').then(r=>{if(!r.ok)throw Error('duty')}))
+ },
  async fetch(req,env){
   const url=new URL(req.url)
   if(url.pathname.startsWith('/api/')){
@@ -257,7 +271,7 @@ export default {
   out.headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
   if(url.pathname.startsWith('/office')){
    out.headers.set('Cache-Control','no-store')
-   out.headers.set('Content-Security-Policy',`default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://${url.host}`)
+   out.headers.set('Content-Security-Policy',`default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://${url.host}`)
   }
   return out
  }
