@@ -88,3 +88,10 @@ body{font-size:1rem}.title a{font-size:.9rem}.cards span,.tag{font-size:.8rem}.h
  nav .brand{margin-right:auto;margin-left:12px}.quick svg{width:16px}
 }
 @media(max-width:380px){.tools a{font-size:12px;padding:6px;gap:5px}.tools a svg{width:26px;height:26px;padding:5px}.tabrow button{font-size:12px}.quick a{font-size:12px}.chat{padding:9px}.brand{gap:3px}#workMenu .title h2{font-size:.94rem}#workMenu .title a{font-size:.71rem}}
+.accountEntry{padding:10px 15px;min-height:42px;border:1px solid #325663;background:#113438;color:var(--mint);border-radius:12px;font-size:14px}
+@media(min-width:1190px) and (max-width:1400px){.links{gap:14px}.links a:nth-child(4){display:none}}
+@media(max-width:1189px){.accountEntry{font-size:13px;padding:9px}.links a:first-child{display:none}}
+@media(max-width:850px){.links button{display:none}}
+@media(max-width:760px){.accountEntry{gap:5px;margin-right:7px;min-height:39px}.accountEntry svg{display:none}.chat svg{display:none}}
+@media(max-width:405px){.accountEntry,.chat{font-size:12px;padding:7px 9px;min-height:37px}nav .brand{margin-left:6px;font-size:14px}nav .brand svg{width:28px}#openMenu{width:37px;height:38px}}
+@media(max-width:355px){nav .brand span{display:none}.accountEntry,.chat{padding:7px;font-size:11px}.accountEntry{margin-right:4px}}
