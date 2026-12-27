@@ -1,17 +1,20 @@
 <!doctype html><html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#081421"><meta name="referrer" content="no-referrer">
-<title>Văn phòng · Aurora AI</title>
-<link rel="stylesheet" href="/office.css"><link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#091321"><meta name="referrer" content="no-referrer">
+<title>Aurora Work · Văn phòng</title>
+<link rel="stylesheet" href="/office.css"><link rel="stylesheet" href="/desk.css"><link rel="icon" href="/icon-192.png">
 <script type="module" src="/office.js"></script></head>
-<body><header><div class="top"><a href="/" class="brand"><img src="/icon-192.png" width="41" height="41" alt="">AURORA <b>AI</b></a><div class="headlinks"><a href="/">Trang chủ</a><a href="/aurora.html" class="plain">Vào 3D</a><button id="sign" class="mint">Đăng nhập</button></div></div></header>
-<main><div id="notify" role="status"></div>
-<div class="title"><div><span id="context">VĂN PHÒNG AURORA</span><h1 id="heading">Bảng công việc</h1></div>
-<button id="add" class="mint">＋ Giao việc</button></div>
-<div id="mode"></div>
-<nav id="tabs"><button data-tab="board">Công việc</button><button data-tab="shop">Sản xuất</button><button data-tab="report">Báo cáo</button><button data-tab="bot">Zalo Bot</button></nav>
-<section id="content" aria-live="off"><p>Đang mở văn phòng…</p></section>
-</main>
-<footer>Aurora AI · Giờ Việt Nam <span id="date"></span></footer>
+<body>
+<aside id="side"><div class="mast"><a href="/" class="brand"><img src="/icon-192.png" width="36" height="36" alt="">Aurora <b>Work</b></a><button id="hideSide" aria-label="Đóng menu">×</button></div>
+<nav id="tabs" aria-label="Điều hướng văn phòng"></nav><a class="home" href="/">← Trang chủ Aurora AI</a></aside>
+<button id="shade" aria-label="Ẩn menu" tabindex="-1" hidden></button>
+<div id="workspace"><header id="bar"><button id="hamb" aria-label="Mở menu" aria-controls="side"></button><a href="/" class="brand"><img src="/icon-192.png" width="30" height="30" alt="">Aurora <b>Work</b></a><button id="lookup" aria-label="Tìm kiếm"></button><div class="right"><a href="/aurora.html" class="plain">Vào 3D</a><button id="sign">Đăng nhập</button></div></header>
+<main><div id="mode"></div><div id="notify" role="status"></div>
+<div class="title"><div><span id="context">AURORA WORK</span><h1 id="heading">Hôm nay</h1></div>
+<div class="flex"><button id="add">＋ Giao việc</button><button class="mint" id="projectBtn">＋ Dự án</button></div></div>
+<section id="content"><p>Đang mở văn phòng…</p></section></main>
+<footer>Aurora Work · Giờ Việt Nam <span id="date"></span></footer></div>
+<nav id="dock" aria-label="Truy cập nhanh"></nav>
 <dialog id="box"><div class="line"><h2 id="boxtitle"></h2><button id="close" aria-label="Đóng">×</button></div><form id="form" autocomplete="off"><div id="fields"></div><p id="error" role="alert"></p><button class="mint" id="send">Lưu</button></form></dialog>
+<dialog id="finder"><div class="line"><h2>Tìm trong văn phòng</h2><button id="exitSearch" aria-label="Đóng tìm kiếm">×</button></div><input id="term" type="search" aria-label="Từ khóa" placeholder="Tên dự án, việc, nhân sự hoặc mục…"><div id="hits"></div></dialog>
 </body></html>

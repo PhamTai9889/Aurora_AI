@@ -36,7 +36,7 @@ async function payload(req){
  if(!v||typeof v!=='object'||Array.isArray(v))throw Error('input')
  return v
 }
-const errors=['size','input','token','busy','existing','pending','rejected','network','time','phase','title','full','job','due','unverified','notpaired']
+const errors=['size','input','token','busy','existing','pending','rejected','network','time','phase','title','full','job','due','unverified','notpaired','url','missing','stock','quantity','recipient','amount','debt','duplicate','capacity']
 export class AuroraOffice{
  constructor(ctx,env){this.ctx=ctx;this.db=ctx.storage;this.env=env}
  async read(){return await this.db.get('office')||fresh()}
@@ -110,7 +110,7 @@ export class AuroraOffice{
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:3,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:4,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
   const s=await this.read()
   if(op==='webhook'){
@@ -174,7 +174,7 @@ export class AuroraOffice{
     notify(v,'Aurora AI · Đã nhận yêu cầu gửi thử. '+dateVN(now),now,true)
    }else if(op==='action'){
     const message=apply(v,input.op,input,now)
-    if(input.op!=='prefs'&&input.op!=='report')notify(v,message,now)
+    if(!['prefs','report','message'].includes(input.op))notify(v,message,now)
    }else return json({},404)
    return json(view(v,now))
   })

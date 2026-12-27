@@ -6,6 +6,35 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
+## Aurora Work · 19 mục quản lý trên web
+
+Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today). Trên điện thoại, chọn **Menu** ở dưới cùng để mở danh mục. Trên máy tính, dùng thanh bên và **Ctrl K** để tìm việc, nhân sự hoặc dự án. Mô hình `aurora.html` giữ nguyên. Các lối tắt trong Văn phòng 3D dùng chính các điểm vào trước đây.
+
+| Nhóm | Mục trên web |
+| --- | --- |
+| Cá nhân | Hôm nay, Chờ tôi duyệt, Việc của tôi, Chat nội bộ |
+| Dự án | Dự án, Công việc, Lịch đăng kênh, Thành phẩm |
+| Công ty | Tổng quan, Báo cáo, Bảng tin, Nhân sự, Quy trình |
+| Vận hành | Xưởng sản xuất, Kho hàng, Bàn giao, Sổ thu chi, Zalo Bot, Văn phòng 3D |
+
+### Từ giao dự án đến nghiệm thu
+
+1. Chọn **Quy trình** rồi chọn một trong bảy mẫu. Nhập tên, đội và hạn. Các bước nhận hạn chia đều, có thể sửa từng việc hoặc bổ sung việc vào dự án.
+2. Mở **Công việc** để chọn Kanban, danh sách, hạn chót hay khối lượng. Có thể lọc theo tên hoặc mã. Trong **Nhân sự** có 96 hồ sơ từ tám tầng trụ sở. Giao việc ở đây sẽ tạo thẻ trên web. Các hoạt động của nhân vật bên trong mô hình vẫn theo cơ chế cũ.
+3. Chọn **Nhận việc → Gửi duyệt**. Điền kết quả và tùy chọn liên kết HTTPS. Mở **Chờ tôi duyệt** để duyệt hoặc ghi yêu cầu sửa. Khi mọi bước đã duyệt, mở dự án để nghiệm thu. **Thành phẩm** hiển thị các bản chờ duyệt và đã duyệt.
+4. **Lịch đăng kênh** dùng giờ Việt Nam, có nhắc Zalo nếu đã ghép và bật thông báo. Sau khi đăng thủ công, chọn **Đã đăng**. **Báo cáo** cho biết tỷ lệ đúng hạn, thời gian duyệt, lượt trả lại và hỗ trợ tải CSV.
+5. **Việc của tôi** là bộ lọc theo người phụ trách. **Chat nội bộ** và **Bảng tin** phục vụ các thiết bị đăng nhập cùng văn phòng chủ sở hữu. Hiện chưa có tài khoản nhân viên hoặc phân quyền độc lập. Khách chỉ dùng dữ liệu thử trên trình duyệt.
+
+### Kho hàng, bàn giao và sổ quỹ
+
+- [Kho hàng](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=stock) cộng số đơn máy bay, tên lửa mô phỏng và trực thăng đã hoàn tất từ xưởng trực tuyến. Nhập thêm hàng thủ công khi cần. Các bút toán kho không thay đổi phương tiện, ngân quỹ CR hoặc bản lưu trong 3D.
+- [Bàn giao](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=handover) giữ số lượng khi tạo phiếu. Hủy phiếu đang chờ để giải phóng hàng. Xác nhận giao để trừ kho. Nếu có giá trị phải thu, chọn **Ghi nhận thu** trên chính phiếu. Có thể thu nhiều lần đến khi hết nợ.
+- [Sổ thu chi](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=cash) tổng hợp thu theo phiếu, thu khác, chi và số dư bằng VND. Khi ghi nhầm, hủy bút toán kèm lý do. Với khoản thu gắn phiếu, hệ thống khôi phục số cần thu. Đây là sổ nội bộ ghi thủ công, không liên kết ngân hàng.
+- Tải CSV ở từng mục để đối chiếu trong Excel. Giữ riêng tệp vì có thể chứa thông tin người nhận. Phiên bản này hỗ trợ tối đa 80 loại hàng, 500 phiếu bàn giao, 1.200 biến động kho và 1.200 bút toán. Hoạt động thử chỉ lưu trên thiết bị.
+- Zalo có thêm `/duan`, `/lich`, `/kho`, `/quy` để tra cứu và `/tin Nội dung` để thêm ghi chú nội bộ. Việc điều chỉnh kho và tiền thực hiện trên web đã đăng nhập.
+
+Giao diện quản lý tham khảo [3S Work](https://github.com/sogvu/3s-virtual-office) và các nghiệp vụ kho, bàn giao, tổng quỹ tham khảo [REVORA MOTO V26](https://github.com/Tuan3201/M-nh-Tu-n-CNTT18-07-B-i-T-p-H-i-Nh-p-Qu-n-Tr-/tree/main/revora).
+
 ## Bắt đầu
 
 - **Trên điện thoại** mở trang web rồi chạm vào khu vực muốn tới. Có thể vuốt ngang ảnh đầu trang để chuyển giữa thành phố, trực thăng và Selene. Trình duyệt hỗ trợ ứng dụng web có thể lưu trang ra màn hình chính. Sau khi dòng “Sẵn sàng ngoại tuyến” xuất hiện, mở lại cùng địa chỉ để chơi khi mất mạng.
@@ -85,7 +114,7 @@ Bot chỉ tiếp nhận các lệnh liệt kê, không thực thi mã, không đ
 - `cloud/` chứa máy chủ, giao diện văn phòng, bộ hẹn giờ và tiện ích triển khai. Máy chủ đăng ký [webhook qua API Zalo](https://docs.zaloplatforms.com/docs/BOT/apis/setWebhook).
 - `index.html`, `assets/` tạo trang chủ. `aurora.html` chứa bộ mô phỏng, âm thanh và tài nguyên 3D.
 - `sw.js`, `manifest.webmanifest`, hai biểu tượng PNG và `.nojekyll` phục vụ bản web. Khi thay tài nguyên, cập nhật phiên bản bộ nhớ đệm trong `sw.js`.
-- `bridge/`, `Start-Aurora.cmd` và `tests/` dành cho máy tính. Chạy `node --test tests/bot.test.mjs tests/cloud.test.mjs` để kiểm tra ghép bot với dữ liệu giả lập, không cần token.
+- `bridge/`, `Start-Aurora.cmd` và `tests/` dành cho máy tính. Chạy `node --test tests/bot.test.mjs tests/cloud.test.mjs tests/workspace.test.mjs` để kiểm tra ghép bot với dữ liệu giả lập, không cần token.
 - Khi triển khai lên kho khác, chọn nguồn xuất bản GitHub Pages tại thư mục gốc của nhánh chứa các tệp tĩnh theo [tài liệu GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Không cần chuyển máy chủ Zalo lên Pages.
 
 

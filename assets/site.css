@@ -45,3 +45,46 @@ body{font-size:1rem}.title a{font-size:.9rem}.cards span,.tag{font-size:.8rem}.h
 .quick{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.quick a{font-size:.88rem;padding:8px 5px}.tag{font-size:.76rem}.cards span{font-size:.75rem;letter-spacing:.04em}.title a{font-size:.84rem}
 #office,.dept{grid-template-columns:1fr;gap:0;border-radius:18px;padding:0}#office{margin-top:25px}.officeArt{padding:4px}.officeArt img{max-height:205px}.officeText,.dept>div{padding:18px 15px}.workLinks a,.topic button{font-size:.84rem;padding:8px 6px;flex:auto}.dept img{height:180px;object-fit:cover}.dept .topic{margin-top:0}#example{padding:11px}#example code{font-size:.9rem}#office .officeArt a{min-height:40px;font-size:.88rem}.dept h3{font-size:1.37rem}}
 @media(max-width:375px){.title h2{font-size:1.05rem}.title a{font-size:.78rem}.topic{gap:5px}.topic button{font-size:.8rem}.quick a{font-size:.84rem}.brand{font-size:15px}}
+
+#workRail{display:none}
+#openMenu{display:flex;align-items:center;width:41px;height:41px;border:1px solid #345068;background:#13263a;border-radius:11px}
+#workPop{width:min(340px,96vw);padding:0 14px 20px;max-height:100dvh;height:100dvh;margin:0;border:0;border-radius:0}
+#workPop form{position:sticky;top:0;background:#0e1e30;z-index:1;margin-bottom:5px}
+.workLogo{display:flex;align-items:center;height:69px}
+.workLogo a{font-size:20px;letter-spacing:-.05em;gap:4px;font-weight:750}
+.workLogo strong{color:var(--mint)}
+.workLogo img{margin-right:4px;border-radius:11px}
+#workRail h3,#workPop h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#8aa6be;margin:17px 11px 6px}
+#workRail>div:not(.workLogo) a,#workPop>div a{display:flex;justify-content:flex-start;gap:12px;font-size:14px;color:#c2d6e9;border-radius:9px;padding:9px 11px;min-height:39px;font-weight:500}
+#workPop>div a{min-height:44px}
+#workRail>div:not(.workLogo) a:hover,#workPop>div a:hover{color:var(--mint);background:#193a47}
+#workRail svg,#workPop svg,.quick svg{width:18px;height:18px;stroke-width:1.7}
+#workMenu{margin-top:34px}#workMenu .title{margin:0 0 14px}
+.tabrow{display:flex;gap:24px;margin-bottom:13px;border-bottom:1px solid var(--line)}
+.tabrow button{position:relative;color:#b6c9df;font-size:14px;padding:10px 1px 14px}
+.tabrow [aria-pressed=true]{color:var(--mint)}
+.tabrow [aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;border-radius:4px;background:var(--mint)}
+.tools h3{display:none}.tools>div:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tools a{min-height:72px;padding:12px;justify-content:flex-start;background:#0e1c2c;color:#e9f1fb;border:1px solid var(--line);border-radius:15px;gap:12px;font-size:15px}
+.tools a:hover{border-color:#569da4;background:#142a3f;color:var(--mint)}
+.tools a svg{width:38px;height:38px;padding:9px;border-radius:12px;background:#153b41;color:#80f1d5;stroke-width:1.7}
+.tools a:nth-child(4n+2) svg{background:#3c3025;color:#ffcc8e}
+.tools a:nth-child(4n+3) svg{background:#1a3555;color:#83bcff}
+.tools a:nth-child(4n+4) svg{background:#322b51;color:#c2aaff}
+@media(min-width:1190px){
+ body{padding-left:226px}
+ #workRail{position:fixed;display:block;top:0;bottom:0;left:0;width:226px;background:#0e1929;border-right:1px solid var(--line);padding:0 14px 25px;z-index:8;overflow:auto;scrollbar-width:thin;scrollbar-color:#2b4359 transparent}
+ #workRail .workLogo{position:sticky;top:0;background:#0e1929;border-bottom:1px solid var(--line);height:75px}
+ #openMenu{display:none}main,nav,footer{width:min(1350px,93%)}.links{gap:clamp(12px,1.7vw,34px)}
+ .hero{height:clamp(358px,29vw,490px);margin-top:21px}.heroCopy{width:47%}
+ h1{font-size:clamp(55px,5vw,77px)}.hero p{font-size:17px}.hero .actions{gap:9px}.hero .actions>*{padding-inline:17px}
+ .cards a{height:clamp(189px,17vw,270px)}
+}
+@media(min-width:761px) and (max-width:1189px){.links{gap:12px}.links a:nth-child(3),.links a:nth-child(4){display:none}.tools a{font-size:14px;gap:7px;padding:9px}.tools a svg{width:32px;height:32px;padding:7px}}
+@media(max-width:760px){
+ #workMenu{margin-top:23px}.tabrow{gap:4px;justify-content:space-between}.tabrow button{font-size:13px;padding:10px 1px 13px}.tools>div:not([hidden]){grid-template-columns:1fr 1fr;gap:9px}
+ .tools a{font-size:.86rem;gap:7px;padding:9px;min-height:58px;border-radius:12px}.tools a svg{width:31px;height:31px;padding:6px;border-radius:10px}
+ #workMenu .title{margin-bottom:4px}.title a{font-size:.78rem}.title h2{font-size:1.08rem}.quick a{gap:6px;font-size:13px}
+ nav .brand{margin-right:auto;margin-left:12px}.quick svg{width:16px}
+}
+@media(max-width:380px){.tools a{font-size:12px;padding:6px;gap:5px}.tools a svg{width:26px;height:26px;padding:5px}.tabrow button{font-size:12px}.quick a{font-size:12px}.chat{padding:9px}.brand{gap:3px}#workMenu .title h2{font-size:.94rem}#workMenu .title a{font-size:.71rem}}

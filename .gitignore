@@ -14,3 +14,6 @@ cloud/public/*
 !cloud/public/office.html
 !cloud/public/office.css
 !cloud/public/office.js
+
+!cloud/public/staff.js
+!cloud/public/desk.css
