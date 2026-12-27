@@ -1,8 +1,8 @@
-import {startLab,supplies,study,costBook} from './lab.js?v=9'
-import {watchOffice,trialState} from './live.js?v=9'
-import {setupTeam,memberPicker,detailsFor} from './team.js?v=9'
+import {startLab,supplies,study,costBook} from './lab.js?v=10'
+import {watchOffice,trialState} from './live.js?v=10'
+import {setupTeam,memberPicker,detailsFor} from './team.js?v=10'
 import {directory,floors} from './staff.js'
-import {operations,operators,routines,storeTrial,apply,view,stages,kinds,templates,stock,balance,paid,ready,dateAt,VN,safeURL} from './jobs.js?v=9'
+import {operations,operators,routines,storeTrial,apply,view,stages,kinds,templates,stock,balance,paid,ready,dateAt,VN,safeURL} from './jobs.js?v=10'
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const df=(v,date=false)=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',...(date?{day:'2-digit',month:'2-digit'}:{})}).format(v)
@@ -214,6 +214,7 @@ function progressNow(j){
  if(j.closed)return j.city?.state==='stopped'?j.city.percent:100
  const r=j.city?.run||j
  const saved=j.city?.percent||0
+ if(j.city?.watch&&live&&(!navigator.onLine||document.body.classList.contains('reconnecting')))return saved
  if(j.phase!==1||r.paused||r.retryAt||!r.end||!r.start||r.end<=r.start)return saved
  return Math.max(saved,Math.min(99,Math.floor(100*(clock()-r.start)/(r.end-r.start))))
 }
@@ -232,12 +233,21 @@ function item(j){
  (j.result?'<p class="rowText done">'+esc(j.result)+'</p>':'')+
  (j.end&&!j.closed?'<progress max="100" value="0" data-job="'+j.id+'"></progress><small></small>':'')+
  (j.closed?'<small class="done">Hoàn tất · '+df(j.closed,true)+'</small>':'')+
- (j.city&&!j.closed?button('stopCity','Dừng theo dõi',j.id,'subtle'):'')+
+ (j.city?.watch?action('watch','Xem lượt kiểm tra →',j.id,'subtle'):j.city&&!j.closed?button('stopCity','Dừng theo dõi',j.id,'subtle'):'')+
    (!j.closed?'<a class="subtle see3d" href="/aurora.html#work-'+j.id+'">Xem trong 3D ↗</a>':'')+
    detailsFor(j,s)+ (controls?'<div class="flex">'+controls+(j.phase<2?action('edit','Sửa',j.id):'')+'</div>':'')+'</article>'
 }
 function timers(){
  if(!s)return
+ const offline=live&&(!navigator.onLine||document.body.classList.contains('reconnecting')||Date.now()-checkedAt>35000)
+ for(const el of document.querySelectorAll('[data-sync-label]')){
+  const text=offline?'Chờ kết nối':live?'Trực tiếp':'Bản thử'
+  if(el.textContent!==text)el.textContent=text
+ }
+ for(const el of document.querySelectorAll('[data-until]')){
+  const label=offline?'Tạm ẩn':countdown(+el.dataset.until)
+  if(el.textContent!==label)el.textContent=label
+ }
  const tracked=document.querySelectorAll('[data-percent],[data-city-progress]')
  if(tracked.length){
   const byId=new Map(s.jobs.map(j=>[j.id,j]))
@@ -334,12 +344,14 @@ function mine(){
  return group('Theo người phụ trách',action('assign','Giao thêm việc',myTeam,'mint'),'<p>Chọn tên để theo dõi việc của bạn.</p><select id="me" aria-label="Người phụ trách">'+available.map(x=>opt(x,x,x===myTeam)).join('')+'</select>')+'<div class="duo">'+group('Cần xử lý','',rows(a.filter(j=>!j.closed).sort(byDue)))+group('Đã hoàn thành','',rows(a.filter(j=>j.closed)))+'</div>'
 }
 function projects(){
+ const watch=rounds().find(j=>j.id===selected)
+ if(watch)return roundDetail(watch)
  const p=proc(selected)
  if(p){
   const a=tasks(p),done=a.filter(x=>x.closed).length
   return '<div class="path">'+go('projects','← Tất cả dự án')+(p.closed?chip('Đã nghiệm thu',3):action('addStep','＋ Thêm việc',p.id))+'</div>'+group(esc(p.title),!p.closed&&done===a.length?action('accept','Nghiệm thu',p.id,'mint'):chip(done+' / '+a.length+' việc',1),'<p>'+esc(templates[p.template][0])+' · '+esc(p.team)+(p.due?' · Hạn '+df(p.due,true):'')+'</p><div class="rowText">'+esc(p.note)+'</div><progress value="'+done+'" max="'+(a.length||1)+'"></progress><div class="flex">'+action('chat','Trao đổi dự án',p.id)+action('library','Xem thành phẩm',p.id)+'</div>')+'<div class="steps">'+a.map((j,i)=>'<div><span class="step">'+(i+1)+'</span>'+item(j)+'</div>').join('')+'</div>'
  }
- return '<div class="path"><b>'+s.projects.length+' dự án · '+active().length+' đang mở</b>'+go('flows','7 mẫu quy trình →')+'</div><div class="grid3">'+(s.projects.map(p=>'<section class="card tile">'+image(art(p))+'<div>'+chip(p.closed?'Đã nghiệm thu':templates[p.template][0],p.closed?3:1)+'<h2>'+esc(p.title)+'</h2><p>'+esc(p.team)+(p.due?' · '+df(p.due,true):'')+'</p><progress max="'+(tasks(p).length||1)+'" value="'+tasks(p).filter(j=>j.closed).length+'"></progress><div class="path"><small>'+tasks(p).filter(j=>j.closed).length+' / '+tasks(p).length+' việc</small>'+action('detail','Chi tiết →',p.id)+'</div></div></section>').join('')||blank('Bắt đầu bằng mẫu quy trình',action('template','Giao dự án',0,'mint')))+'</div>'
+ return roundGroup()+'<div class="path"><b>'+s.projects.length+' dự án do bạn tạo · '+active().length+' đang mở</b>'+go('flows',templates.length+' mẫu quy trình →')+'</div><div class="grid3">'+(s.projects.map(p=>'<section class="card tile">'+image(art(p))+'<div>'+chip(p.closed?'Đã nghiệm thu':templates[p.template][0],p.closed?3:1)+'<h2>'+esc(p.title)+'</h2><p>'+esc(p.team)+(p.due?' · '+df(p.due,true):'')+'</p><progress max="'+(tasks(p).length||1)+'" value="'+tasks(p).filter(j=>j.closed).length+'"></progress><div class="path"><small>'+tasks(p).filter(j=>j.closed).length+' / '+tasks(p).length+' việc</small>'+action('detail','Chi tiết →',p.id)+'</div></div></section>').join('')||blank('Bắt đầu bằng mẫu quy trình',action('template','Giao dự án',0,'mint')))+'</div>'
 }
 function flows(){
  return '<div class="grid3">'+templates.map(([name,pic,steps],i)=>'<section class="card tile">'+image(pic)+'<div><small>QUY TRÌNH '+String(i+1).padStart(2,'0')+'</small><h2>'+name+'</h2><ol>'+steps.map(v=>'<li>'+v+'</li>').join('')+'</ol>'+action('template','Dùng mẫu này',i,'mint')+'</div></section>').join('')+'</div>'
@@ -396,25 +408,84 @@ function news(chat=false){
  return '<div class="two"><div>'+group(chat?'Trao đổi nội bộ':'Thông báo',action(chat?'write':'announce',chat?'Viết tin':'Đăng tin',0,'mint'),(chat?'<p>Ghi chú và tin nhắn từ các thiết bị dùng chung văn phòng. Gửi /tin kèm nội dung từ Zalo để lưu tại đây.</p><select id="room" aria-label="Trao đổi theo dự án">'+opt(0,'Tất cả hội thoại')+s.projects.map(p=>opt(p.id,p.title,p.id===chatProject)).join('')+'</select>':'')+(msgs.map(m=>'<div class="event">'+avatar(m.source,m.id)+'<div><b>'+esc(m.source)+(m.project?' · '+esc(proc(m.project)?.title):'')+'</b><small>'+df(m.created,true)+'</small><p class="rowText">'+esc(m.note)+'</p></div></div>').join('')||blank('Chưa có nội dung')))+'</div>'+group('Nhật ký gần đây',go('report','Báo cáo'),journal(chat?5:20))+'</div>'
 }
 function classicSummary(){
- return metrics()+'<div class="two"><div>'+group('Phân bổ công việc',go('board','Bảng việc'),loadRows(s.jobs))+group('Tiến độ dự án',go('projects','Tất cả'),s.projects.slice(0,6).map(projectCard).join('')||blank('Chưa có dự án'))+'</div><div>'+group('Tình hình vận hành',go('shop','Mở xưởng'),Object.entries(kinds).map(([k,v])=>'<div class="path"><span>'+v[0]+'</span>'+chip((s.counts[k]+(s.cityMade?.[k]||0)),3)+'</div>').join('')+'<hr><div class="path">'+go('handover','Chờ bàn giao')+chip(s.handoffs.filter(h=>h.status==='open').length,1)+'</div><div class="path">'+go('cash','Số dư sổ quỹ')+esc(money(balance(s)))+'</div>')+group('Nhật ký','',journal(6))+'</div></div>'
+ return metrics()+'<div class="two"><div>'+group('Phân bổ công việc',go('board','Bảng việc'),loadRows(s.jobs))+group('Tiến độ dự án',go('projects','Tất cả'),s.projects.slice(0,6).map(projectCard).join('')||roundList())+'</div><div>'+group('Tình hình vận hành',go('shop','Mở xưởng'),Object.entries(kinds).map(([k,v])=>'<div class="path"><span>'+v[0]+'</span>'+chip((s.counts[k]+(s.cityMade?.[k]||0)),3)+'</div>').join('')+'<hr><div class="path">'+go('handover','Chờ bàn giao')+chip(s.handoffs.filter(h=>h.status==='open').length,1)+'</div><div class="path">'+go('cash','Số dư sổ quỹ')+esc(money(balance(s)))+'</div>')+group('Nhật ký','',journal(6))+'</div></div>'
 }
 
 const boardModes=['kanban','dates','loads']
 const autoJobs=()=>s.jobs.filter(j=>j.city||j.end)
 const inProgress=()=>autoJobs().filter(j=>!j.closed)
 const completedCount=()=>s.jobs.filter(j=>j.closed&&j.city?.state!=='stopped').length
-const alertsCount=()=>needs().length+list().filter(late).length+acceptReady().length
+const alertsCount=()=>needs().length+list().filter(late).length+acceptReady().length+operations(s).parts.filter(p=>p.short).length
 const finishedPercent=()=>Math.round(100*completedCount()/(s.jobs.length||1))
 function ribbon(){
- const count=inProgress().length
+ const count=inProgress().filter(j=>!j.city?.watch).length
  return `<section class="ribbon welcome">
- <div class="ribbonName"><i>${ico('flows')}</i><div><h2>Điều phối liên phòng</h2>
- <p>${active().length} dự án đang mở · ${alertsCount()} mục cần chú ý${count?' · '+count+' lệnh đang chạy':''}</p></div></div>
+ <div class="ribbonName"><i>${ico('flows')}</i><div><h2>Điều phối liên phòng ${rounds().length?'<span class="watchFlag"><i></i> Tự động</span>':''}</h2>
+ <p>${totalProjects()} dự án đang mở · ${alertsCount()} mục cần chú ý${count?' · '+count+' lệnh đang chạy':''}</p></div></div>
  <div class="ribbonActions">${go('automation',ico('automation')+'Công việc AI','rAction')+action('routine',ico('play')+'Chạy thử A1','a1','rAction green')+go('shifts',ico('shifts')+'Bàn giao ca','rAction')}</div></section>`
 }
 function summaryCard(label,n,explain,k,icon,tone,isStage=false){
  return action(isStage?'stage':'nav',`<span class="tileLabel"><i>${ico(icon)}</i>${label}${ico('northeast')}</span><strong>${n}</strong><small>${esc(explain)}</small>`,k,'statTile tone'+tone)
 }
+
+const rounds=()=>s.jobs.filter(j=>j.city?.watch)
+const totalProjects=()=>active().length+rounds().length
+const areas={a1:'shop',stock:'supplies',jobs:'research',shift:'shifts'}
+const countdown=end=>{
+ const n=Math.max(0,Math.ceil((end-clock())/1000))
+ return n?String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'):'Đồng bộ'
+}
+const until=end=>'<span class="timeLeft" data-until="'+end+'">'+countdown(end)+'</span>'
+const pulse=()=>'<span class="pulse"><i></i><span data-sync-label>'+(live?'Trực tiếp':'Bản thử')+'</span></span>'
+function roundRow(j,i){
+ const c=j.city,key=c.watch
+ return action('watch',`<i>${ico(areas[key])}</i><span class="projText"><strong>${esc(j.title)}</strong>
+ <small>${esc(j.team)}</small><small class="stepNow">${esc(j.note)}</small></span><span class="projValue">
+ <b>${meter(j)}</b><progress value="${progressNow(j)}" max="100" data-city-progress="${j.id}"></progress>
+ ${until(c.run.end)}</span>${ico('chevron')}`,j.id,'miniProj watchRow tone'+i%4)
+}
+function roundList(){
+ const a=rounds()
+ if(!a.length)return live&&s.duty&&!s.duty.on?'<div class="watchOff">Ca trực đã tạm dừng. '+button('duty','Bật lại ca trực','','mint')+'</div>':''
+ return '<div class="watchLabel">'+pulse()+'<span>'+a.length+' dự án tự động · Tiến độ mỗi lượt</span></div>'+a.map(roundRow).join('')
+}
+function roundGroup(){
+ return group('Dự án tự động',go('automation','Ca trực →'),roundList())
+}
+function roundDetail(j){
+ const c=j.city,key=c.watch,r=c.run,d=s.duty.rounds[key]
+ const history=d.past.map(p=>'<div class="shortEvent"><b>'+df(p.at,true)+'</b><small>'+esc(p.text)+'</small></div>').join('')
+ const records=r.steps.map((v,i)=>'<li class="'+(i===r.stage?'running':i<r.stage?'past':'')+'"><b>'+(i<r.stage?'✓':i+1)+'</b><span>'+esc(v)+'<small>'+esc(d.readings[i])+'</small></span></li>').join('')
+ return '<div class="path">'+go('projects','← Tất cả dự án')+pulse()+'</div>'+group(esc(j.title),chip('Tự động',3),
+ '<div class="watchMeta"><strong>'+esc(j.team)+'</strong><span>Lượt '+(r.end-r.start)/60000+' phút · còn '+until(r.end)+'</span></div>'+cityItem(j)+
+ '<p>Tiến độ theo thời gian của lượt kiểm tra. Mỗi lượt kết thúc sẽ lưu kết quả và bắt đầu lượt tiếp theo.</p><div class="flex">'+
+ go(areas[key],title[areas[key]]+' →','mint')+go('automation','Quản lý ca trực')+(live?'<a class="subtle see3d" href="/aurora.html#work-'+j.id+'">Xem trong 3D ↗</a>':'')+'</div>')+
+ '<div class="duo">'+group('Dữ liệu kiểm tra',chip(df(d.at,true)), '<ol class="watchSteps">'+records+'</ol>')+
+ group('Kết quả gần nhất',chip(d.past.length+' / 6'),history||'<p>Kết quả đầu tiên dự kiến lúc '+df(r.end)+'.</p>')+'</div>'
+}
+function actionSummary(){
+ const v=operations(s),short=v.parts.filter(p=>p.short)
+ const pending=s.handoffs.filter(h=>h.status==='open').length
+ const labs=v.labs.filter(p=>!p.closed)
+ const entries=[
+  ['supplies','Vật tư cần nhập',short.length+' loại'+(v.costs.unpriced?' · '+v.costs.unpriced+' chưa có giá':'')],
+  ['costs','Dự toán bổ sung',money(v.costs.estimate)],
+  ['research','Đề tài đang mở',labs.length],
+  ['handover','Chờ bàn giao',pending+' phiếu']
+ ]
+ return '<div class="watchStats">'+entries.map(([k,label,n])=>go(k,'<span>'+label+'</span><b>'+esc(n)+'</b>'+ico('chevron'),'watchStat')).join('')+'</div>'
+}
+function upcoming(){
+ return rounds().sort((a,b)=>a.city.run.end-b.city.run.end).map(j=>action('watch','<span class="projText"><strong>'+esc(j.title)+'</strong><small>'+esc(j.team)+' · '+df(j.city.run.end)+'</small></span>'+until(j.city.run.end)+ico('chevron'),j.id,'miniDue')).join('')
+}
+function roundEvents(){
+ return rounds().flatMap(j=>{
+  const d=s.duty.rounds[j.city.watch]
+  return [{at:d.at,note:j.team+' · '+j.title+' · '+j.note},...d.past.slice(0,1).map(p=>({at:p.at,note:j.team+' · Đã lưu kết quả · '+j.title}))]
+ })
+}
+
+
 function compactProject(p,i){
  const a=tasks(p),n=a.filter(j=>j.closed).length,pct=Math.round(100*n/(a.length||1))
  return action('detail',`<i>${ico('projects')}</i><span class="projText"><strong>${esc(p.title)}</strong><small>${esc(p.team)} · DA${p.id}</small></span>
@@ -427,7 +498,7 @@ function deadline(j){
 }
 function overview(){
  const overdue=list().filter(late),pending=needs().length+acceptReady().length
- const tiles=summaryCard('Dự án',active().length,s.projects.filter(p=>p.closed).length+' đã nghiệm thu','projects','projects',0)+
+ const tiles=summaryCard('Dự án',totalProjects(),rounds().length?rounds().length+' tự động · '+active().length+' do bạn tạo':s.projects.filter(p=>p.closed).length+' đã nghiệm thu','projects','projects',0)+
   summaryCard('Công việc',s.jobs.length,completedCount()+' việc đã hoàn tất','all','board',1,true)+
   summaryCard('Chờ duyệt',pending,pending?'Cần bạn kiểm tra':'Không có bài chờ','review','clock',2)+
   summaryCard('Quá hạn',overdue.length,overdue.length?'Trễ nhất '+Math.max(1,Math.floor((clock()-Math.min(...overdue.map(j=>j.due)))/3600000))+' giờ':'Đúng tiến độ','late','alert',4,true)
@@ -445,13 +516,13 @@ function overview(){
  const extra=stopped?action('stage','<i style="background:#756980"></i>Đã dừng<b>'+stopped+'</b>','stopped','slice'):''
  const chart=`<div class="orbitChart"><div class="ring" style="background:${total?'conic-gradient('+slices.join(',')+')':'#edf0f8'}"><span><strong>${finishedPercent()}%</strong>Hoàn tất</span></div><div>${legend}${extra}</div></div>`
  const a=active().slice().sort((a,b)=>b.id-a.id)
- const projects=a.slice(0,4).map(compactProject).join('')||blank('Chưa có dự án đang chạy',action('createProject','＋ Tạo dự án','','mint'))
+ const projects=a.slice(0,4).map(compactProject).join('')+roundList()||action('createProject','＋ Tạo dự án','','mint')
  const deadlines=list().filter(j=>j.due).sort((a,b)=>a.due-b.due).slice(0,5).map(deadline).join('')
- const recent=s.feed.slice(0,5).map(r=>'<div class="shortEvent"><b>'+esc(r.note)+'</b><small>'+df(r.at,true)+'</small></div>').join('')
+ const recent=[...s.feed,...roundEvents()].sort((a,b)=>b.at-a.at).slice(0,6).map(r=>'<div class="shortEvent"><b>'+esc(r.note)+'</b><small>'+df(r.at,true)+'</small></div>').join('')
  return ribbon()+'<div class="summaryGrid">'+tiles+'</div><div class="missionGrid">'+
   group('Tiến độ dự án',go('projects','Xem tất cả →'),projects)+
-  group('Trạng thái công việc',go('kanban','Kanban →'),chart)+
-  group('Hạn gần nhất',go('dates','Mở lịch'),deadlines||blank('Chưa có việc đặt hạn'))+
+  group('Trạng thái công việc',go('kanban','Kanban →'),chart+actionSummary())+
+  group(deadlines?'Hạn gần nhất':'Lịch trả kết quả',deadlines?go('dates','Mở lịch'):go('automation','Ca trực →'),deadlines||upcoming()||blank('Chưa có việc đặt hạn'))+
   group('Hoạt động gần đây',go('feed','Bảng tin →'),recent||blank('Chưa có hoạt động'))+'</div>'+
   livePanel()+'<details class="moreStats" '+(showMore?'open':'')+'><summary>Phân bổ công việc và tình hình vận hành</summary>'+classicSummary()+'</details>'
 }
@@ -467,7 +538,7 @@ function shiftCard(){
 }
 function automation(){
  const tiles=Object.entries(routines).map(([key,[label,team,robot,steps]],i)=>`<section class="card pane tone${i}"><div class="sectionHead"><h2>${label}</h2>${chip(robot,i)}</div><p>${esc(operators[key][1])} · ${team} · 40 giây</p><p>${steps.join(' → ')}</p>${action('routine',ico('play')+'Giao cho robot',key,'mint')}</section>`).join('')
- return shiftCard()+livePanel()+'<div class="duo autoGrid">'+tiles+'</div>'+
+ return shiftCard()+roundGroup()+livePanel()+'<div class="duo autoGrid">'+tiles+'</div>'+
   group('Nhân viên và robot 3D',go('shop','Mở xưởng →'),'<p>Lệnh đã được máy chủ nhận sẽ tiếp tục chạy sau khi đóng web. Bốn quy trình dùng số liệu văn phòng. Bản thử cần mở trang để cập nhật. Nhân viên có tài khoản vẫn tự nộp bài.</p><div class="duo">'+(autoJobs().slice(0,24).map(item).join('')||blank('Chưa có lệnh'))+'</div>')
 }
 function coordination(){
@@ -480,8 +551,8 @@ function coordination(){
    (next?row(next):go('review','Chờ nghiệm thu'))+
    '<div class="flex">'+action('addStep','＋ Thêm bước',p.id)+action('chat','Trao đổi',p.id)+'</div>')
  }).join('')
- return ribbon()+'<div class="flex stack">'+action('createProject','＋ Dự án mới','','mint')+go('flows','Quy trình mẫu')+go('loads','Khối lượng việc')+go('dates','Lịch hạn chót')+'</div>'+
-  '<div class="duo autoGrid">'+(projects||blank('Chưa có dự án. Bắt đầu từ một quy trình mẫu.',go('flows','Chọn mẫu')) )+'</div>'+
+ return ribbon()+'<div class="flex stack">'+action('createProject','＋ Dự án mới','','mint')+go('flows','Quy trình mẫu')+go('loads','Khối lượng việc')+go('dates','Lịch hạn chót')+'</div>'+roundGroup()+
+  '<div class="duo autoGrid">'+(projects||'' )+'</div>'+
   group('Việc ngoài dự án',go('board','Công việc →'),rows(list().filter(j=>!j.project).sort(byDue).slice(0,12)))
 }
 function shifts(){
@@ -573,7 +644,7 @@ function trade(key,id){
 function livePanel(){
  const a=inProgress()
  const recent=autoJobs().filter(j=>j.closed).sort((x,y)=>y.closed-x.closed)
- const jobs=[...a,...recent].slice(0,4)
+ const jobs=[...a.filter(j=>!j.city?.watch),...recent,...rounds()].slice(0,4)
  return '<section class="livePanel"><div class="sectionHead"><div><h2><i></i> Kết nối thành phố 3D</h2><small>'+'<span id="wire">'+(autoState())+'</span>'+' · '+a.length+' nhiệm vụ đang chạy</small></div><a class="plain" href="/aurora.html#work">Mở bảng việc 3D ↗</a></div>'+
  jobs.map(j=>action('job','<span class="bodytext"><strong>'+esc(j.title)+'</strong><small>'+esc(j.team)+' · '+esc(j.result||j.note||stages[j.phase])+'</small></span>'+('<span class="chip p'+j.phase+'">'+(j.city?.state==='stopped'?'Đã dừng':meter(j))+'</span>'),j.id,'jobrow')).join('')+'</section>'
 }
@@ -605,7 +676,7 @@ function draw(){
  $('bar').classList.toggle('preview',!live)
  $('mode').className=live?'live':''
  $('mode').innerHTML=live?'<span>Văn phòng riêng · '+(s.paired?'Đã ghép Zalo':s.connected?'Chờ ghép Zalo':'Chưa ghép Zalo')+'</span>'+button('refresh','Làm mới'):'<span>Bản thử · Dữ liệu lưu trên thiết bị này</span>'+button('login','Đăng nhập')
- const counts={review:needs().length+acceptReady().length,projects:active().length,board:list().length,handover:s.handoffs.filter(h=>h.status==='open').length}
+ const counts={review:needs().length+acceptReady().length,projects:totalProjects(),board:list().length,handover:s.handoffs.filter(h=>h.status==='open').length}
  document.querySelectorAll('[data-tab]').forEach(b=>{const k=b.dataset.tab;b.classList.toggle('active',k===tab);b.setAttribute('aria-pressed',String(k===tab));b.querySelector('b').textContent=counts[k]||''})
  if(tab==='board'||boardModes.includes(tab))board()
  else if(tab==='shop'){shop();$('content').insertAdjacentHTML('afterbegin','<div class="flex stack">'+go('research','Dự án nghiên cứu →')+go('costs','Chi phí & dự toán →')+'</div>'+supplies(operations(s),true,true))}
@@ -646,6 +717,7 @@ document.addEventListener('click',e=>{
  if(k==='stage'||k==='view'){goBoard(k==='stage'?'list':v,k==='stage'&&v!=='all'?v:'');return}
  if(k==='clearStage'){stageFilter='';draw();return}
  if(k==='nav'){stageFilter=team=query='';if(v==='board')layout=b.querySelector('.c2')||b.classList.contains('c2')?'dates':'list';if(v==='outputs'){prodFilter=0;outputQuery=''}switchTo(v);return}
+ if(k==='watch'||(k==='job'&&j?.city?.watch))return switchTo('projects',id)
  if(k==='job'){stageFilter=team='';layout='list';query='#'+id;switchTo('board');return}
  if(k==='edit')return newTask('',0,j)
  if(k==='layout'){stageFilter='';layout=v;switchTo(v==='list'?'board':v);return}
@@ -701,7 +773,7 @@ async function refresh(force=false){
    else update(v)
   }
   else trial()
-  const mark=o=>o.me?.role==='member'?JSON.stringify([o.me,o.jobs,o.news,o.sections]):JSON.stringify([o.me,o.supplyPlan,o.projects.map(p=>p.lab),o.catalog.length,o.ledger[0]?.id,o.accounts,o.connectionIssue?.at,o.feed[0],o.messages?.[0]?.id,o.projects?.length,o.paired,o.code,o.counts,o.sent,o.alerts,o.cityAlerts,o.shiftAlerts,o.duty?.on,o.duty?.current?.at,o.daily,o.failed,o.queued,o.bot,o.lightAt,o.jobs.map(j=>[j.id,j.phase,j.late,j.city?.step,j.city?.percent,j.city?.updated,j.note,j.title,j.team,j.member,j.due,j.thread?.length,j.feedback,j.submitted])])
+  const mark=o=>o.me?.role==='member'?JSON.stringify([o.me,o.jobs,o.news,o.sections]):JSON.stringify([o.me,o.supplyPlan,o.projects.map(p=>p.lab),o.catalog.length,o.ledger[0]?.id,o.accounts,o.connectionIssue?.at,o.feed[0],o.messages?.[0]?.id,o.projects?.length,o.paired,o.code,o.counts,o.sent,o.alerts,o.cityAlerts,o.shiftAlerts,o.duty?.on,o.duty?.current?.at,o.duty?.rounds,o.daily,o.failed,o.queued,o.bot,o.lightAt,o.jobs.map(j=>[j.id,j.phase,j.late,j.city?.step,j.city?.watch?null:j.city?.percent,j.city?.updated,j.note,j.title,j.team,j.member,j.due,j.thread?.length,j.feedback,j.submitted])])
   document.body.classList.remove('reconnecting')
   if(force||mark(s)!==mark(old)){draw();if(live)access.synced(old)}
   else if(s.me?.role==='member')access.synced(old)
@@ -716,7 +788,7 @@ document.addEventListener('click',async e=>{
  if(op==='stopCity')return pop('Dừng theo dõi #'+id+'?','<p>Thẻ này sẽ đóng. Mô phỏng trong thành phố vẫn chạy và không ghi thêm sản phẩm vào kho web cho thẻ này.</p>','Dừng theo dõi',()=>act('stopCity',{id}))
  if(op==='duty'){
   const on=!s.duty?.on
-  return pop(on?'Bật ca trực 24/7?':'Tạm dừng ca trực?','<p>'+(on?'Đội trực sẽ kiểm tra văn phòng mỗi 30 phút.':'Các lệnh đã giao vẫn tiếp tục. Bạn có thể bật lại ca trực bất cứ lúc nào.')+'</p>',on?'Bật ca trực':'Tạm dừng',()=>act('duty',{on}))
+  return pop(on?'Bật ca trực 24/7?':'Tạm dừng ca trực?','<p>'+(on?'Bốn dự án tự động kiểm tra mỗi 4–10 phút. Sổ ca được cập nhật mỗi 30 phút.':'Tạm dừng bốn dự án tự động. Các lệnh bạn đã giao vẫn tiếp tục.')+'</p>',on?'Bật ca trực':'Tạm dừng',()=>act('duty',{on}))
  }
  if(op==='shiftNote')return pop('Ghi bàn giao ca','<label for="note">Nội dung chuyển ca</label><textarea id="note" name="note" rows="4" maxlength="420" required></textarea>','Ghi bàn giao',d=>act('shiftNote',{note:d.note}))
  if(op==='login')return login()

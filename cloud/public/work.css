@@ -253,3 +253,47 @@ body.orbitOffice.locked{margin:0;border:none;border-radius:0;height:100dvh;overf
 #personal .personalTabs{display:flex;overflow:visible}
 @media(max-width:1140px){.labStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.labStats>div{padding:12px}}
 @media(max-width:760px){.labCols{grid-template-columns:1fr;gap:6px}.labArea .flex{gap:5px}.labArea button{padding:8px;font-size:12px}.labStats>div{padding:10px}.labArea small{font-size:12px}.labArea h2{font-size:16px}}
+
+/* Live projects inside the private dashboard */
+.watchLabel,.watchMeta,.watchStat,.watchFlag,.pulse,.watchOff{display:flex;align-items:center}
+.watchLabel,.watchMeta,.watchOff{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.watchLabel,.watchOff{padding:9px 0;color:var(--muted);font-size:12px}
+.watchLabel{border-bottom:1px solid #edf0f7}
+.pulse,.watchFlag{display:inline-flex;gap:7px;color:#087962;background:#e3f8f1;font-weight:600;font-size:11.5px;line-height:1.4;padding:4px 9px;border-radius:20px;letter-spacing:0}
+.watchFlag{margin-left:6px;color:#82f6d2;background:#193b58;vertical-align:middle}
+.pulse i,.watchFlag i{background:currentColor;border-radius:50%;width:6px;height:6px;animation:watchBeat 2.4s ease-out infinite}
+@keyframes watchBeat{0%,100%{box-shadow:0 0 0 0 #16c19700}30%{box-shadow:0 0 0 4px #16c19735}}
+.reconnecting :is(.watchFlag,.pulse){color:#95400c;background:#fff2db}
+.reconnecting :is(.watchFlag,.pulse) i{animation:none}
+.orbitOffice .watchRow i{border-radius:12px;width:38px;height:38px}
+.watchRow i svg{width:21px;height:21px}
+.orbitOffice .watchRow .projText small{line-height:1.4}
+.watchRow .projText .stepNow{color:#455b7e}
+.watchRow .projValue b{color:var(--accent);font-weight:700;font-size:14px}
+.watchRow .projValue{text-align:right;display:block;font-variant-numeric:tabular-nums}
+.watchRow progress{margin:4px 0 3px}
+.timeLeft{font-size:12px;font-variant-numeric:tabular-nums;font-weight:500;color:#586882}
+.watchStats{padding:12px 0 0;margin-top:10px;border-top:1px solid #edf0f7}
+.orbitOffice .watchStat{border:0;background:transparent;justify-content:flex-start;min-height:40px;width:100%;text-align:left;font-size:13px;font-weight:500;padding:5px 2px;color:#526581;gap:8px}
+.watchStat b{margin-left:auto;color:#172b50;text-align:right;font-weight:600}
+.watchStat svg{color:#899bbb;width:15px;height:15px;flex-shrink:0}
+.orbitOffice :is(.watchRow,.watchStat):hover{background:#f5f8ff}
+.watchMeta{font-size:14px;margin:15px 0 10px}
+.watchSteps{padding:0;margin:0;list-style:none}
+.watchSteps li{display:flex;gap:12px;align-items:center;border-radius:12px;padding:12px;font-size:14px;font-weight:600}
+.watchSteps li b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#edf1f8;color:#4a5c78}
+.watchSteps li.running{background:#edf2ff;color:#2343ab}
+.watchSteps .running b{background:#4163d7;color:#fff}
+.watchSteps .past b{background:#dcf6ee;color:#008869}
+.watchSteps small{display:block;color:#516585;font-size:12.5px;margin-top:4px;overflow-wrap:anywhere;font-weight:400}
+@media(max-width:600px){
+ .watchLabel{font-size:11px;justify-content:flex-start}
+ .watchRow .projValue{width:19%;min-width:58px}
+ .watchRow .projText .stepNow{font-size:11.5px}
+ .orbitOffice .watchRow i{width:30px;height:30px}
+ .watchRow i svg{width:17px;height:17px}
+ .watchFlag{margin:3px 0}
+ .watchSteps li{padding:10px 6px}
+}
+@media(max-width:370px){.orbitOffice .watchRow i{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse i,.watchFlag i{animation:none}}

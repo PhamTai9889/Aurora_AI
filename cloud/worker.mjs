@@ -163,11 +163,11 @@ export class AuroraOffice{
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:9,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:10,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
   let s=await this.read()
   if(u.pathname==='/internal/duty'){
-   if((s.keys?.length||s.bot)&&(!s.duty||s.duty.on&&s.duty.next<=t||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
+   if((s.keys?.length||s.bot)&&(!s.duty||s.duty.on&&(!s.duty.rounds||s.duty.next<=t)||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
    return json({ok:true})
   }
   if(op==='webhook'){
@@ -213,7 +213,7 @@ export class AuroraOffice{
   if(req.method==='GET'&&!who&&['state','sync','city'].includes(op))return json({login:false})
   if(!who)return json({error:'auth'},401)
   if(req.method==='GET'){
-   if(who==='owner'&&!s.duty&&['state','city'].includes(op)){
+   if(who==='owner'&&['state','city'].includes(op)&&(!s.duty||s.duty.on&&!s.duty.rounds)){
     await this.write((v,now)=>{wakeDuty(v,now)})
     s=await this.read()
    }

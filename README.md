@@ -6,7 +6,23 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 9 · 30 mục nội bộ và cổng du khách
+## Aurora Work 10 · Dự án tự động
+
+Mở [Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview) bằng tài khoản chủ. Khi ca trực hoạt động, bốn nhóm tự chạy kể cả lúc chưa tạo dự án. Dòng tiến độ cập nhật mỗi giây khi có kết nối. Chọn một dòng để xem bốn bước, lần lấy số liệu gần nhất và sáu báo cáo mới nhất.
+
+| Dự án tự động | Nhân viên mô phỏng và robot | Chu kỳ | Kết quả |
+|---|---|---|---|
+| Đội bay & xưởng A1 | Thành Công · R-01 | 4 phút | Đội bay, lệnh xưởng, phiếu giữ và bàn giao |
+| Vật tư & dự toán | Ngọc Mai · R-03 | 6 phút | Số lượng giữ chỗ, hàng thiếu, dự toán và mặt hàng thiếu giá |
+| Nghiên cứu & tiến độ | Minh Tâm · R-02 | 8 phút | Đề tài đang mở, thiếu vật tư, việc trễ và bước tiếp theo |
+| Vận hành & bàn giao | Đức Long · R-04 | 10 phút | Nhân sự, nhiệm vụ 3D, tồn việc và phiếu chờ |
+
+- Mỗi dự án có một thẻ lặp lại trong Công việc, Kanban và bảng việc 3D của chủ. Phần trăm trên thẻ đo thời gian của lượt hiện tại. Mỗi bước lấy số liệu mới từ văn phòng. Khi hết lượt, máy chủ lưu báo cáo và bắt đầu lại. Máy chủ bỏ qua các lượt bị lỡ nếu bộ hẹn giờ trễ.
+- Các báo cáo tự động được lưu riêng. Hệ thống không tự nhập hàng, quyết định chi, giao việc cho tài khoản thật hoặc duyệt kết quả. Tiến độ đề tài vẫn dựa trên các bước được duyệt.
+- Mở **Công việc AI → Tạm dừng ca trực** để ngừng cả bốn dự án, **Bật ca trực 24/7** để tiếp tục. Các lệnh bạn đã giao được xử lý riêng. Bản thử trên trình duyệt chỉ cập nhật khi mở trang.
+- Tài khoản Zalo đã ghép có thể tra tiến độ bằng **/duan**, **/3d** hoặc **/baocao**. Các lượt kiểm tra không tự gửi tin riêng từng phút. Tùy chọn báo tin và báo cáo theo lịch vẫn được giữ.
+
+## 30 mục nội bộ và cổng du khách
 
 * [Trang du khách](https://phamtai9889.github.io/Aurora_AI/) có tám hành tinh, mô hình quỹ đạo, so sánh thông số, thư viện và đố vui. [Trạm điều hành cũ](https://phamtai9889.github.io/Aurora_AI/portal.html) vẫn giữ trợ lý Miu, hướng dẫn và các đường vào 3D.
 * [Văn phòng](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) yêu cầu đăng nhập. Khách có thể chủ động chọn **Xem bản thử** với dữ liệu mẫu lưu tại trình duyệt. Phiên đang đăng nhập luôn mở dữ liệu theo quyền thật. Dùng cửa sổ riêng tư để xem bản thử nếu đã đăng nhập.

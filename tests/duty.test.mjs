@@ -58,7 +58,8 @@ test('Automatic shifts, optional summary, no impersonation, no private data for 
  apply(s,'prefs',{alerts:true,shiftAlerts:true,hour:18},start)
  wakeDuty(s,start)
  assert.equal(s.duty.current.name,'Ca sáng')
- assert.equal(nextWake(s),start+30*minute)
+ assert.equal(s.duty.next,start+30*minute)
+ assert.equal(nextWake(s),start+minute)
  for(let n=1;n<=16;n++){
   const t=start+n*30*minute
   tick(s,t);tick(s,t)
@@ -75,7 +76,8 @@ test('Automatic shifts, optional summary, no impersonation, no private data for 
  s.out=[]
  assert.equal(nextWake(s),0)
  apply(s,'duty',{on:true},start+482*minute)
- assert.equal(nextWake(s),start+510*minute)
+ assert.equal(s.duty.next,start+510*minute)
+ assert.equal(nextWake(s),start+482.5*minute) // 30s remaining on the inventory step
 })
 test('Private Zalo commands are deduplicated and notification settings persist',()=>{
  const s=paired()

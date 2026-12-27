@@ -1,5 +1,5 @@
-import {watchOffice,trialState} from './live.js?v=8'
-import {apply,stages,storeTrial,cityEvent} from './jobs.js?v=8'
+import {watchOffice,trialState} from './live.js?v=10'
+import {apply,stages,storeTrial,cityEvent,roundJobs} from './jobs.js?v=10'
 
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -60,7 +60,7 @@ export function connectCity(ui){
     ].filter(Boolean)
     const text=j.city?.percent!=null?' · '+j.city.percent+'%':''
     return `<article class="wcJob ${focusJob===j.id?'wcFocus':''}" data-work-id="${j.id}">
-     <div class="wcLine"><small>#${j.id} ${j.city?'· Mô phỏng':j.end?'· Dây chuyền':''}</small><b>${phase(j)}${text}</b></div>
+     <div class="wcLine"><small>#${j.id} ${j.city?.watch?'· Ca tự động':j.city?'· Mô phỏng':j.end?'· Dây chuyền':''}</small><b>${phase(j)}${text}</b></div>
      <h3>${esc(j.title)}</h3><p>${esc(j.team)}${j.due?' · Hạn '+when(j.due):''}</p>
      ${j.note?'<p>'+esc(j.note)+'</p>':''}
      ${j.result&&!j.city?'<p>Kết quả · '+esc(j.result)+'</p>':''}
@@ -204,7 +204,7 @@ export function connectCity(ui){
    let v=await request('city')
    if(v.login===false){
     const d=trialState()
-    v={world:d.world,jobs:d.jobs,accounts:[],now:Date.now()}
+    v={world:d.world,jobs:[...d.jobs,...roundJobs(d,Date.now())],accounts:[],now:Date.now()}
    }
    const changed=account!==identity(v)
    if(account&&changed){
