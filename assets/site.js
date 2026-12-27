@@ -72,3 +72,13 @@ if(location.hostname==='127.0.0.1'){
  document.querySelector('.chat').href='./aurora.html#zalo'
  document.querySelector('.chat').lastChild.textContent='Zalo cục bộ'
 }
+
+byId('openMenu').onclick=()=>byId('workPop').showModal()
+const tools=[...document.querySelectorAll('.tools>div')]
+const hubTabs=[...document.querySelectorAll('[data-hub]')]
+function homeSection(i){
+ hubTabs.forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+ tools.forEach((el,j)=>el.hidden=i!==j)
+}
+hubTabs.forEach((el,i)=>el.onclick=()=>homeSection(i))
+homeSection(0)
