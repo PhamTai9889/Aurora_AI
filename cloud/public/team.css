@@ -1,0 +1,57 @@
+body.employee #workspace,body.employee #side,body.employee #dock,body.employee #shade{display:none!important}
+#personal{min-height:100dvh;background:linear-gradient(165deg,#0c2133 0,#091321 38%)}
+.myBar,.myMain{width:min(1040px,93%);margin:auto}
+.myBar,.profileIntro,.myFilter,.personalTabs,.keyTip{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.myBar{height:66px}.myMain{padding:26px 0 max(40px,env(safe-area-inset-bottom))}.profileIntro{margin-bottom:19px;overflow-wrap:anywhere}
+.profileIntro small,.accessHero small{color:var(--mint);font-weight:650;letter-spacing:.07em;font-size:12px}
+#memberSync{font-size:13px;color:#93e0c7;display:flex;align-items:center;gap:8px}
+#memberSync:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.personalTabs{justify-content:flex-start;border-bottom:1px solid var(--line);gap:20px;margin-bottom:20px}
+.personalTabs button{min-height:45px;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 3px 13px;color:var(--muted)}
+.personalTabs button.picked{color:var(--mint);border-color:var(--mint)}
+#personal .metric{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px}
+#personal .metric b{color:var(--c)}.keyTip{border-radius:13px;background:#10323d;border:1px solid #255259;padding:11px 16px;color:#c4f7ef;font-size:14px}
+.keyTip button{color:var(--mint);background:#164650;border-color:#336369}
+.myFilter{margin-bottom:22px}.myFilter input{width:min(275px,100%)}.myFilter .choices{margin-bottom:0}
+#myJobs{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start}
+.ownCard .sectionHead small{max-width:66%}
+.ownCard h2{font-size:21px;letter-spacing:-.025em;line-height:1.4;margin-bottom:11px}
+#teamDialog{width:min(96%,510px);overscroll-behavior:contain;max-height:91dvh}
+#teamClose{min-width:40px;font-size:22px;padding:4px 8px}
+#teamDialog h2{max-width:82%;overflow-wrap:anywhere}
+#teamSend,.wide{width:100%;margin-top:15px}
+#teamDialog button,#personal button:not(.metric){min-height:43px}
+#teamError{color:#ffb299;overflow-wrap:anywhere}
+#teamError:empty{display:none}
+#privateInvite{word-break:break-all;font-family:monospace;font-size:14px}
+#filePick{font-size:14px;padding:10px}
+.roleBox,.reviewNote,.submission,.memberMeta{background:#0a1a2a;border-radius:12px;padding:14px;margin-top:14px;overflow-wrap:anywhere}
+.reviewNote{background:#372c28;color:#ffd7a9}.reviewNote p{color:#ffddb9}
+.roleBox label{margin:8px 0;min-height:34px;display:flex;align-items:center}
+.roleBox p,.submission p,.reviewNote p{margin:7px 0}
+.submission{border-left:3px solid #65dfc3}.submission .rowText{color:#bffcef}
+.oldVersion{border-top:1px solid var(--line);margin:10px 0;padding-top:10px;overflow-wrap:anywhere}
+.intask{margin:5px 0;overflow-wrap:anywhere}.intask .chip{margin-right:8px}
+.intask details{margin:9px 0;padding:9px 0;border-top:1px solid var(--line)}
+.intask .attachment{max-width:100%;word-break:break-word;margin:5px 0}
+.block{display:block;margin-top:4px}
+.accessHero{padding:25px 28px;border-radius:19px;border:1px solid #305069;background:linear-gradient(95deg,#0c323f 6%,#0c253eed 47%,#10223b33),url(/assets/room.webp) center 53%/cover;margin-bottom:21px}
+.accessHero h2{font-size:clamp(23px,3vw,31px);margin:5px 0}.accessHero p{max-width:500px;margin:4px 0 15px;color:#daf1fb}
+.accessHero .flex button:not(.mint){background:#0c2237de}
+.memberCard{display:flex;flex-direction:column;align-items:stretch}
+.memberCard .sectionHead{margin-bottom:4px}.memberMeta{margin:14px 0;font-size:13px;color:#b2c9dc}
+.memberCard>.flex{margin-top:auto}.memberCard details{margin-bottom:0}.memberCard details .flex{margin-top:12px}.memberCard .flex button{font-size:13px;min-height:41px}
+.emptyTeam,.welcomeAccess{grid-column:1/-1;text-align:center;padding:27px;color:var(--muted)}
+#personalStatus:not(:empty){border:1px solid #2d635e;padding:10px;color:var(--mint);margin:10px 0;border-radius:12px}
+#assignee{color:var(--mint)}
+@media(max-width:740px){
+ .myMain{padding-top:19px}.profileIntro{gap:6px;margin:0 0 10px}.profileIntro h1{font-size:26px}
+ .personalTabs{gap:14px}.personalTabs button{font-size:14px}
+ .myFilter .choices{gap:4px}.myFilter .choices button{padding-inline:8px;font-size:12px}
+ .myFilter input{width:100%}.keyTip{gap:8px;padding:12px}.keyTip span{flex:1;min-width:132px;font-size:13px}
+ .myBar .brand{font-size:17px}.myBar{height:60px}.myBar .brand img{width:32px;height:32px}
+ .accessHero{padding:17px;background-image:linear-gradient(90deg,#0c323ff7,#0c253eaf),url(/assets/room.webp)}
+ .accessHero .flex{gap:7px}.accessHero button{font-size:13px;min-height:44px}
+ #teamDialog{padding:16px;max-height:92dvh}.roleBox label{min-height:39px}
+ .ownCard h2{font-size:19px}#myJobs{grid-template-columns:minmax(0,1fr)}
+}

@@ -6,7 +6,11 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work · 19 mục quản lý trên web
+## Aurora Work 5 · 20 mục quản lý trên web
+
+[**Quản lý tài khoản**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts) · [Hướng dẫn quản trị và nộp việc](HUONG-DAN-NHAN-VIEN.md)
+
+Aurora Work 5 dùng khóa đăng nhập WebAuthn qua [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server). Chủ tạo tài khoản, mời từng người và kiểm soát quyền nhận, nộp, trao đổi và xem bảng tin. Nhân viên chỉ nhận dữ liệu thuộc các nhiệm vụ của mình. Ứng dụng giữ tên Worker, kho dữ liệu, các phiên quản trị và cấu hình bot từ bản trước.
 
 Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today). Trên điện thoại, chọn **Menu** ở dưới cùng để mở danh mục. Trên máy tính, dùng thanh bên và **Ctrl K** để tìm việc, nhân sự hoặc dự án. Mô hình `aurora.html` giữ nguyên. Các lối tắt trong Văn phòng 3D dùng chính các điểm vào trước đây.
 
@@ -14,7 +18,7 @@ Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aur
 | --- | --- |
 | Cá nhân | Hôm nay, Chờ tôi duyệt, Việc của tôi, Chat nội bộ |
 | Dự án | Dự án, Công việc, Lịch đăng kênh, Thành phẩm |
-| Công ty | Tổng quan, Báo cáo, Bảng tin, Nhân sự, Quy trình |
+| Công ty | Tổng quan, Báo cáo, Bảng tin, Nhân sự, Tài khoản, Quy trình |
 | Vận hành | Xưởng sản xuất, Kho hàng, Bàn giao, Sổ thu chi, Zalo Bot, Văn phòng 3D |
 
 ### Từ giao dự án đến nghiệm thu
@@ -23,7 +27,7 @@ Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aur
 2. Mở **Công việc** để chọn Kanban, danh sách, hạn chót hay khối lượng. Có thể lọc theo tên hoặc mã. Trong **Nhân sự** có 96 hồ sơ từ tám tầng trụ sở. Giao việc ở đây sẽ tạo thẻ trên web. Các hoạt động của nhân vật bên trong mô hình vẫn theo cơ chế cũ.
 3. Chọn **Nhận việc → Gửi duyệt**. Điền kết quả và tùy chọn liên kết HTTPS. Mở **Chờ tôi duyệt** để duyệt hoặc ghi yêu cầu sửa. Khi mọi bước đã duyệt, mở dự án để nghiệm thu. **Thành phẩm** hiển thị các bản chờ duyệt và đã duyệt.
 4. **Lịch đăng kênh** dùng giờ Việt Nam, có nhắc Zalo nếu đã ghép và bật thông báo. Sau khi đăng thủ công, chọn **Đã đăng**. **Báo cáo** cho biết tỷ lệ đúng hạn, thời gian duyệt, lượt trả lại và hỗ trợ tải CSV.
-5. **Việc của tôi** là bộ lọc theo người phụ trách. **Chat nội bộ** và **Bảng tin** phục vụ các thiết bị đăng nhập cùng văn phòng chủ sở hữu. Hiện chưa có tài khoản nhân viên hoặc phân quyền độc lập. Khách chỉ dùng dữ liệu thử trên trình duyệt.
+5. Chủ văn phòng có bộ lọc theo nhân sự. Nhân viên đăng nhập chỉ thấy công việc được giao theo mã, trao đổi trong từng việc và bảng tin chung nếu được cấp quyền. **Chat nội bộ** cũ vẫn dành riêng cho chủ. Khách chỉ dùng bản thử.
 
 ### Kho hàng, bàn giao và sổ quỹ
 
@@ -46,7 +50,7 @@ Giao diện quản lý tham khảo [3S Work](https://github.com/sogvu/3s-virtual
 
 [Vào văn phòng 24/7](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) · [Kết nối Zalo Bot](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot) · [Mở thành phố nhận bàn giao](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#hub)
 
-Bảng công việc và quy trình duyệt lấy cảm hứng từ [3S Virtual Office](https://github.com/sogvu/3s-virtual-office). Khách có thể dùng thử với dữ liệu mẫu lưu trên trình duyệt. Chỉ tài khoản quản trị đã đăng nhập mới có quyền truy cập văn phòng riêng, thay đổi cài đặt hoặc gửi lệnh lên máy chủ.
+Bảng công việc và quy trình duyệt lấy cảm hứng từ [3S Virtual Office](https://github.com/sogvu/3s-virtual-office). Khách có thể dùng thử với dữ liệu mẫu lưu trên trình duyệt. Cần đăng nhập để làm việc trực tuyến. Chỉ tài khoản quản trị có quyền cấu hình bot và duyệt kết quả.
 
 1. Chủ tài khoản Cloudflare mở tệp kích hoạt riêng trên thiết bị tin cậy. Bấm **Mở văn phòng riêng** trong vòng 24 giờ kể từ khi tạo. Mỗi liên kết chỉ dùng được một lần. Tệp này cấp quyền quản trị, giữ riêng và tránh đưa vào thư mục web, ZIP hoặc Git.
 2. Tạo một bot dành riêng cho Aurora qua [Zalo Bot Manager](https://docs.zaloplatforms.com/docs/BOT/create_bot). Nếu từng dùng máy chủ cục bộ, hãy dừng tiến trình đó trước. Trong văn phòng chọn **Zalo Bot → Nhập Bot Token**. Chọn chế độ báo tin rồi **Đăng ký webhook**. Chỉ nhập token trên đúng tên miền Cloudflare của bạn. Aurora giữ nguyên webhook nếu bot đang kết nối một dịch vụ khác.
@@ -67,7 +71,7 @@ Bảng công việc và quy trình duyệt lấy cảm hứng từ [3S Virtual O
 | `/nhac 18`, `/huy` | Hẹn báo cáo hằng ngày lúc 18 giờ Việt Nam hoặc tắt cả báo cáo và báo tin |
 | `/web` | Lấy mã đăng nhập văn phòng |
 
-Trên web, chọn **Giao việc** để đặt hạn và mô tả bàn giao. Bảng có bộ lọc nhân sự, tìm kiếm và bốn bước từ chờ nhận đến hoàn tất. Người dùng thực hiện các bước duyệt việc. Đơn sản xuất tự chạy theo dây chuyền riêng. Bảng giữ tối đa 48 việc mở và 180 việc gần nhất. Nhật ký hiển thị 40 hoạt động gần nhất. Bảng đơn và bộ đếm dùng chung trên các thiết bị đăng nhập.
+Trên web, chọn **Giao việc** để đặt hạn và mô tả bàn giao. Bảng có bộ lọc nhân sự, tìm kiếm và bốn bước từ chờ nhận đến hoàn tất. Người dùng thực hiện các bước duyệt việc. Đơn sản xuất tự chạy theo dây chuyền riêng. Bảng giữ tối đa 48 việc mở và 180 việc gần nhất. Nhật ký hiển thị 40 hoạt động gần nhất. Bảng đơn và bộ đếm dùng chung trên các thiết bị của chủ văn phòng.
 
 Các chuyển động, chuyến bay, phóng vệ tinh và thám hiểm vẫn cần mở mô hình 3D. Thành phố 3D lưu riêng trên từng trình duyệt. Đơn trực tuyến được nhận một lần cho từng bản lưu khi mở mô hình trên **cùng tên miền Cloudflare** đã đăng nhập. Tên lửa chờ tới khi bệ trống. Để chuyển thành phố cũ từ GitHub Pages, hãy xuất JSON ở trang cũ và nhập trên Cloudflare. Lệnh trực tiếp trong mô hình vẫn chạy tại máy. Bản tải ngoại tuyến dùng được mô hình 3D và có lối tắt tới văn phòng khi có mạng.
 
@@ -79,6 +83,7 @@ Các chuyển động, chuyến bay, phóng vệ tinh và thám hiểm vẫn c�
 - Nếu chỉ cập nhật bản đã cài, giữ nguyên tên Worker, tên đối tượng, cấu hình lưu trữ và khóa `AURORA_MASTER`. Chạy lại bước tạo tài nguyên và triển khai. Đẩy mã lên GitHub riêng lẻ không cập nhật máy chủ.
 
 ```shell
+npm ci --prefix cloud --ignore-scripts
 npm install --no-save wrangler@4.177.0
 npx wrangler login
 node cloud/build.mjs
@@ -114,7 +119,7 @@ Bot chỉ tiếp nhận các lệnh liệt kê, không thực thi mã, không đ
 - `cloud/` chứa máy chủ, giao diện văn phòng, bộ hẹn giờ và tiện ích triển khai. Máy chủ đăng ký [webhook qua API Zalo](https://docs.zaloplatforms.com/docs/BOT/apis/setWebhook).
 - `index.html`, `assets/` tạo trang chủ. `aurora.html` chứa bộ mô phỏng, âm thanh và tài nguyên 3D.
 - `sw.js`, `manifest.webmanifest`, hai biểu tượng PNG và `.nojekyll` phục vụ bản web. Khi thay tài nguyên, cập nhật phiên bản bộ nhớ đệm trong `sw.js`.
-- `bridge/`, `Start-Aurora.cmd` và `tests/` dành cho máy tính. Chạy `node --test tests/bot.test.mjs tests/cloud.test.mjs tests/workspace.test.mjs` để kiểm tra ghép bot với dữ liệu giả lập, không cần token.
+- `bridge/`, `Start-Aurora.cmd` và `tests/` dành cho máy tính. Chạy `npm ci --prefix cloud --ignore-scripts` rồi `node --test tests/bot.test.mjs tests/cloud.test.mjs tests/workspace.test.mjs tests/team.test.mjs` để kiểm tra ghép bot với dữ liệu giả lập, không cần token.
 - Khi triển khai lên kho khác, chọn nguồn xuất bản GitHub Pages tại thư mục gốc của nhánh chứa các tệp tĩnh theo [tài liệu GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Không cần chuyển máy chủ Zalo lên Pages.
 
 

@@ -25,6 +25,13 @@ export function report(s,t){
  'Xong hôm nay '+s.jobs.filter(j=>j.closed&&dateAt(j.closed)===dateAt(t)).length,
  'Đã bàn giao '+c.plane+' máy bay, '+c.rocket+' tên lửa, '+c.heli+' trực thăng · '+c.supply+' lượt tiếp vận.',...lines].join('\n')
 }
+const memberName=m=>m.id+' · '+m.name
+function assignee(s,id){
+ if(!id)return null
+ const m=s.members?.find(a=>a.id===id&&a.enabled)
+ if(!m)throw Error('account')
+ return m
+}
 function make(s,kind,data,now,source){
  if(s.jobs.filter(j=>j.phase!==3).length>=48)throw Error('full')
  const auto=Object.hasOwn(kinds,kind),type=auto?kinds[kind]:null
@@ -40,6 +47,8 @@ function make(s,kind,data,now,source){
    if(!project)throw Error('missing')
    job.project=project.id;job.step=data.step||0
   }
+  const m=assignee(s,data.member)
+  if(m){job.member=m.id;job.team=memberName(m)}
   job.urgent=data.urgent===true
  }
  s.jobs.unshift(job)
@@ -47,7 +56,7 @@ function make(s,kind,data,now,source){
  record(s,'#'+job.id+' · '+job.title+' · '+job.team,now)
  return 'Đã nhận #'+job.id+' · '+job.title+' · '+job.team+(auto?' · khoảng '+Math.ceil((job.end-now)/1000)+' giây.':'')
 }
-export function apply(s,op,d,now,source='Web'){
+export function apply(s,op,d,now,source='Web',actor=null){
  ready(s)
  if(['sku','in','out','handoff','deliver','dismiss','income','expense','collect','voidEntry'].includes(op)){
   const text=business(s,op,d,now);record(s,text,now);return text
@@ -73,13 +82,27 @@ export function apply(s,op,d,now,source='Web'){
   const title=txt(d.title)
   if(!title)throw Error('title')
   const due=Number(d.due||0)===job.due?job.due:deadline(d.due,now)
-  Object.assign(job,{title,team:txt(d.team,42)||job.team,note:txt(d.note,450),due,late:!!due&&due<now,urgent:d.urgent===true})
+  const next=d.member===undefined?job.member:d.member
+  const target=assignee(s,next)
+  if((job.member||'')!==(next||'')){
+   job.phase=0;job.start=0
+   for(const key of ['result','file','feedback','submitted','url','thread','versions','returns'])delete job[key]
+   job.member=next||null
+   record(s,'Giao lại #'+job.id+' · '+(target?.id||'Điều phối'),now)
+  }
+  Object.assign(job,{title,team:target?memberName(target):txt(d.team,42)||job.team,note:txt(d.note,450),due,late:!!due&&due<now,urgent:d.urgent===true})
   const msg='Đã sửa #'+job.id+' · '+title;record(s,msg,now);return msg
  }
+ if(['approve','return'].includes(op)&&d.reviewAt!==undefined&&d.reviewAt!==job.submitted)throw Error('stale')
+ if(job.member&&['take','submit'].includes(op)&&actor!==job.member)throw Error('denied')
+ if(actor&&(!job.member||actor!==job.member||!['take','submit'].includes(op)))throw Error('denied')
  const allowed=[['take'],['submit'],['approve','return']]
  if(!allowed[job.phase]?.includes(op))throw Error('phase')
  if(op==='submit'){
-  job.url=safeURL(d.url);job.submitted=now
+  const url=safeURL(d.url)
+  if(job.submitted)job.versions=[...(job.versions||[]).slice(-2),{at:job.submitted,result:job.result,url:job.url,file:job.file,feedback:job.feedback}]
+  delete job.feedback;delete job.file
+  job.url=url;job.submitted=now
   job.result=txt(d.result,440)||'Đã hoàn thành và gửi duyệt.'
  }
  if(op==='take')job.start=now
@@ -175,7 +198,8 @@ export function receive(s,event,t,base,oneTimeCode){
    result='Đăng nhập tại '+base+'/office với mã '+oneTimeCode+'. Mã dùng một lần trong 5 phút, không chia sẻ.'
   }else if(typeof action==='string'){
    const [title,team]=tail.split('|')
-   result=apply(s,action,{id:rest[0],title,team,result:rest.slice(1).join(' ')},t,'Zalo')
+   const member=action==='task'&&team?.trim().startsWith('@')?team.trim().slice(1).toUpperCase():null
+   result=apply(s,action,{id:rest[0],title,team,member,feedback:rest.slice(1).join(' '),result:rest.slice(1).join(' ')},t,'Zalo')
   }else if(['trogiup','help','start'].includes(cmd))result=help
   else return true
  }catch{result='Lệnh chưa hợp lệ hoặc không đúng bước. Kiểm tra /trangthai hoặc xem /trogiup.'}
@@ -228,10 +252,11 @@ function projectAction(s,op,d,t,source){
    if(ix<0)throw Error('full')
    s.projects.splice(ix,1)
   }
-  const p={id:++s.serial,title,team,note,due,template:i,created:t,closed:0}
+  const m=assignee(s,d.member)
+  const p={id:++s.serial,title,team:m?memberName(m):team,member:m?.id||null,note,due,template:i,created:t,closed:0}
   s.projects.unshift(p)
   type[2].forEach((name,k)=>{
-   make(s,'task',{title:name,team,project:p.id,step:k+1,due:due?t+Math.ceil((due-t)*(k+1)/type[2].length):0},t,source)
+   make(s,'task',{title:name,team,member:p.member,project:p.id,step:k+1,due:due?t+Math.ceil((due-t)*(k+1)/type[2].length):0},t,source)
   })
   return 'Đã tạo dự án '+title+' · '+type[2].length+' công việc'
  }

@@ -17,3 +17,5 @@ cloud/public/*
 
 !cloud/public/staff.js
 !cloud/public/desk.css
+!cloud/public/team.js
+!cloud/public/team.css

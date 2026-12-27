@@ -1,0 +1,10 @@
+{
+  "name":"aurora-work-cloud",
+  "private":true,
+  "type":"module",
+  "version":"5.0.0",
+  "dependencies":{
+    "@simplewebauthn/server":"14.2.1",
+    "@simplewebauthn/browser":"14.2.0"
+  }
+}
