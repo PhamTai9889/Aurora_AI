@@ -1,7 +1,8 @@
-import {watchOffice,trialState} from './live.js?v=8'
-import {setupTeam,memberPicker,detailsFor} from './team.js?v=8'
+import {startLab,supplies,study,costBook} from './lab.js?v=9'
+import {watchOffice,trialState} from './live.js?v=9'
+import {setupTeam,memberPicker,detailsFor} from './team.js?v=9'
 import {directory,floors} from './staff.js'
-import {operators,routines,storeTrial,apply,view,stages,kinds,templates,stock,balance,paid,ready,dateAt,VN,safeURL} from './jobs.js?v=8'
+import {operations,operators,routines,storeTrial,apply,view,stages,kinds,templates,stock,balance,paid,ready,dateAt,VN,safeURL} from './jobs.js?v=9'
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const df=(v,date=false)=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',...(date?{day:'2-digit',month:'2-digit'}:{})}).format(v)
@@ -9,10 +10,11 @@ const button=(a,t,id='',c='')=>'<button type="button" data-op="'+a+'" data-id="'
 const field=(s,label,html)=>'<label for="'+s+'">'+label+'</label>'+html
 const sections=[
  ['', ['overview','coord','automation','shifts','feed','projects','board','kanban','mine','review','chat','dates','loads','outputs']],
+ ['Khoa học & kỹ thuật',['research','supplies','costs']],
  ['Công ty',['flows','report','people','accounts','today','calendar']],
  ['Vận hành',['business','shop','stock','handover','cash','bot','city']]
 ]
-const title={coord:'Điều phối dự án',automation:'Công việc AI',shifts:'Bàn giao ca',kanban:'Kanban công việc',dates:'Lịch hạn chót',loads:'Khối lượng việc',business:'Kinh doanh',accounts:'Tài khoản',stock:'Kho hàng',handover:'Bàn giao',cash:'Sổ thu chi',today:'Hôm nay',review:'Chờ tôi duyệt',chat:'Chat nội bộ',mine:'Việc của tôi',projects:'Dự án',board:'Công việc',calendar:'Lịch đăng kênh',outputs:'Thành phẩm',overview:'Tổng quan',report:'Báo cáo',feed:'Bảng tin',people:'Nhân sự',flows:'Quy trình',shop:'Xưởng sản xuất',bot:'Zalo Bot',city:'Văn phòng 3D'}
+const title={research:'Dự án nghiên cứu',supplies:'Nhu cầu vật tư',costs:'Chi phí & dự toán',coord:'Điều phối dự án',automation:'Công việc AI',shifts:'Bàn giao ca',kanban:'Kanban công việc',dates:'Lịch hạn chót',loads:'Khối lượng việc',business:'Kinh doanh',accounts:'Tài khoản',stock:'Kho hàng',handover:'Bàn giao',cash:'Sổ thu chi',today:'Hôm nay',review:'Chờ tôi duyệt',chat:'Chat nội bộ',mine:'Việc của tôi',projects:'Dự án',board:'Công việc',calendar:'Lịch đăng kênh',outputs:'Thành phẩm',overview:'Tổng quan',report:'Báo cáo',feed:'Bảng tin',people:'Nhân sự',flows:'Quy trình',shop:'Xưởng sản xuất',bot:'Zalo Bot',city:'Văn phòng 3D'}
 const strokes={
  accounts:'M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6',
  stock:'M2 21V9l10-6 10 6v12H2zM6 21V11h12v10M6 15h12M6 18h12',
@@ -41,6 +43,7 @@ const strokes={
  alert:'M12 3 2 21h20zM12 10v4m0 3v.1'
 }
 Object.assign(strokes,{
+ research:'M9 3h6M10 3v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 15h8',supplies:strokes.stock,costs:strokes.report,
  overview:'M3 10 12 3l9 7v11h-6v-8H9v8H3z',coord:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 14h.2m4 0h.2m4 0h.2M8 17h.2m4 0h.2',
  automation:'M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9zM19 2v6m-3-3h6M19 16v4m-2-2h4',
  shifts:'M4 2h5v8H2V4q0-2 2-2zM15 14h7v8h-7zM6 10v5q0 3 3 3h6',
@@ -53,7 +56,7 @@ Object.assign(strokes,{
 })
 const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+strokes[k]+'"/></svg>'
 
-const errors={stale:'Bài đã thay đổi. Hãy tải lại trước khi duyệt.',cancelled:'Đã giữ nguyên người nhận.',denied:'Bạn không có quyền thực hiện thao tác này.',account:'Hãy chọn tài khoản đang hoạt động.',authExpired:'Phiên đăng nhập đã hết hạn.',capacity:'Sổ đã đạt giới hạn lưu trữ.',quantity:'Số lượng phải là số nguyên từ 1 đến 100.000.',stock:'Tồn khả dụng không đủ. Kiểm tra các phiếu đang giữ hàng.',debt:'Số tiền vượt phần còn phải thu hoặc phiếu chưa giao.',recipient:'Cần tên người nhận.',amount:'Hãy nhập số tiền nguyên hợp lệ bằng đồng Việt Nam.',duplicate:'Tên mặt hàng trống hoặc đã có trong kho.',url:'Chỉ nhận liên kết HTTPS hợp lệ, tối đa 560 ký tự.',missing:'Dự án đã thay đổi. Hãy tải lại.',auth:'Phiên đã hết hạn. Nhắn /web cho bot để đăng nhập lại.',code:'Mã không đúng, đã dùng hoặc đã hết hạn.',existing:'Bot đang có webhook khác. Dùng bot riêng cho Aurora để giữ cấu hình cũ.',network:'Không kết nối được Zalo. Kiểm tra mạng và thử lại.',rejected:'Zalo từ chối yêu cầu. Hãy kiểm tra Bot Token và quyền sử dụng API.',invalid:'Không xử lý được. Hãy tải lại và kiểm tra trạng thái.',token:'Nhập đúng Bot Token do Zalo Bot Manager cấp.',unverified:'Zalo chưa xác minh webhook. Vui lòng thử kết nối lại.',busy:'Bot đã được cấu hình. Ngắt bot cũ trước khi đổi.',full:'Đã có 48 việc đang mở. Hãy duyệt bớt việc.',phase:'Bước này đã thay đổi. Hãy tải lại bảng.',title:'Hãy nhập nội dung công việc.',due:'Hạn phải trong 366 ngày tới, theo giờ Việt Nam.',pending:'Máy chủ đang kiểm tra bot. Thử lại sau một lát.',offline:'Chưa kết nối được máy chủ. Hãy thử lại.'}
+const errors={botMismatch:'Token mới phải thuộc đúng bot Zalo đang kết nối.',needs:'Cần cấp đủ vật tư đã khai báo trước khi nghiệm thu.',apiBlocked:'Yêu cầu bị từ chối hoặc bị chuyển hướng. Máy chủ đã dừng kết nối.',apiLimit:'Zalo đang giới hạn số yêu cầu. Hãy thử lại sau.',apiTimeout:'Zalo phản hồi quá chậm. Thử lại sau.',apiFormat:'Cổng Zalo trả về dữ liệu không đọc được.',stale:'Bài đã thay đổi. Hãy tải lại trước khi duyệt.',cancelled:'Đã giữ nguyên người nhận.',denied:'Bạn không có quyền thực hiện thao tác này.',account:'Hãy chọn tài khoản đang hoạt động.',authExpired:'Phiên đăng nhập đã hết hạn.',capacity:'Sổ đã đạt giới hạn lưu trữ.',quantity:'Số lượng phải là số nguyên từ 1 đến 100.000.',stock:'Tồn khả dụng không đủ. Kiểm tra các phiếu đang giữ hàng.',debt:'Số tiền vượt phần còn phải thu hoặc phiếu chưa giao.',recipient:'Cần tên người nhận.',amount:'Hãy nhập số tiền nguyên hợp lệ bằng đồng Việt Nam.',duplicate:'Tên mặt hàng trống hoặc đã có trong kho.',url:'Chỉ nhận liên kết HTTPS hợp lệ, tối đa 560 ký tự.',missing:'Dự án đã thay đổi. Hãy tải lại.',auth:'Phiên đã hết hạn. Nhắn /web cho bot để đăng nhập lại.',code:'Mã không đúng, đã dùng hoặc đã hết hạn.',existing:'Bot đang có webhook khác. Dùng bot riêng cho Aurora để giữ cấu hình cũ.',network:'Không kết nối được Zalo. Kiểm tra mạng và thử lại.',rejected:'Zalo từ chối yêu cầu. Hãy kiểm tra Bot Token và quyền sử dụng API.',invalid:'Không xử lý được. Hãy tải lại và kiểm tra trạng thái.',token:'Nhập đúng Bot Token do Zalo Bot Manager cấp.',unverified:'Zalo chưa xác minh webhook. Vui lòng thử kết nối lại.',busy:'Bot đã được cấu hình. Ngắt bot cũ trước khi đổi.',full:'Đã có 48 việc đang mở. Hãy duyệt bớt việc.',phase:'Bước này đã thay đổi. Hãy tải lại bảng.',title:'Hãy nhập nội dung công việc.',due:'Hạn phải trong 366 ngày tới, theo giờ Việt Nam.',pending:'Máy chủ đang kiểm tra bot. Thử lại sau một lát.',offline:'Chưa kết nối được máy chủ. Hãy thử lại.'}
 const events=watchOffice(()=>queueRefresh(),'office')
 let deferred=false,retryRefresh,checkedAt=0
 let demo,live=false,tab='overview',s,offset=0,query='',team='',noticeTimer,onSubmit,pending=false,loading=false,refreshId=0
@@ -62,6 +65,7 @@ let claim=fragment.get('claim'),invitation=fragment.get('join')
 fragment.delete('claim');fragment.delete('join')
 if(invitation)history.replaceState(null,'',location.pathname+'?tab=accounts')
 if(claim)history.replaceState(null,'',location.pathname+'?tab=bot')
+const demoEnabled=new URLSearchParams(location.search).get('demo')==='1'
 const requested=new URLSearchParams(location.search).get('tab')
 if(Object.hasOwn(title,requested))tab=requested
 const clock=()=>Date.now()+offset
@@ -141,7 +145,7 @@ $('hamb').onclick=$('moreMenu').onclick=()=>drawer(true)
 $('hideSide').onclick=$('shade').onclick=()=>drawer(false)
 window.addEventListener('resize',()=>{if(innerWidth>960&&sidebarOpen)drawer(false)})
 function showFind(){
- if(!s||s.me?.role==='member')return
+ if(!s||s.me?.role==='member'||document.body.classList.contains('locked'))return
  $('term').value='';searchAll();$('finder').showModal();$('term').focus()
 }
 function searchAll(){
@@ -157,7 +161,7 @@ function searchAll(){
 $('term').oninput=searchAll;$('lookup').onclick=showFind;$('exitSearch').onclick=()=>$('finder').close()
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&sidebarOpen){drawer(false);return}
- if(e.key==='Escape'&&!e.defaultPrevented&&!e.repeat&&e.target===document.body&&!document.querySelector('dialog[open],.employee,#miuPanel:not([hidden])'))$('cityBack').click()
+ if(!document.body.classList.contains('locked')&&e.key==='Escape'&&!e.defaultPrevented&&!e.repeat&&e.target===document.body&&!document.querySelector('dialog[open],.employee,#miuPanel:not([hidden])'))$('cityBack').click()
  if(!document.querySelector('dialog[open]')&&!document.body.classList.contains('employee')&&e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)&&!$('box').open){e.preventDefault();showFind()}
 })
 
@@ -285,13 +289,19 @@ function report(){
 }
 
 function bot(){
- const commands=[['/3d · /ca','Tiến độ 3D và ca trực hiện tại'],['/robot a1 · /robot jobs','Kiểm tra đội bay hoặc rà soát hạn việc'],['/robot stock · /robot shift','Kiểm kê kho hoặc tổng hợp bàn giao'],['/viec Kiểm tra A1 | @NV001','Giao cho mã nhân viên đang hoạt động'],['/duan · /lich','Dự án và lịch đăng kênh'],['/kho · /quy','Xem tồn kho và số dư'],['/tin Nội dung','Viết tin nội bộ'],['/trangthai','Tiến độ và mã việc'],['/viec Khảo sát | Thu Hà','Giao việc'],['/nhan 12','Nhận việc số 12'],['/xong 12 Đã khảo sát','Gửi kết quả'],['/duyet 12 · /tralai 12','Duyệt hoặc yêu cầu làm lại'],['/maybay · /tenlua','Đặt đơn sản xuất'],['/tructhang · /tiepvan','Lắp trực thăng hoặc giao hàng'],['/ngay · /dem','Ánh sáng mô hình'],['/bat · /tat','Báo khi hoàn tất'],['/nhac 18 · /huy','Báo cáo hằng ngày hoặc tắt thông báo'],['/baocao','Xem báo cáo ngay'],['/web','Lấy mã đăng nhập điện thoại']]
+ const commands=[['/nghiencuu','Tiến độ, bước kế tiếp và vật tư thiếu'],['/thieu · /chiphi','Danh sách cần mua và chi phí phát triển'],['/3d · /ca','Tiến độ 3D và ca trực hiện tại'],['/robot a1 · /robot jobs','Kiểm tra đội bay hoặc rà soát hạn việc'],['/robot stock · /robot shift','Kiểm kê kho hoặc tổng hợp bàn giao'],['/viec Kiểm tra A1 | @NV001','Giao cho mã nhân viên đang hoạt động'],['/duan · /lich','Dự án và lịch đăng kênh'],['/kho · /quy','Xem tồn kho và số dư'],['/tin Nội dung','Viết tin nội bộ'],['/trangthai','Tiến độ và mã việc'],['/viec Khảo sát | Thu Hà','Giao việc'],['/nhan 12','Nhận việc số 12'],['/xong 12 Đã khảo sát','Gửi kết quả'],['/duyet 12 · /tralai 12','Duyệt hoặc yêu cầu làm lại'],['/maybay · /tenlua','Đặt đơn sản xuất'],['/tructhang · /tiepvan','Lắp trực thăng hoặc giao hàng'],['/ngay · /dem','Ánh sáng mô hình'],['/bat · /tat','Báo khi hoàn tất'],['/nhac 18 · /huy','Báo cáo hằng ngày hoặc tắt thông báo'],['/baocao','Xem báo cáo ngay'],['/web','Lấy mã đăng nhập điện thoại']]
  let panel=''
  if(!live)panel='<h2>Điều hành từ điện thoại</h2><p>Đặt đơn sản xuất hoặc giao việc bằng Zalo. Công việc đã xác nhận trên máy chủ tiếp tục chạy khi bạn tắt máy tính.</p><p>Chủ văn phòng dùng tệp kích hoạt riêng lần đầu. Nếu đã ghép bot, hãy nhắn <code>/web</code> để lấy mã đăng nhập.</p>'+button('login','Đăng nhập quản trị','','mint')
  else if(!s.connected)panel='<h2>Kết nối bot của bạn</h2><p>Tìm Zalo Bot Manager trên Zalo. Chọn Tạo bot và dùng token của một bot riêng dành cho Aurora. Hãy ngắt chế độ cục bộ trước.</p><p>Token được gửi tới máy chủ Cloudflare của bạn để đăng ký webhook. Bot đang có webhook khác sẽ được giữ nguyên.</p>'+button('connect','Nhập Bot Token','','mint')
  else if(!s.paired)panel='<h2>'+esc(s.bot)+'</h2><p>Gửi lệnh dưới đây trong tin nhắn riêng tới đúng bot. Người gửi đúng mã đầu tiên có quyền điều hành. Không chia sẻ mã.</p>'+(s.code?'<code class="pin" id="pin">/ghep '+esc(s.code)+'</code><p>Hết hạn lúc '+df(s.expires)+' theo giờ Việt Nam.</p><div class="flex">'+button('copy','Sao chép lệnh','','mint')+button('pair','Đổi mã')+'</div>':button('pair','Tạo mã 3 phút','','mint'))
  else panel='<h2>'+esc(s.bot)+' · Đã ghép</h2><p>Bot chỉ nhận cuộc trò chuyện riêng đã ghép. Nhắn /web để đăng nhập trên thiết bị khác.</p><div class="line"><span>Đã gửi '+s.sent+' tin</span><span>'+s.queued+' chờ · '+s.failed+' lỗi</span></div><p>'+esc(s.lastError)+'</p><div class="flex">'+button('prefs','Cài đặt báo tin','','mint')+button('test','Gửi tin thử')+'</div><p>Thông báo '+(s.alerts?'bật':'tắt')+' · Báo cáo '+(s.daily?s.hour+'h Việt Nam':'tắt')+'</p>'
- if(live&&s.bot)panel+='<div class="rule"></div><p>'+button('disconnect','Ngắt kết nối','','danger')+'</p>'
+ if(live&&s.connectionIssue&&!s.connected){
+  const r=s.connectionIssue
+  const why={credential:'Token không được xác thực.',plan:'Cần kiểm tra gói sử dụng của bot.',permission:'Chưa có quyền sử dụng API.',limit:'Đã chạm hạn mức.',missing:'Không tìm thấy bot hoặc dịch vụ.',unknown:'Kiểm tra trạng thái bot trong Zalo Bot Manager.'}
+  panel+='<p class="late">Lần kết nối gần nhất · '+df(r.at,true)+' · '+esc(r.method)+' · HTTP '+r.status+' · Mã Zalo '+(r.code??'—')+'. '+esc(why[r.hint])+'</p>'
+ }
+ if(live)panel+='<p>'+button('probe','Kiểm tra kết nối Zalo')+'</p><div role="status" id="probeResult"></div>'
+ if(live&&s.bot)panel+='<div class="rule"></div><p>'+(s.connected?button('renew','Đổi Bot Token')+' ':'')+button('disconnect','Ngắt kết nối','','danger')+'</p>'
  $('content').innerHTML='<div class="duo"><div><section class="card stack">'+panel+'</section><section class="card"><h2>Quyền riêng tư</h2><p>Không gửi token qua tin nhắn. Lệnh sản xuất là mô phỏng, không có lệnh phóng từ xa. Zalo áp dụng hạn mức nhắn tin của bot.</p><a class="plain" target="_blank" rel="noopener" href="https://docs.zaloplatforms.com/docs/BOT/create_bot">Hướng dẫn tạo Zalo Bot</a></section></div><section class="card"><h2>Sổ tay lệnh Zalo</h2>'+commands.map(([k,d])=>'<div class="rule"><code>'+k+'</code><div>'+d+'</div></div>').join('')+'</section></div>'
 }
 function row(j){
@@ -332,7 +342,7 @@ function projects(){
  return '<div class="path"><b>'+s.projects.length+' dự án · '+active().length+' đang mở</b>'+go('flows','7 mẫu quy trình →')+'</div><div class="grid3">'+(s.projects.map(p=>'<section class="card tile">'+image(art(p))+'<div>'+chip(p.closed?'Đã nghiệm thu':templates[p.template][0],p.closed?3:1)+'<h2>'+esc(p.title)+'</h2><p>'+esc(p.team)+(p.due?' · '+df(p.due,true):'')+'</p><progress max="'+(tasks(p).length||1)+'" value="'+tasks(p).filter(j=>j.closed).length+'"></progress><div class="path"><small>'+tasks(p).filter(j=>j.closed).length+' / '+tasks(p).length+' việc</small>'+action('detail','Chi tiết →',p.id)+'</div></div></section>').join('')||blank('Bắt đầu bằng mẫu quy trình',action('template','Giao dự án',0,'mint')))+'</div>'
 }
 function flows(){
- return '<div class="grid3">'+templates.map(([name,pic,steps],i)=>'<section class="card tile">'+image(pic)+'<div><small>QUY TRÌNH 0'+(i+1)+'</small><h2>'+name+'</h2><ol>'+steps.map(v=>'<li>'+v+'</li>').join('')+'</ol>'+action('template','Dùng mẫu này',i,'mint')+'</div></section>').join('')+'</div>'
+ return '<div class="grid3">'+templates.map(([name,pic,steps],i)=>'<section class="card tile">'+image(pic)+'<div><small>QUY TRÌNH '+String(i+1).padStart(2,'0')+'</small><h2>'+name+'</h2><ol>'+steps.map(v=>'<li>'+v+'</li>').join('')+'</ol>'+action('template','Dùng mẫu này',i,'mint')+'</div></section>').join('')+'</div>'
 }
 function loadRows(a){
  const m=new Map()
@@ -512,7 +522,7 @@ let showH='',cashType='',showStock=''
 const totals=pairs=>'<div class="numbers">'+pairs.map(([name,value])=>'<div>'+name+'<b>'+esc(value)+'</b></div>').join('')+'</div>'
 function inventory(){
  const skus=s.catalog.map((name,i)=>({name,i,...stock(s,i)}))
- const controls=action('sku','＋ Mặt hàng')+action('in','Nhập kho',0,'mint')+action('out','Xuất kho')+action('export','Xuất CSV','stock')
+ const controls=go('supplies','Nhu cầu và giá nhập →')+go('costs','Chi phí →')+action('sku','＋ Mặt hàng')+action('in','Nhập kho',0,'mint')+action('out','Xuất kho')+action('export','Xuất CSV','stock')
  return '<div class="flex stack">'+controls+'</div>'+totals([['Mặt hàng',skus.length],...['onHand','reserved','available'].map((v,i)=>[['Tồn kho','Giữ chỗ','Khả dụng'][i],skus.reduce((a,b)=>a+b[v],0)])])+group('Tồn kho',go('handover','Phiếu bàn giao →'),'<p>Đơn máy bay, tên lửa và trực thăng hoàn tất trên web hoặc trong 3D sẽ tăng tồn kho. Xuất kho không xóa phương tiện đã nhận trong thành phố.</p><div class="grid3">'+skus.map(v=>'<article class="sku"><div class="path"><strong>'+esc(v.name)+'</strong>'+chip(v.available+' khả dụng',v.available?3:2)+'</div><p>Tồn '+v.onHand+' · Giữ '+v.reserved+' · Sản xuất '+v.produced+'</p><div class="flex">'+action('in','Nhập',v.i)+(v.available?action('out','Xuất',v.i)+action('handoff','Bàn giao',v.i):'')+'</div></article>').join('')+'</div>')+group('Nhật ký nhập và xuất','',s.moves.slice(0,60).map(m=>'<div class="event">'+chip((m.delta>0?'+':'')+m.delta,m.delta>0?3:2)+'<div><b>'+esc(s.catalog[m.sku])+'</b> · '+esc(m.note)+'<small>'+df(m.at,true)+'</small></div></div>').join('')||blank('Chưa có phiếu nhập hoặc xuất'))
 }
 function handover(){
@@ -557,6 +567,7 @@ function trade(key,id){
   const entity=key==='accept'?proc(id)?.title:['posted','cancelPost'].includes(key)?s.posts.find(p=>p.id===id)?.title:'BG'+id+' · '+h?.recipient
   inner='<p>'+esc(entity)+'</p><p>'+({deliver:'Trừ hàng đã giữ khỏi kho. Ghi nhận thu tiền sau khi giao.',dismiss:'Trả số hàng đang giữ về tồn khả dụng.',posted:'Chỉ xác nhận bạn đã đăng bài thủ công.',cancelPost:'Xóa lịch và dừng nhắc bài này.',accept:'Đóng dự án và lưu kết quả đã duyệt.'})[key]+'</p>'
  }
+ if(key==='voidEntry'&&s.ledger.some(e=>e.id===id&&e.purchase))inner+='<p>Hủy chi nhập hàng cũng sẽ trừ lại số hàng đã nhập. Hệ thống chỉ cho hủy nếu còn đủ hàng khả dụng.</p>'
  pop(label,inner,label,async data=>{await act(key,{...data,id});note('Đã cập nhật '+(live?'văn phòng.':'bản thử.'))})
 }
 function livePanel(){
@@ -567,10 +578,14 @@ function livePanel(){
  jobs.map(j=>action('job','<span class="bodytext"><strong>'+esc(j.title)+'</strong><small>'+esc(j.team)+' · '+esc(j.result||j.note||stages[j.phase])+'</small></span>'+('<span class="chip p'+j.phase+'">'+(j.city?.state==='stopped'?'Đã dừng':meter(j))+'</span>'),j.id,'jobrow')).join('')+'</section>'
 }
 if(boardModes.includes(tab))layout=tab
-const renderers={coord:coordination,automation,shifts,business,accounts:()=>access.accounts(),today:showToday,projects,review,mine,people,city,chat:()=>news(true),feed:()=>news(false),flows,outputs,calendar,overview,stock:inventory,handover,cash}
+const renderers={research:()=>study(operations(s),true),supplies:()=>supplies(operations(s),true),costs:()=>costBook(operations(s),true),coord:coordination,automation,shifts,business,accounts:()=>access.accounts(),today:showToday,projects,review,mine,people,city,chat:()=>news(true),feed:()=>news(false),flows,outputs,calendar,overview,stock:inventory,handover,cash}
 function draw(){
  if(!s)return
  const member=s.me?.role==='member'
+ const locked=!live&&!demoEnabled
+ document.body.classList.toggle('locked',locked)
+ $('frontGate').hidden=!locked
+ if(locked){document.title='Đăng nhập · Aurora Work';return}
  document.body.classList.toggle('employee',member)
  window.Miu?.sync()
  $('personal').hidden=!member
@@ -586,14 +601,14 @@ function draw(){
  $('faceName').textContent=display.split(/\s+/).map(v=>v[0]).join('').slice(-2).toUpperCase()
  $('userName').textContent=display
  $('userRole').textContent=role
- $('context').textContent=({overview:'Tiến độ dự án và hoạt động của các phòng ban',coord:'Phân công, theo dõi và nghiệm thu từng bước',automation:'Theo dõi nhân viên và robot 3D trên máy chủ',shifts:'Nhật ký trực và các việc cần tiếp nhận',business:'Kho hàng, bàn giao và dòng tiền'})[tab]||sections.find(([,v])=>v.includes(tab))[0]||'Aurora Work'
+ $('context').textContent=({research:'Mục tiêu, công việc đã duyệt và nhu cầu của từng đề tài',supplies:'Đối chiếu kho với xưởng và phòng nghiên cứu',costs:'Chi thực tế và dự toán vật tư · Đồng Việt Nam',overview:'Tiến độ dự án và hoạt động của các phòng ban',coord:'Phân công, theo dõi và nghiệm thu từng bước',automation:'Theo dõi nhân viên và robot 3D trên máy chủ',shifts:'Nhật ký trực và các việc cần tiếp nhận',business:'Kho hàng, bàn giao và dòng tiền'})[tab]||sections.find(([,v])=>v.includes(tab))[0]||'Aurora Work'
  $('bar').classList.toggle('preview',!live)
  $('mode').className=live?'live':''
  $('mode').innerHTML=live?'<span>Văn phòng riêng · '+(s.paired?'Đã ghép Zalo':s.connected?'Chờ ghép Zalo':'Chưa ghép Zalo')+'</span>'+button('refresh','Làm mới'):'<span>Bản thử · Dữ liệu lưu trên thiết bị này</span>'+button('login','Đăng nhập')
  const counts={review:needs().length+acceptReady().length,projects:active().length,board:list().length,handover:s.handoffs.filter(h=>h.status==='open').length}
  document.querySelectorAll('[data-tab]').forEach(b=>{const k=b.dataset.tab;b.classList.toggle('active',k===tab);b.setAttribute('aria-pressed',String(k===tab));b.querySelector('b').textContent=counts[k]||''})
  if(tab==='board'||boardModes.includes(tab))board()
- else if(tab==='shop')shop()
+ else if(tab==='shop'){shop();$('content').insertAdjacentHTML('afterbegin','<div class="flex stack">'+go('research','Dự án nghiên cứu →')+go('costs','Chi phí & dự toán →')+'</div>'+supplies(operations(s),true,true))}
  else if(tab==='bot')bot()
  else if(tab==='report'){report();$('content').insertAdjacentHTML('afterbegin',stats())}
  else $('content').innerHTML=renderers[tab]()
@@ -613,17 +628,21 @@ function switchTo(name,id=0,push=true){
  if(name!=='board')stageFilter=''
  if(boardModes.includes(name))layout=name
  tab=name;selected=id
- if(push)history.pushState(null,'',location.pathname+'?tab='+name+(id?'&id='+id:''))
+ if(push)history.pushState(null,'',location.pathname+'?tab='+name+(!live&&demoEnabled?'&demo=1':'')+(id?'&id='+id:''))
  draw();$('workspace').scrollTop=0;window.scrollTo(0,0)
 }
 window.onpopstate=()=>{const q=new URLSearchParams(location.search);switchTo(q.get('tab')||'overview',+q.get('id')||0,false)}
 document.addEventListener('click',e=>{
  const nav=e.target.closest('[data-tab]'),b=e.target.closest('[data-go]')
- if(!s||pending)return
+ if(!s||pending||document.body.classList.contains('locked'))return
  if(nav){stageFilter=query=team='';if(nav.dataset.tab==='board')layout='list';switchTo(nav.dataset.tab);return}
  if(!b)return
  if($('finder').open)$('finder').close()
  const k=b.dataset.go,v=b.dataset.value,id=+v,j=s.jobs.find(v=>v.id===id)
+ if(['plan','labCreate','labEdit','labLink','labCost','labNeed','purchase','issue'].includes(k)){
+  if(s.me?.role==='member')return
+  return startLab(k,v,s,operations(s),templates,pop,act,asVN,note)
+ }
  if(k==='stage'||k==='view'){goBoard(k==='stage'?'list':v,k==='stage'&&v!=='all'?v:'');return}
  if(k==='clearStage'){stageFilter='';draw();return}
  if(k==='nav'){stageFilter=team=query='';if(v==='board')layout=b.querySelector('.c2')||b.classList.contains('c2')?'dates':'list';if(v==='outputs'){prodFilter=0;outputQuery=''}switchTo(v);return}
@@ -669,7 +688,7 @@ function queueRefresh(){
  refresh()
 }
 async function refresh(force=false){
- if(loading||pending||!s||access.busy)return
+ if(loading||pending||!s||access.busy||(!live&&!demoEnabled))return
  loading=true;const id=++refreshId
  try{
   const old=live?s:structuredClone(s)
@@ -682,7 +701,7 @@ async function refresh(force=false){
    else update(v)
   }
   else trial()
-  const mark=o=>o.me?.role==='member'?JSON.stringify([o.me,o.jobs,o.news]):JSON.stringify([o.me,o.accounts,o.feed[0],o.messages?.[0]?.id,o.projects?.length,o.paired,o.code,o.counts,o.sent,o.alerts,o.cityAlerts,o.shiftAlerts,o.duty?.on,o.duty?.current?.at,o.daily,o.failed,o.queued,o.bot,o.lightAt,o.jobs.map(j=>[j.id,j.phase,j.late,j.city?.step,j.city?.percent,j.city?.updated,j.note,j.title,j.team,j.member,j.due,j.thread?.length,j.feedback,j.submitted])])
+  const mark=o=>o.me?.role==='member'?JSON.stringify([o.me,o.jobs,o.news,o.sections]):JSON.stringify([o.me,o.supplyPlan,o.projects.map(p=>p.lab),o.catalog.length,o.ledger[0]?.id,o.accounts,o.connectionIssue?.at,o.feed[0],o.messages?.[0]?.id,o.projects?.length,o.paired,o.code,o.counts,o.sent,o.alerts,o.cityAlerts,o.shiftAlerts,o.duty?.on,o.duty?.current?.at,o.daily,o.failed,o.queued,o.bot,o.lightAt,o.jobs.map(j=>[j.id,j.phase,j.late,j.city?.step,j.city?.percent,j.city?.updated,j.note,j.title,j.team,j.member,j.due,j.thread?.length,j.feedback,j.submitted])])
   document.body.classList.remove('reconnecting')
   if(force||mark(s)!==mark(old)){draw();if(live)access.synced(old)}
   else if(s.me?.role==='member')access.synced(old)
@@ -703,8 +722,16 @@ document.addEventListener('click',async e=>{
  if(op==='login')return login()
  if(op==='refresh')return refresh(true)
  if(op==='copy'){try{await navigator.clipboard.writeText($('pin').textContent);note('Đã sao chép lệnh ghép nối')}catch{note('Chọn và sao chép mã trên màn hình.')}return}
+ if(op==='probe'){
+  b.disabled=true
+  try{const test=await api('botProbe',{});if($('probeResult'))$('probeResult').textContent=!test.reachable?(errors[test.diagnostic]||test.diagnostic):'Máy chủ đã liên lạc được với API Zalo. Chưa kiểm tra token.'}
+  catch(e){if($('probeResult'))$('probeResult').textContent=errors[e.message]||errors.network}
+  finally{b.disabled=false}
+  return
+ }
  if(op==='connect')return pop('Ghép Zalo Bot','<p>Chỉ nhập token của bot riêng do bạn quản lý. Thao tác này đăng ký webhook trên Cloudflare.</p><label for="token">Bot Token</label><input type="password" maxlength="400" id="token" name="token" required autocomplete="off" spellcheck="false"><label><input type="checkbox" name="alerts" checked>Báo khi có kết quả</label><label><input type="checkbox" name="daily">Báo cáo lúc 18h Việt Nam</label>','Đăng ký webhook',d=>change('connect',{token:d.token,alerts:!!d.alerts,daily:!!d.daily}))
  if(op==='prefs')return pop('Cài đặt thông báo','<label><input type="checkbox" name="alerts" '+(s.alerts?'checked':'')+'>Báo công việc và hạn chót</label><label><input type="checkbox" name="cityAlerts" '+(s.cityAlerts!==false?'checked':'')+'>Kết quả nhiệm vụ 3D và sản xuất</label><label><input type="checkbox" name="shiftAlerts" '+(s.shiftAlerts?'checked':'')+'>Báo cáo kết thúc ca 6h, 14h, 22h</label><label><input type="checkbox" name="daily" '+(s.daily?'checked':'')+'>Báo cáo mỗi ngày</label><label for="hour">Giờ gửi theo giờ Việt Nam</label><input type="number" id="hour" name="hour" required min="0" max="23" value="'+s.hour+'">','Lưu',d=>change('action',{op,cityAlerts:!!d.cityAlerts,shiftAlerts:!!d.shiftAlerts,alerts:!!d.alerts,daily:!!d.daily,hour:+d.hour}))
+ if(op==='renew')return pop('Đổi Bot Token','<p>Tạo token mới cho đúng bot đang kết nối trong Zalo Bot Manager. Aurora sẽ xác minh lại webhook, giữ tài khoản đã ghép và các tùy chọn báo tin.</p><label for="newBotKey">Bot Token mới</label><input type="password" maxlength="400" minlength="16" id="newBotKey" name="token" required autocomplete="off" spellcheck="false">','Đổi và xác minh',async d=>{await change('renew',{token:d.token});note('Đã thay token và xác minh webhook.')})
  if(op==='disconnect')return pop('Ngắt bot?','<p>Gỡ webhook của Aurora, xóa token đang lưu và đăng xuất các thiết bị khác. Công việc đã lưu vẫn được giữ.</p>','Gỡ kết nối',()=>change('disconnect'))
  if(op==='submit')return pop('Gửi kết quả #'+id,'<label for="result">Nội dung bàn giao</label><textarea name="result" id="result" rows="4" maxlength="440" required></textarea>'+urlField(),'Gửi duyệt',d=>act(op,{id,...d}))
  const reviewAt=s.jobs.find(j=>j.id===id)?.submitted
@@ -722,8 +749,8 @@ const access=setupTeam({state:()=>s,api,draw,note,errors,df,ownerLogin,newTask,r
 async function start(){
  try{
   const result=claim?await api('claim',{claim}).catch(async err=>{const session=await api('state');if(session.login===false)throw err;return session}):await api('state')
-  if(result.login!==false)update(result);else trial()
- }catch(e){trial();if(claim||e.message!=='auth')note(errors[e.message]||errors.offline)}
+  if(result.login!==false)update(result);else if(demoEnabled)trial();else{checkedAt=Date.now();s={jobs:[]}}
+ }catch(e){if(demoEnabled)trial();else{s={jobs:[]};$('gateError').textContent=errors[e.message]||errors.offline}}
  draw()
  if(live&&claim&&!s.bot&&s.me?.role==='owner')note('Kích hoạt thành công. Hãy ghép bot của bạn.')
  const job=Number(new URLSearchParams(location.search).get('job'))

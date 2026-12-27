@@ -58,6 +58,9 @@ function make(s,kind,data,now,source){
 }
 export function apply(s,op,d,now,source='Web',actor=null){
  ready(s)
+ if(['labCreate','labEdit','labNeed','labCost','plan','purchase','issue'].includes(op)){
+  const text=workshop(s,op,d,now,source);record(s,text,now);return text
+ }
  if(['sku','in','out','handoff','deliver','dismiss','income','expense','collect','voidEntry'].includes(op)){
   const text=business(s,op,d,now);record(s,text,now);return text
  }
@@ -168,9 +171,9 @@ export function nextWake(s){
 }
 export function view(s,now){
  ready(s)
- return {now,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:s.jobs,feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
+ return {now,supplyPlan:s.supplyPlan,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:s.jobs,feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
 }
-export const help='Aurora · /3d /ca /robot a1 /robot stock /robot jobs\n/trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
+export const help='Aurora · /nghiencuu /thieu /chiphi\n/3d /ca /robot a1 /robot stock /robot jobs\n/trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
 export function receive(s,event,t,base,oneTimeCode){
  const m=event?.message
  if(!s.bot||event?.event_name!=='message.text.received'||m?.chat?.chat_type!=='PRIVATE'||m.from?.is_bot!==false||!m.chat.id||!m.from.id||!m.message_id||typeof m.text!=='string'||m.text.length>580)return false
@@ -189,7 +192,12 @@ export function receive(s,event,t,base,oneTimeCode){
  const action=({trangthai:'report',baocao:'report',maybay:'plane',tenlua:'rocket',tructhang:'heli',tiepvan:'supply',ngay:'day',dem:'night',viec:'task',nhan:'take',xong:'submit',duyet:'approve',tralai:'return'})[cmd]
  let result
  try{
-  if(cmd==='3d'){
+  if(['thieu','chiphi','nghiencuu'].includes(cmd)){
+   const {labs,parts,costs:c}=operations(s),cash=v=>v.toLocaleString('vi-VN')+' ₫'
+   if(cmd==='thieu')result=parts.filter(v=>v.short).map(v=>v.name+' · thiếu '+v.short+' · '+(v.price?cash(v.estimate):'chưa báo giá')).join('\n')||'Đủ vật tư theo định mức đã khai báo.'
+   if(cmd==='chiphi')result='Đã chi nhập kho '+cash(c.imports)+'\nPhát triển '+cash(c.development)+'\nCần nhập thêm '+cash(c.estimate)+' · '+c.unpriced+' mặt hàng chưa báo giá.'
+   if(cmd==='nghiencuu')result=labs.map(p=>'DA'+p.id+' · '+p.title+' · '+p.percent+'% · '+p.next+' · '+p.materials.filter(n=>n.short).length+' loại còn thiếu').join('\n')||'Chưa có dự án nghiên cứu.'
+  }else if(cmd==='3d'){
    result=s.jobs.filter(j=>j.city||j.end).slice(0,10).map(j=>'#'+j.id+' · '+j.title+' · '+(j.closed?j.result||'Hoàn tất':j.city?j.city.percent+'% · '+j.note:stages[j.phase])).join('\n')||'Chưa có lệnh mô phỏng.'
   }else if(cmd==='robot'){
    result=Object.hasOwn(routines,tail)?startRobot(s,tail,t,'Zalo'):'Chọn /robot a1, /robot jobs, /robot stock hoặc /robot shift.'
@@ -237,7 +245,10 @@ export const templates=[
  ['Vận hành sân bay','heli',['Kiểm tra sân đỗ','Điều phối nhân sự','Xác nhận bàn giao']],
  ['Khảo sát Selene','moon',['Xác định mục tiêu','Phân công khảo sát','Tổng hợp mẫu','Viết báo cáo']],
  ['Sự kiện công ty','hq',['Lập kế hoạch','Chuẩn bị địa điểm','Điều hành sự kiện','Tổng kết']],
- ['Báo cáo định kỳ','launch',['Tổng hợp số liệu','Đối soát','Nộp báo cáo']]
+ ['Báo cáo định kỳ','launch',['Tổng hợp số liệu','Đối soát','Nộp báo cáo']],
+ ['Nghiên cứu công nghệ','room',['Xác định câu hỏi và tiêu chí','Lập phương án thử nghiệm','Thử mô hình','Phân tích số liệu','Báo cáo kết quả']],
+ ['Sinh thái trạm Selene','moon',['Xác định nhu cầu môi trường','Chuẩn bị mô hình trồng cây','Theo dõi chu kỳ sinh trưởng','Đánh giá và đề xuất']],
+ ['Quan sát Trái Đất','jet',['Xác định khu vực khảo sát','Thu thập hình ảnh','Xử lý và kiểm tra dữ liệu','Bàn giao bản đồ']]
 ]
 export function ready(s){
  initStock(s)
@@ -270,7 +281,7 @@ function projectAction(s,op,d,t,source){
   const due=deadline(d.due,t)
   if(s.jobs.filter(j=>!j.closed).length+type[2].length>48)throw Error('full')
   if(s.projects.length>=80){
-   const ix=s.projects.findLastIndex(p=>p.closed)
+   const ix=s.projects.findLastIndex(p=>p.closed&&!p.lab)
    if(ix<0)throw Error('full')
    s.projects.splice(ix,1)
   }
@@ -284,6 +295,7 @@ function projectAction(s,op,d,t,source){
  }
  if(op==='accept'){
   if(!project||project.closed||s.jobs.some(j=>j.project===project.id&&!j.closed))throw Error('phase')
+  if(project.lab?.needs.some(n=>n.issued<n.qty))throw Error('needs')
   project.closed=t
   return 'Đã nghiệm thu '+project.title
  }
@@ -371,6 +383,12 @@ function business(s,op,d,t){
   const e=s.ledger.find(v=>v.id===Number(d.id))
   if(!e||e.voided)throw Error('phase')
   if(!note)throw Error('title')
+  if(e.purchase){
+   const line=s.moves.find(m=>m.id===e.purchase)
+   if(!line||stock(s,line.sku).available<line.delta)throw Error('stock')
+   business(s,'out',{qty:line.delta,sku:line.sku,note:'Hoàn nhập · Hủy chi #'+e.id+' · '+note},t)
+   s.moves[0].reversal=e.id
+  }
   e.voided=t;e.reason=note
   return 'Đã hủy bút toán #'+e.id
  }
@@ -484,7 +502,8 @@ export function routineResult(s,t,key){
  if(key==='jobs')return f.projects+' dự án mở · '+f.open+' việc còn lại · '+f.late+' quá hạn · '+f.review+' chờ duyệt.'
  if(key==='stock'){
   const skus=s.catalog.map((name,i)=>stock(s,i))
-  return skus.length+' mặt hàng · '+skus.reduce((n,row)=>n+row.onHand,0)+' tồn · '+skus.reduce((n,row)=>n+row.reserved,0)+' giữ chỗ · '+skus.filter(row=>row.available<=0).length+' hết hàng.'
+  const shortages=operations(s,{warehouse:true}).parts.filter(p=>p.short)
+  return shortages.length+' loại cần nhập · '+skus.length+' mặt hàng · '+skus.reduce((n,row)=>n+row.onHand,0)+' tồn · '+skus.reduce((n,row)=>n+row.reserved,0)+' giữ chỗ · '+skus.filter(row=>row.available<=0).length+' hết hàng.'
  }
  return (s.members||[]).filter(m=>m.enabled).length+' tài khoản nhân viên đang bật · '+f.open+' việc tồn · '+f.running+' lệnh 3D · '+f.held+' phiếu cần bàn giao.'
 }
@@ -606,4 +625,130 @@ function dutyAction(s,op,d,t,source){
  s.duty.on=d.on===true
  if(s.duty.on){s.duty.next=t;wakeDuty(s,t)}
  return s.duty.on?'Đã bật ca trực tự động.':'Đã tạm dừng ca trực. Các nhiệm vụ đã giao vẫn chạy.'
+}
+
+// Workshop requisitions are separate from reservations for delivery.
+// Allocate the same units only once, oldest open research project first.
+const validQty=(v,max=100000)=>Number.isSafeInteger(v)&&v>=0&&v<=max
+function numeric(v,max,error='quantity'){
+ if(v==null||v===''||!validQty(+v,max))throw Error(error)
+ return +v
+}
+const cashValue=v=>numeric(v,1e12,'amount')
+const unitPrice=v=>numeric(v,1e9,'amount')
+export function operations(s,rights={research:true,warehouse:true,costs:true}){
+ ready(s)
+ const canCost=!!rights.costs
+ const rows=s.catalog.map((name,sku)=>{
+  const item=s.supplyPlan?.[sku]||{},q=stock(s,sku)
+  return {sku,name,...q,minimum:item.minimum||0,workshop:item.workshop||0,lab:0,free:Math.max(0,q.available-(item.workshop||0)),price:item.price||0}
+ })
+ const spent=project=>-s.ledger.reduce((sum,l)=>sum+(!l.voided&&l.rd===project?l.value:0),0)
+ const labs=s.projects.filter(p=>p.lab).sort((a,b)=>a.id-b.id).map(p=>{
+  const {goal,needs,budget,requirements}=p.lab
+  const tasks=s.jobs.filter(j=>j.project===p.id).sort((a,b)=>a.id-b.id).map(j=>({id:j.id,title:j.title,phase:j.phase}))
+  const done=tasks.filter(j=>j.phase===3).length
+  const materials=needs.map(v=>{
+   const r=rows[v.sku],open=p.closed?0:v.qty-v.issued
+   const allocated=Math.min(open,r.free)
+   r.free-=allocated;r.lab+=open
+   return {...v,name:r.name,open,allocated,short:open-allocated,...(canCost?{price:r.price}:{} )}
+  })
+  const lab={id:p.id,title:p.title,team:p.team,due:p.due,closed:p.closed,goal,requirements,materials,tasks,done,
+   percent:p.closed?100:Math.floor(100*done/(tasks.length||1)),next:tasks.find(j=>j.phase!==3)?.title||(p.closed?'Đã nghiệm thu':'Chờ nghiệm thu')}
+  if(canCost){
+   const actual=spent(p.id)
+   Object.assign(lab,{budget,actual,remaining:budget-actual,materialEstimate:materials.reduce((a,v)=>a+v.price*v.short,0),unpriced:materials.some(v=>v.short&&!v.price)})
+  }
+  return lab
+ })
+ for(const r of rows){
+  r.required=r.minimum+r.workshop+r.lab
+  r.short=Math.max(0,r.required-r.available)
+  r.estimate=r.short*r.price
+  if(!canCost){delete r.price;delete r.estimate}
+  delete r.free
+ }
+ const data={}
+ if(rights.research)data.labs=labs.reverse()
+ if(rights.warehouse)data.parts=rows
+ if(canCost){
+  const entries=s.ledger.filter(x=>!x.voided&&(x.purchase||x.rd))
+  data.costs={
+   imports:-entries.reduce((n,x)=>n+(x.purchase?x.value:0),0),
+   development:-entries.reduce((n,x)=>n+(x.rd?x.value:0),0),
+   estimate:rows.reduce((n,r)=>n+r.estimate,0),
+   unpriced:rows.filter(r=>r.short&&!r.price).length,
+   budget:labs.reduce((n,p)=>n+p.budget,0),
+   history:entries.slice(0,50).map(x=>({id:x.id,at:x.at,total:-x.value,kind:x.purchase?'Nhập kho':'Phát triển',note:x.note}))
+  }
+ }
+ return data
+}
+function workshop(s,op,d,t,source){
+ const id=Number(d.id),sku=Number(d.sku),p=s.projects.find(v=>v.id===id)
+ const note=txt(d.note,260)
+ const project=()=>{if(!p||p.closed||!p.lab)throw Error('missing');return p.lab}
+ function part(){
+  if(!Number.isInteger(sku)||sku<0||!s.catalog[sku])throw Error('quantity')
+  s.supplyPlan??={}
+  return s.supplyPlan[sku]??={minimum:0,workshop:0,price:0}
+ }
+ if(op==='labCreate'||op==='labEdit'){
+  const goal=txt(d.goal,320),requirements=txt(d.requirements,320),budget=cashValue(d.budget)
+  if(!goal)throw Error('title')
+  if(op==='labCreate'&&!id){
+   const template=Number(d.template)
+   if(!templates[template])throw Error('input')
+   projectAction(s,'project',{title:d.title,team:d.team,due:d.due,template},t,source)
+  }
+  const x=op==='labCreate'&&!id?s.projects[0]:p
+  if(!x||x.closed||!!x.lab!==(op==='labEdit'))throw Error('missing')
+  x.lab={goal,requirements,budget,needs:x.lab?.needs||[]}
+  return 'Nghiên cứu · DA'+x.id+' · '+x.title
+ }
+ if(op==='labCost'){
+  project()
+  const msg=business(s,'expense',{note:'DA'+p.id+' · '+p.title+' · '+note,amount:cashValue(d.amount)},t)
+  s.ledger[0].rd=p.id
+  return 'Chi phát triển · '+msg
+ }
+ const item=part(),name=s.catalog[sku]
+ if(op==='plan'){
+  s.supplyPlan[sku]={minimum:numeric(d.minimum),workshop:numeric(d.workshop),price:unitPrice(d.price)}
+  return 'Cập nhật nhu cầu xưởng · '+name
+ }
+ const qty=numeric(d.qty)
+ if(op==='labNeed'){
+  const lab=project(),v=lab.needs.find(n=>n.sku===sku)
+  if(qty<(v?.issued||0))throw Error('quantity')
+  if(v)v.qty=qty
+  else if(qty)lab.needs.push({sku,qty,issued:0})
+  lab.needs=lab.needs.filter(v=>v.qty)
+  return 'DA'+id+' · Nhu cầu '+qty+' × '+name
+ }
+ if(!qty)throw Error('quantity')
+ if(op==='purchase'){
+  const price=unitPrice(d.price),amount=price*qty
+  if(!amount||amount>1e12)throw Error('amount')
+  if(s.moves.length>=1200||s.ledger.length>=1200)throw Error('capacity')
+  const memo='Nhập '+qty+' × '+name+(note?' · '+note:'')
+  business(s,'in',{qty,sku,note:memo},t)
+  business(s,'expense',{amount,note:memo},t)
+  s.moves[0].ledger=s.ledger[0].id;s.moves[0].price=price
+  s.ledger[0].purchase=s.moves[0].id;item.price=price
+  return memo+' · '+amount.toLocaleString('vi-VN')+' ₫'
+ }
+ if(op==='issue'){
+  const v=id?project().needs.find(n=>n.sku===sku):null
+  const a=operations(s)
+  const cap=id?a.labs.find(l=>l.id===id).materials.find(n=>n.sku===sku)?.allocated||0:item.workshop
+  if(!Number.isInteger(id)||qty>cap)throw Error('quantity')
+  const memo='Cấp cho '+(id?'DA'+id:'xưởng')+' · '+name
+  business(s,'out',{qty,sku,note:memo},t)
+  if(id)v.issued+=qty
+  else item.workshop-=qty
+  return memo+' × '+qty
+ }
+ throw Error('input')
 }

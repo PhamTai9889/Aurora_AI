@@ -1,4 +1,4 @@
-import {demoKey,readTrial,storeTrial,ready,tick,apply,fresh} from './jobs.js?v=8'
+import {demoKey,readTrial,storeTrial,ready,tick,apply,fresh} from './jobs.js?v=9'
 
 // Notifications contain no office data. Reload using the session currently in the browser.
 export function watchOffice(onChange,scope){
@@ -90,5 +90,22 @@ function demoExtras(d){
   seed('deliver',{id});seed('collect',{id,amount:450000,note:'Mẫu · Thu đợt đầu'})
   seed('expense',{amount:450000,note:'Mẫu · Chi phí vận chuyển'})
   seed('handoff',{sku:4,qty:2,recipient:'Tổ tiếp vận',amount:900000})
+  seed('plan',{sku:3,minimum:3,workshop:6,price:750000})
+  seed('plan',{sku:4,minimum:2,workshop:5,price:2200000})
+  seed('purchase',{sku:3,price:750000,qty:3,note:'Lô phụ tùng mẫu'})
+  for(const [template,title,team,goal,requirements,budget,amount,stepCount] of [
+   [8,'Nhà kính Selene','Sinh thái không gian','Theo dõi tỷ lệ nảy mầm trong buồng trồng cây khép kín.','Hạt giống, cảm biến độ ẩm và nhật ký ánh sáng trong 30 ngày.',48000000,12500000,2],
+   [9,'Bản đồ mây ven biển','Phòng viễn thám','Phân biệt mây dày và mây mỏng trên chuỗi ảnh vệ tinh.','Ảnh mẫu, chú giải vùng mây và một chuyên viên kiểm định dữ liệu.',32000000,6400000,1],
+   [7,'Tái sử dụng nước tại trạm','Nhóm môi trường','So sánh lượng nước thu hồi giữa hai mô hình tuần hoàn.','Mô hình thí nghiệm, số liệu đầu vào và thời gian chạy thử.',65000000,4000000,0]
+  ]){
+   seed('labCreate',{template,title,team,goal,requirements,budget,due:t+14*86400000})
+   const id=d.projects[0].id
+   seed('labNeed',{id,sku:3,qty:8})
+   seed('labNeed',{id,sku:4,qty:4})
+   seed('labCost',{id,amount,note:'Chi phí thử nghiệm mẫu'})
+   for(const j of d.jobs.filter(j=>j.project===id).sort((a,b)=>a.id-b.id).slice(0,stepCount)){
+    seed('take',{id:j.id});seed('submit',{id:j.id,result:'Biên bản đánh giá mẫu.'});seed('approve',{id:j.id})
+   }
+  }
  }
 }

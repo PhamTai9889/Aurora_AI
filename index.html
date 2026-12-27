@@ -1,159 +1,67 @@
 <!doctype html>
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aurora AI · Văn phòng và thành phố 3D</title>
-<meta name="description" content="Lắp ráp máy bay, lái trực thăng và đưa đoàn thám hiểm lên Mặt Trăng trong thành phố Aurora.">
-<meta name="theme-color" content="#f7f8ff"><link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./assets/site.css"><script src="./assets/site.js" defer></script>
-<link rel="stylesheet" href="./assets/orbit.css?v=8"><script src="./assets/miu.js?v=8" defer></script>
-</head><body class="orbitHome">
-<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
-<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
-<symbol id="chat" viewBox="0 0 24 24"><path d="M22 11c0-5-4.5-9-10-9S2 6 2 11c0 2 .8 4.1 2 5.6L3 22l6-2.3Q22 21 22 11Z"/><path d="M8 11h.1M12 11h.1M16 11h.1" stroke-width="2.8"/></symbol>
-<symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-2 7 6-3 6 3-2-7M10 9l1.6 1.5L15 7"/></symbol>
-</svg>
-<aside id="workRail"><div class="workLogo"><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office"><img width="36" height="36" alt="" src="./icon-192.png">Aurora <strong>Work</strong></a></div><div><h3>Cá nhân</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=coord"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4"/></svg><span>Điều phối dự án</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=automation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9zM19 2v6m-3-3h6"/></svg><span>Công việc AI</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shifts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h5v8H2V4q0-2 2-2zM15 14h7v8h-7zM6 10v5q0 3 3 3h6"/></svg><span>Bàn giao ca</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M7 3v6m10-6v6M3 12h18M8 16h3"/></svg><span>Hôm nay</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h8l3 3v13H4V5h3M9 3h6v4H9zM8 14l3 3 5-6"/></svg><span>Chờ tôi duyệt</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=mine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11H3V5h6zM5 17l2 2 4-5m2-6h8m-8 9h8"/></svg><span>Việc của tôi</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a4 4 0 0 1-4 4H9l-6 3 1-6a7 7 0 0 1-1-4V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3zM8 10h8M8 14h5"/></svg><span>Chat nội bộ</span></a></div>
-<div><h3>Dự án</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=kanban"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h5v16H2zM10 4h5v10h-5zM18 4h4v13h-4z"/></svg><span>Kanban công việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=dates"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 0-18 0 9 9 0 1 0 18 0M12 7v5l4 2"/></svg><span>Lịch hạn chót</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=loads"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21a7 7 0 0 1 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 1 8m0 3q5 0 5 6"/></svg><span>Khối lượng việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg><span>Dự án</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=board"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16m6-16v16M5 8h2m4 0h2m4 0h2"/></svg><span>Công việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM9 21h6m-3-4v4M10 8l5 3-5 3z"/></svg><span>Lịch đăng kênh</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=outputs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v11l10 5 10-5V7zM2 7l10 5 10-5M12 12v11M7 5l10 5"/></svg><span>Thành phẩm</span></a></div>
-<div><h3>Công ty</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg><span>Tổng quan</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=report"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h19M8 16v-5m5 5V6m5 10V9"/></svg><span>Báo cáo</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=feed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h13v16H5a2 2 0 0 1-2-2V4zM17 9h4v9q0 2-2 2h-2M7 9h6m-6 4h6m-6 3h4"/></svg><span>Bảng tin</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21a7 7 0 0 1 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 1 8m0 3q5 0 5 6"/></svg><span>Nhân sự</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6"/></svg><span>Tài khoản</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=flows"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/></svg><span>Quy trình</span></a></div>
-<div><h3>Vận hành</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=business"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg><span>Kinh doanh</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3h4l1 9 6-4v4l7-4v13zM7 16h1m4 0h1m4 0h1"/></svg><span>Xưởng sản xuất</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=stock"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V9l10-6 10 6v12H2zM6 21V11h12v10M6 15h12M6 18h12"/></svg><span>Kho hàng</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=handover"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h12v11H8M4 17H2V6M14 10h4l4 4v3h-2m-4 0h-2M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span>Bàn giao</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=cash"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg><span>Sổ thu chi</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM12 4v4M10 4h4M8 13v2m8-2v2M1 12v4m22-4v4"/></svg><span>Zalo Bot</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=city"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21h20M5 21V8l9-5v18m0-11h5v11M9 10v1m0 3v1"/></svg><span>Văn phòng 3D</span></a></div></aside><dialog id="workPop"><form method="dialog"><div class="workLogo"><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office"><img width="36" height="36" alt="" src="./icon-192.png">Aurora <strong>Work</strong></a></div><button aria-label="Đóng menu">×</button></form><div><h3>Cá nhân</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=coord"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4"/></svg><span>Điều phối dự án</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=automation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9zM19 2v6m-3-3h6"/></svg><span>Công việc AI</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shifts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h5v8H2V4q0-2 2-2zM15 14h7v8h-7zM6 10v5q0 3 3 3h6"/></svg><span>Bàn giao ca</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M7 3v6m10-6v6M3 12h18M8 16h3"/></svg><span>Hôm nay</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h8l3 3v13H4V5h3M9 3h6v4H9zM8 14l3 3 5-6"/></svg><span>Chờ tôi duyệt</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=mine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11H3V5h6zM5 17l2 2 4-5m2-6h8m-8 9h8"/></svg><span>Việc của tôi</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a4 4 0 0 1-4 4H9l-6 3 1-6a7 7 0 0 1-1-4V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3zM8 10h8M8 14h5"/></svg><span>Chat nội bộ</span></a></div>
-<div><h3>Dự án</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=kanban"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h5v16H2zM10 4h5v10h-5zM18 4h4v13h-4z"/></svg><span>Kanban công việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=dates"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 0-18 0 9 9 0 1 0 18 0M12 7v5l4 2"/></svg><span>Lịch hạn chót</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=loads"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21a7 7 0 0 1 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 1 8m0 3q5 0 5 6"/></svg><span>Khối lượng việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg><span>Dự án</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=board"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16m6-16v16M5 8h2m4 0h2m4 0h2"/></svg><span>Công việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM9 21h6m-3-4v4M10 8l5 3-5 3z"/></svg><span>Lịch đăng kênh</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=outputs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v11l10 5 10-5V7zM2 7l10 5 10-5M12 12v11M7 5l10 5"/></svg><span>Thành phẩm</span></a></div>
-<div><h3>Công ty</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg><span>Tổng quan</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=report"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h19M8 16v-5m5 5V6m5 10V9"/></svg><span>Báo cáo</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=feed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h13v16H5a2 2 0 0 1-2-2V4zM17 9h4v9q0 2-2 2h-2M7 9h6m-6 4h6m-6 3h4"/></svg><span>Bảng tin</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21a7 7 0 0 1 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 1 8m0 3q5 0 5 6"/></svg><span>Nhân sự</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6"/></svg><span>Tài khoản</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=flows"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/></svg><span>Quy trình</span></a></div>
-<div><h3>Vận hành</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=business"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg><span>Kinh doanh</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3h4l1 9 6-4v4l7-4v13zM7 16h1m4 0h1m4 0h1"/></svg><span>Xưởng sản xuất</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=stock"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V9l10-6 10 6v12H2zM6 21V11h12v10M6 15h12M6 18h12"/></svg><span>Kho hàng</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=handover"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h12v11H8M4 17H2V6M14 10h4l4 4v3h-2m-4 0h-2M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span>Bàn giao</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=cash"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg><span>Sổ thu chi</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM12 4v4M10 4h4M8 13v2m8-2v2M1 12v4m22-4v4"/></svg><span>Zalo Bot</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=city"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21h20M5 21V8l9-5v18m0-11h5v11M9 10v1m0 3v1"/></svg><span>Văn phòng 3D</span></a></div></dialog><header><nav><button id="openMenu" aria-label="Menu văn phòng" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<a class="brand" href="./index.html" aria-label="Trang chủ Aurora AI"><svg width="41" height="40" viewBox="0 0 48 44"><path fill="#69f2cf" stroke="none" d="m5 39 16-34q2-4 5 0l16 34-10-4-9-21-8 19Z"/><path stroke="#73b9ff" stroke-width="3" d="M11 27C-12 47 29 30 42 14q6-8-9-2"/><circle cx="39" cy="18" r="3" fill="white" stroke="none"/></svg>AURORA <span>AI</span></a>
-<div class="links"><a class="here" href="#explore">Khám phá</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office">Bảng điều hành</a><a href="#workMenu">Ứng dụng</a><a href="#journey">Hành trình</a><button data-help>Hướng dẫn</button></div>
-<a class="accountEntry" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6"/></svg><span>Tài khoản</span></a><a class="chat" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot"><svg><use href="#chat"/></svg>Zalo Bot</a>
-</nav></header>
+<title>Aurora Space · Khám phá Hệ Mặt Trời</title>
+<meta name="description" content="Xoay mô hình tám hành tinh, xem quỹ đạo, so sánh các thế giới và tham quan thành phố Aurora 3D.">
+<meta name="theme-color" content="#060d18"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="./icon-192.png"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/space.css">
+<script defer src="./assets/space.js"></script></head>
+<body>
+<svg class="icons" aria-hidden="true"><defs>
+<symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/><ellipse transform="rotate(-31 12 12)" cx="12" cy="12" rx="12" ry="3.7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><path d="M4 7h17l-4-4m3 14H3l4 4"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 6"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<header><div class="wrap mast">
+<a class="brand" href="./"><svg viewBox="0 0 52 46" aria-hidden="true"><path fill="#85f0de" stroke="none" d="M5 41 26 3l17 33-11-4-7-15-8 15z"/><path d="M4 40Q30 30 49 12Q38 31 4 40Z" fill="white" stroke="none"/><circle cx="43" cy="12" r="2.3" fill="white" stroke="none"/></svg>AURORA <small>SPACE</small></a>
+<nav id="navigation"><a href="#explore" class="active">Hệ Mặt Trời</a><a href="#missions">Hành trình 3D</a><a href="#learn">Thư viện</a><button data-do="quiz">Đố vui</button></nav>
+<a class="office" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office"><svg><use href="#user"/></svg>Khu nội bộ</a>
+<button id="menu" aria-label="Mở trình đơn" aria-expanded="false" aria-controls="navigation"><svg><use href="#bars"/></svg></button>
+</div></header>
 <main>
-<section class="spaceHero homeLaunch"><div class="stardust"></div>
-<div class="orbitArt"><img alt="" src="./assets/miu.webp"></div>
-<div class="greeting"><small>✦ &nbsp; AURORA WORK</small><h2>Trạm điều hành Aurora</h2>
-<p>Theo dõi dự án, giao việc và duyệt kết quả của nhóm.</p>
-<div class="jump"><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview">Mở tổng quan <span>→</span></a><a class="syncedCity" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#work">3D đồng bộ</a></div></div></section>
-<section class="hero">
-<img id="sky" src="assets/jet.webp" fetchpriority="high" alt="Máy bay Aurora bay trên thành phố">
-<div class="heroCopy">
-<div class="tag"><i></i><span id="tag">MANCHESTER &nbsp; / &nbsp; TRÁI ĐẤT</span></div>
-<h1 id="name">Aurora <em>3D</em></h1>
-<p id="desc">Điều hành thành phố, làm chủ bầu trời và xây trạm nghiên cứu trên Mặt Trăng.</p>
-<div class="actions"><a class="play" id="enter" href="aurora.html"><svg><use href="#play"/></svg><span>Vào thành phố</span></a><button class="guide" data-help><svg><use href="#book"/></svg>Hướng dẫn</button></div>
-</div>
-<div class="slides"><button class="sel" aria-label="Thành phố" aria-pressed="true"></button><button aria-label="Trực thăng" aria-pressed="false"></button><button aria-label="Trạm Selene" aria-pressed="false"></button></div>
-<div class="arrows"><button id="prev" aria-label="Cảnh trước"><svg><use href="#arrow"/></svg></button><button id="next" aria-label="Cảnh tiếp"><svg><use href="#arrow"/></svg></button></div>
-</section>
-<div class="quick"><a class="focal" href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg> Văn phòng 24/7</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3h4l1 9 6-4v4l7-4v13zM7 16h1m4 0h1m4 0h1"/></svg> Đặt sản xuất</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg> Dự án</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=cash"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg> Sổ thu chi</a></div><section id="workMenu"><div class="title"><h2>Văn phòng Aurora</h2><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office">Mở văn phòng →</a></div><div class="tabrow"><button data-hub="0" aria-pressed="true">Cá nhân</button><button data-hub="1" aria-pressed="false">Dự án</button><button data-hub="2" aria-pressed="false">Công ty</button><button data-hub="3" aria-pressed="false">Vận hành</button></div><div class="tools"><div><h3>Cá nhân</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=coord"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4"/></svg><span>Điều phối dự án</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=automation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9zM19 2v6m-3-3h6"/></svg><span>Công việc AI</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shifts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h5v8H2V4q0-2 2-2zM15 14h7v8h-7zM6 10v5q0 3 3 3h6"/></svg><span>Bàn giao ca</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M7 3v6m10-6v6M3 12h18M8 16h3"/></svg><span>Hôm nay</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h8l3 3v13H4V5h3M9 3h6v4H9zM8 14l3 3 5-6"/></svg><span>Chờ tôi duyệt</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=mine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11H3V5h6zM5 17l2 2 4-5m2-6h8m-8 9h8"/></svg><span>Việc của tôi</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a4 4 0 0 1-4 4H9l-6 3 1-6a7 7 0 0 1-1-4V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3zM8 10h8M8 14h5"/></svg><span>Chat nội bộ</span></a></div>
-<div><h3>Dự án</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=kanban"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h5v16H2zM10 4h5v10h-5zM18 4h4v13h-4z"/></svg><span>Kanban công việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=dates"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 0-18 0 9 9 0 1 0 18 0M12 7v5l4 2"/></svg><span>Lịch hạn chót</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=loads"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21a7 7 0 0 1 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 1 8m0 3q5 0 5 6"/></svg><span>Khối lượng việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg><span>Dự án</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=board"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16m6-16v16M5 8h2m4 0h2m4 0h2"/></svg><span>Công việc</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM9 21h6m-3-4v4M10 8l5 3-5 3z"/></svg><span>Lịch đăng kênh</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=outputs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v11l10 5 10-5V7zM2 7l10 5 10-5M12 12v11M7 5l10 5"/></svg><span>Thành phẩm</span></a></div>
-<div><h3>Công ty</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg><span>Tổng quan</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=report"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h19M8 16v-5m5 5V6m5 10V9"/></svg><span>Báo cáo</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=feed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h13v16H5a2 2 0 0 1-2-2V4zM17 9h4v9q0 2-2 2h-2M7 9h6m-6 4h6m-6 3h4"/></svg><span>Bảng tin</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=people"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21a7 7 0 0 1 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 1 8m0 3q5 0 5 6"/></svg><span>Nhân sự</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6"/></svg><span>Tài khoản</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=flows"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/></svg><span>Quy trình</span></a></div>
-<div><h3>Vận hành</h3><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=business"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg><span>Kinh doanh</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3h4l1 9 6-4v4l7-4v13zM7 16h1m4 0h1m4 0h1"/></svg><span>Xưởng sản xuất</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=stock"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V9l10-6 10 6v12H2zM6 21V11h12v10M6 15h12M6 18h12"/></svg><span>Kho hàng</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=handover"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h12v11H8M4 17H2V6M14 10h4l4 4v3h-2m-4 0h-2M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span>Bàn giao</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=cash"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6l14-3v5M3 8h18v13H3zM21 12h-6v5h6"/></svg><span>Sổ thu chi</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=bot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM12 4v4M10 4h4M8 13v2m8-2v2M1 12v4m22-4v4"/></svg><span>Zalo Bot</span></a>
-<a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=city"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21h20M5 21V8l9-5v18m0-11h5v11M9 10v1m0 3v1"/></svg><span>Văn phòng 3D</span></a></div></div></section><section id="explore"><div class="title"><h2>Khám phá Aurora</h2><a href="aurora.html#hub">Trung tâm điều hành</a></div>
-<div class="cards">
-<a href="aurora.html#factory"><img src="assets/build.webp" alt=""><span>CÔNG NGHIỆP</span><b>Xưởng chế tạo</b></a>
-<a href="aurora.html#heli"><img src="assets/heli.webp" alt=""><span>TIẾP VẬN</span><b>Trực thăng</b></a>
-<a href="aurora.html#pad"><img src="assets/launch.webp" alt=""><span>VỆ TINH</span><b>Trạm AU 07</b></a>
-<a href="aurora.html#moon"><img src="assets/moon.webp" alt=""><span>MẶT TRĂNG</span><b>Trạm Selene</b></a>
-</div></section>
-<section id="office">
-<div class="officeArt"><img src="./assets/hq.webp" alt="Phòng họp và các nhóm đang làm việc tại tầng bốn trụ sở Aurora"><a href="aurora.html#hq">Vào tầng 4</a></div>
-<div class="officeText"><span>VĂN PHÒNG TRỰC TUYẾN</span><h2>Giao việc ngay từ Zalo</h2>
-<p>Chọn người phụ trách, đặt hạn và xem kết quả trên điện thoại. Đội trực và robot xử lý lệnh đã đồng bộ trên Cloudflare kể cả khi tắt máy. Ghép Zalo để nhận kết quả.</p>
-<div class="workLinks"><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office">Bảng công việc</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shop">Đặt sản xuất</a><a href="https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=report">Báo cáo</a></div>
-<div class="topic"><button data-info="0" class="on">Giao việc</button><button data-info="1">Sản xuất</button><button data-info="2">Duyệt</button></div>
-<div id="example"><button id="copy" aria-label="Sao chép lệnh">Sao chép</button><code id="command">/viec Kiểm tra trạm | Thu Hà</code><p id="how">Bot trả về mã việc. Nhắn /nhan kèm mã để bắt đầu.</p></div>
+<section id="explore">
+<div class="sky"></div>
+<div class="wrap">
+ <div class="stage">
+  <div class="copy">
+   <div class="eyebrow"><i></i><span id="type">Hành tinh đá</span><em></em><span id="idx">03 / 08</span></div>
+   <h1 id="planet" aria-live="polite">Trái Đất</h1>
+   <p id="intro">Đại dương bao phủ phần lớn bề mặt hành tinh xanh. Đây là nơi duy nhất chúng ta biết có sự sống.</p>
+   <div class="actions"><button class="cta" data-do="atlas"><svg><use href="#orbit"/></svg>Xem quỹ đạo</button><button data-do="compare"><svg><use href="#compare"/></svg>So sánh</button></div>
+   <dl id="stats"></dl>
+  </div>
+  <div class="graphic">
+   <div id="globe"><img alt="Trái Đất" id="still" src="./assets/space/earth-globe.webp"><canvas id="sphere" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay mô hình hành tinh"></canvas></div>
+   <div class="spin"><button id="pause" aria-label="Dừng xoay"><svg><use href="#stop"/></svg></button><span id="hint">Kéo để xoay</span><button id="restart" aria-label="Đặt lại góc nhìn"><svg><use href="#reset"/></svg></button></div>
+  </div>
+ </div>
+ <div class="chooser"><div class="railTitle"><h2>Chọn hành tinh</h2><span class="rule"></span><button id="previous" aria-label="Hành tinh trước"><svg><use href="#next"/></svg></button><button id="forward" aria-label="Hành tinh tiếp"><svg><use href="#next"/></svg></button></div>
+ <div class="rail" id="planets"></div></div>
 </div>
 </section>
-<section id="details"><div class="title"><h2>Đội ngũ và nhiệm vụ</h2><a href="./aurora.html#team">96 nhân sự</a></div>
-<div class="dept"><img id="scene" loading="lazy" src="./assets/room.webp" alt="Cuộc họp trong trụ sở Aurora"><div>
-<div class="topic"><button class="on" data-zone="0">Trụ sở</button><button data-zone="1">Sân bay</button><button data-zone="2">Selene</button></div>
-<h3 id="area">Tám tầng hoạt động</h3><p id="body">Thăm phòng họp, xem nhân viên làm việc và giao nhiệm vụ theo chuyên môn. Trò chuyện với từng người bằng bảng nhân sự.</p>
-<a class="play" id="visit" href="./aurora.html#hq">Tham quan trụ sở</a>
-</div></div></section>
-
-<section id="journey"><div class="title"><h2>Hành trình của bạn</h2><a href="aurora.html#data">Bản lưu</a></div>
-<div class="progress"><a class="badge" href="aurora.html#badges"><svg><use href="#award"/></svg><div><b id="badges">0 / 9</b> Huy hiệu<div class="bar"><i id="fill"></i></div></div></a>
-<a href="aurora.html#flight"><strong id="flight">0</strong> Chuyến bay</a>
-<a href="aurora.html#heli"><strong id="supply">0</strong> Lượt tiếp vận</a>
-<a href="aurora.html#pad"><strong id="orbit">0</strong> Vệ tinh</a>
-<a href="aurora.html#moon"><strong id="bases">0 / 3</strong> Công trình Selene</a>
-</div></section>
-<section class="short"><a href="aurora.html#data">Bản lưu</a><a href="aurora.html#job">Giao việc trong 3D</a><a href="aurora.html#flight">Bay ngắm cảnh</a><a href="aurora.html#pilot">Lái máy bay</a><a href="aurora.html#statue">Tượng Lê Trung Hiếu</a><a href="aurora.html#more">Tất cả lối tắt</a></section>
+<section class="wrap readings" id="learn">
+ <div class="eyebrow"><i></i>THƯ VIỆN THIÊN VĂN</div>
+ <div class="splitTitle"><h2 id="learnName">Tìm hiểu Trái Đất</h2><a id="nasa" href="https://science.nasa.gov/earth/facts/" rel="noopener noreferrer" target="_blank">Đọc thêm tại NASA ↗</a></div>
+ <div class="topics" id="notes"></div>
+ <div class="lablinks"><div><h3>Phòng quan sát NASA Eyes</h3><p>Khám phá các mô hình tương tác trên trang của NASA.</p></div><a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">Hệ Mặt Trời ↗</a><a href="https://eyes.nasa.gov/apps/earth/" target="_blank" rel="noopener">Trái Đất ↗</a><a href="https://eyes.nasa.gov/apps/exo/" target="_blank" rel="noopener">Ngoại hành tinh ↗</a></div>
+</section>
+<section class="wrap readings" id="missions">
+ <div class="eyebrow"><i></i>AURORA SPACE</div>
+ <div class="splitTitle"><h2>Hành trình mô phỏng</h2><a href="./portal.html">Xem các hoạt động ↗</a></div>
+ <div class="topics trips">
+ <a href="./aurora.html#hub"><img src="./assets/hq.webp" loading="lazy" alt=""><h3>Thành phố Aurora <span>↗</span></h3><p>Tham quan trụ sở và các khu trong thành phố 3D.</p></a>
+ <a href="./aurora.html#factory"><img src="./assets/build.webp" loading="lazy" alt=""><h3>Xưởng hàng không <span>↗</span></h3><p>Quan sát dây chuyền lắp ráp và hành trình ra sân bay.</p></a>
+ <a href="./aurora.html#moon"><img src="./assets/moon.webp" loading="lazy" alt=""><h3>Trạm Selene <span>↗</span></h3><p>Gặp phi hành đoàn và khám phá bề mặt Mặt Trăng.</p></a></div>
+</section>
 </main>
-<footer><span>AURORA AI &nbsp;·&nbsp; <span id="cache">Manchester &amp; Selene</span></span><button data-help>Trợ giúp</button></footer>
-<dialog id="help"><form method="dialog"><h2>Bắt đầu khám phá</h2><button aria-label="Đóng">×</button></form>
-<details><summary>Dự án, kho hàng và sổ thu chi</summary><p>Mở menu văn phòng để chọn một trong 27 mục. Bản thử lưu dữ liệu trên máy. Đăng nhập để dùng chung văn phòng trên các thiết bị. Vào Quy trình để chọn mẫu dự án. Vào Kho hàng để nhập hàng, tạo phiếu và xác nhận bàn giao. Thu từng phần ở mục Bàn giao để cập nhật công nợ và sổ thu chi.</p></details><details><summary>Tài khoản nhân viên và nộp việc</summary><p>Chủ văn phòng mở Tài khoản để mời từng người và chọn quyền. Nhân viên dùng liên kết mời trên thiết bị riêng rồi lưu khóa đăng nhập. Chọn Nhận việc và Nộp kết quả trong Việc của tôi. Chủ văn phòng xem kết quả ở Chờ tôi duyệt.</p></details><details open><summary>Lần đầu chơi</summary><p>Mở Xưởng chế tạo, chọn Chạy cả hai xưởng và theo dõi đơn hàng. Dùng 4× để chạy nhanh. Khi đã bàn giao, bạn có thể lên máy bay ở A1 hoặc đưa vệ tinh lên quỹ đạo tại AU 07.</p></details>
-<details><summary>Điều khiển trực thăng</summary><p>Giữ Lên để cất cánh rồi dùng Tiến và hai phím xoay. Đến bãi H thì nhả Tiến và giữ Hạ. Tự giao hàng sẽ lái cả chuyến đi và về. Phím C đổi góc nhìn.</p></details>
-<details><summary>Du hành và xây trạm</summary><p>Chọn Trạm Selene để đặt vé bằng tiền trong trò chơi. Đến nơi, chọn Xuống tàu để đi bộ. Mở rộng cho phép giao việc cho ba đội và xây ba công trình.</p></details>
-<details><summary>Chuyển tiến độ</summary><p>Vào Bản lưu để tải hoặc nhập tệp JSON. Trình duyệt giữ dữ liệu theo từng địa chỉ web. Chuyển máy hoặc mở bản trên máy tính cần nhập lại bản lưu.</p></details>
-<details><summary>Zalo Bot và văn phòng 24/7</summary><p>Chủ văn phòng mở tệp kích hoạt riêng trên thiết bị tin cậy. Trong thẻ Zalo Bot, nhập token và gửi mã ghép đến bot bằng tin nhắn riêng. Nhắn /web để đăng nhập trên điện thoại. Đơn trực tuyến chạy trên Cloudflare. Chọn Vào 3D trong văn phòng để nhận thành phẩm.</p><p>Trang GitHub và trang Cloudflare lưu mô hình riêng. Để chuyển thành phố, dùng Dữ liệu để xuất và nhập bản lưu JSON. Chế độ thử không gửi tin thật.</p></details>
-</dialog>
+<footer class="wrap"><div>AURORA SPACE · Mô hình giáo dục, kích thước và quỹ đạo minh họa.</div>
+<div>Số liệu làm tròn theo <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">NASA</a> · Bản đồ bề mặt từ <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), đã nén, chiếu lên hình cầu và thêm ánh sáng.</div></footer>
+<dialog id="viewer"><div class="modalTitle"><h2 id="dialogTitle"></h2><button aria-label="Đóng" id="close"><svg><use href="#x"/></svg></button></div><div id="panel"></div></dialog>
 </body></html>

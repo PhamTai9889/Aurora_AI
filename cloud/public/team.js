@@ -1,3 +1,4 @@
+import {supplies,study,costBook} from './lab.js?v=9'
 import {directory} from './staff.js'
 const $=id=>document.getElementById(id)
 const e=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
@@ -7,7 +8,7 @@ const when=t=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'
 const stages=['Chờ nhận','Đang làm','Chờ duyệt','Hoàn tất']
 const fileLink=j=>j?.file?`<a class="plain attachment" download href="/api/file?id=${encodeURIComponent(j.file.id)}">↓ ${e(j.file.name)} · ${Math.ceil(j.file.size/1000)} KB</a>`:''
 const urlLink=j=>j?.url&&/^https:\/\//.test(j.url)?`<a class="plain" target="_blank" rel="noopener noreferrer" href="${e(j.url)}">Mở liên kết ↗</a>`:''
-const rightsNames={take:'Nhận việc',submit:'Nộp kết quả',comment:'Trao đổi trong việc',news:'Xem bảng tin chung'}
+const rightsNames={take:'Nhận việc',submit:'Nộp kết quả',comment:'Trao đổi trong việc',news:'Xem bảng tin chung',research:'Xem các đề tài, tiến độ và nhu cầu nghiên cứu',warehouse:'Xem tồn kho và nhu cầu xưởng',costs:'Xem chi phí, đơn giá và ngân sách nghiên cứu'}
 const permissionList=m=>Object.keys(rightsNames).filter(k=>m.rights[k]).map(k=>rightsNames[k]).join(' · ')||'Chỉ xem việc được giao'
 export function memberPicker(s,id){
  if(!s.accounts?.length)return ''
@@ -108,7 +109,7 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
   <label for="accountName">Họ tên</label><input name="name" id="accountName" required maxlength="42" value="${e(name)}" ${m?'readonly':''}>
   <label for="accountTitle">Vị trí hoặc bộ phận</label><input name="title" id="accountTitle" maxlength="60" value="${e(title)}">
   <div class="roleBox"><b>Quyền cá nhân</b>${Object.entries(rightsNames).map(([k,v])=>`<label><input name="${k}" type="checkbox" ${perms[k]?'checked':''}>${v}</label>`).join('')}</div>
-  <p>Chỉ xem việc được giao cho mã này. Quyền duyệt, kho, tiền và cài đặt bot thuộc chủ văn phòng.</p>`,m?'Lưu quyền':'Tạo và lấy liên kết mời',async d=>{
+  <p>Nhân viên chỉ nhận và nộp việc của mình. Các mục nghiên cứu, vật tư và chi phí cho phép xem toàn công ty theo từng quyền đã chọn. Chủ văn phòng giữ quyền duyệt, ghi sổ và quản trị bot.</p>`,m?'Lưu quyền':'Tạo và lấy liên kết mời',async d=>{
    const options={id:m?.id,name:d.name,title:d.title,staff:d.roster?Number(d.roster):null}
    for(const k of Object.keys(rightsNames))options[k]=!!d[k]
    const r=await access(m?'permissions':'create',options)
@@ -160,9 +161,11 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
   const s=state(),m=s.me
   document.title='Việc của tôi · Aurora Work'
   if(view==='news'&&!m.rights.news)view='jobs'
-  const tabs=[['jobs','Việc của tôi'],...(m.rights.news?[['news','Bảng tin']]:[]),['profile','Tài khoản']]
+  const sections=s.sections||{}
+  const tabs=[['jobs','Việc của tôi'],...(sections.labs?[['research','Nghiên cứu']]:[]),...(sections.parts?[['supplies','Vật tư']]:[]),...(sections.costs?[['costs','Chi phí']]:[]),...(m.rights.news?[['news','Bảng tin']]:[]),['profile','Tài khoản']]
   const counts=[0,1,2,3].map(i=>s.jobs.filter(j=>j.phase===i).length)
-  const content=view==='profile'?credentialPanel(m)+`<div class="card"><h2>Quyền của tôi</h2><p>${e(permissionList(m))}</p>${btn('exit','Đăng xuất','','danger')}</div>`:view==='news'?
+  if(!tabs.some(([k])=>k===view))view='jobs'
+  const content=view==='research'?study(sections):view==='supplies'?supplies(sections):view==='costs'?costBook(sections):view==='profile'?credentialPanel(m)+`<div class="card"><h2>Quyền của tôi</h2><p>${e(permissionList(m))}</p>${btn('exit','Đăng xuất','','danger')}</div>`:view==='news'?
    s.news.map(n=>`<section class="card pane"><small>${when(n.at)}</small><p class="rowText">${e(n.text)}</p></section>`).join('')||'<p>Chưa có thông báo.</p>':
    `${!m.passkeys.length?`<div class="keyTip"><span>Lưu khóa trên thiết bị cá nhân để đăng nhập lần sau.</span>${btn('register','Lưu khóa')}</div>`:''}
    <div class="metrics">${counts.map((v,i)=>`<button class="metric c${[0,1,4,3][i]}" data-team="filter" data-key="${i}"><span>${['Chờ nhận','Đang làm','Chờ duyệt','Đã duyệt'][i]}</span><b>${v}</b></button>`).join('')}</div>

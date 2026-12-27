@@ -21,3 +21,4 @@ cloud/public/*
 !cloud/public/team.css
 
 !cloud/public/work.css
+!cloud/public/lab.js

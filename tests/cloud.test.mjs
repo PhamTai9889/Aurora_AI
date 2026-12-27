@@ -74,15 +74,18 @@ test('End-to-end API with fake storage and mocked Zalo only',async t=>{
  const env={AURORA_MASTER:key(),AURORA_CLAIM:createHash('sha256').update(claim).digest('hex')+'.'+(Date.now()+60000)}
  const db={async get(){return structuredClone(this.row)},async put(k,v){this.row=structuredClone(v)},async setAlarm(t){this.at=t},async getAlarm(){return this.at||null},async deleteAlarm(){this.at=null}}
  const office=new AuroraOffice({storage:db,blockConcurrencyWhile:fn=>fn()},env)
+ const replacement=key(),other=key()
  let session='',hook='',target='',sent=[],reject=false
  const request=(path,data,cookie=session,extra={})=>office.fetch(new Request(base+'/api/'+path,{method:data?'POST':'GET',headers:{cookie,origin:base,'Content-Type':'application/json','X-Aurora':'office-v3',...extra},body:data&&JSON.stringify(data)}))
  const callback=data=>request('webhook',data,'',{'X-Bot-Api-Secret-Token':hook})
  t.mock.method(globalThis,'fetch',async(url,options)=>{
-  if(!url.startsWith('https://bot-api.zaloplatforms.com/bot'+token+'/'))throw Error('Unexpected request')
+  if(![token,replacement,other].some(k=>url.startsWith('https://bot-api.zaloplatforms.com/bot'+k+'/')))throw Error('Unexpected request')
   const arg=JSON.parse(options.body);let result
   switch(url.split('/').pop()){
-   case 'getMe':result={id:'bot',account_name:'QA'};break
-   case 'getWebhookInfo':result={url:target};break
+   case 'getMe':result={id:url.includes(other)?'other':'bot',account_name:'QA'};break
+   case 'getWebhookInfo':
+    if(target===null||target==='')return Response.json({ok:false,error_code:404,description:'Not found'},{status:target===null?404:200})
+    result={url:target};break
    case 'setWebhook':target=arg.url;hook=arg.secret_token;result={verification:{ok:(await callback({})).status===200}};break
    case 'sendMessage':if(reject)return Response.json({ok:false});sent.push(arg);result={message_id:'ok'};break
    case 'deleteWebhook':target='';result=true;break
@@ -96,10 +99,15 @@ test('End-to-end API with fake storage and mocked Zalo only',async t=>{
  session=grant.headers.get('set-cookie').split(';')[0]
  assert.equal((await request('claim',{claim})).status,403)
  assert.equal((await request('connect',{token},session,{origin:'https://example.net'})).status,403)
+ target=null
+ assert.equal((await (await request('connect',{token})).json()).error,'rejected')
+ assert.equal(target,null)
+ assert.equal((await (await request('state')).json()).connectionIssue.method,'getWebhookInfo')
  target='https://elsewhere.test/'
  assert.equal((await (await request('connect',{token})).json()).error,'existing')
  target=''
  const s=await (await request('connect',{token,alerts:true})).json()
+ assert.equal(s.connectionIssue,undefined)
  assert.equal(s.connected,true);assert.equal(target,base+'/api/webhook')
  assert(!JSON.stringify(db.row).includes(token))
  assert(!JSON.stringify(s).includes(hook))
@@ -131,6 +139,21 @@ test('End-to-end API with fake storage and mocked Zalo only',async t=>{
  const code=db.row.link.code
  assert.equal((await request('claim',{code},'')).status,200)
  assert.equal((await request('claim',{code},'')).status,403)
+ const previous=hook,oldKey=db.row.bot.token.value
+ assert.equal((await request('renew',{token:replacement},'')).status,401)
+ assert.equal((await (await request('renew',{token:other})).json()).error,'botMismatch')
+ assert.equal(hook,previous)
+ const updated=await (await request('renew',{token:replacement})).json()
+ assert.equal(updated.connected,true)
+ assert.equal(updated.paired,true)
+ assert.equal(db.row.peer,'owner')
+ assert.equal(db.row.alerts,true)
+ assert.notEqual(hook,previous)
+ assert.notEqual(oldKey,db.row.bot.token.value)
+ assert(!JSON.stringify(db.row).includes(replacement))
+ assert(!JSON.stringify(updated).includes(replacement))
+ assert.equal((await request('webhook',{},'',{'X-Bot-Api-Secret-Token':previous})).status,403)
+ assert.equal((await callback({})).status,200)
  await request('disconnect',{})
  assert(!target&&!db.row.peer&&!db.row.bot)
  await request('logout',{})

@@ -19,11 +19,27 @@ async function seal(master,data,decode=false){
 }
 async function botCall(token,method,data={}){
  try{
-  const res=await fetch('https://bot-api.zaloplatforms.com/bot'+token+'/'+method,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(11500)})
-  const r=await res.json()
+  const res=await fetch('https://bot-api.zaloplatforms.com/bot'+token+'/'+method,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Aurora-Work/9'},redirect:'manual',signal:AbortSignal.timeout(11500)})
+  if(res.status>=300&&res.status<400)throw Error('apiBlocked')
+  if(res.status===429)throw Error('apiLimit')
+  if(res.status===403)throw Error('apiBlocked')
+  const r=await res.json().catch(()=>{throw Error('apiFormat')})
   if(res.ok&&r.ok)return r.result||{}
-  throw Error('reject')
- }catch(e){throw Error(e.message==='reject'?'rejected':'network')}
+  const reason=String(r.description||'').toLowerCase()
+  const hint=/webhook/.test(reason)&&/(not found|not set|not configured|no webhook|chưa cài|chưa được|chưa thiết lập)/.test(reason)?'empty':
+   /token|unauth|authentication/.test(reason)?'credential':/subscription|package|plan|gói/.test(reason)?'plan':
+   /quota|limit/.test(reason)?'limit':/permission|forbidden/.test(reason)?'permission':/not found/.test(reason)?'missing':'unknown'
+  // A bot without a webhook can return an application-level 404 inside HTTP 200.
+  // Never accept a missing HTTP endpoint or a failed identity check as an empty configuration.
+  if(method==='getWebhookInfo'&&res.status===200&&r.error_code===404&&['empty','missing'].includes(hint)&&!r.result?.url)return {url:''}
+  const err=Error('rejected')
+  err.api={method,status:res.status,code:Number.isSafeInteger(r.error_code)?r.error_code:null,hint}
+  throw err
+ }catch(e){
+  if(e.api)throw e
+  if(['apiLimit','apiBlocked','apiFormat'].includes(e.message))throw e
+  throw Error(e.name==='TimeoutError'?'apiTimeout':'network')
+ }
 }
 async function payload(req){
  const reader=req.body?.getReader(),buf=new Uint8Array(8192)
@@ -38,7 +54,7 @@ async function payload(req){
  if(!v||typeof v!=='object'||Array.isArray(v))throw Error('input')
  return v
 }
-const errors=[...accessErrors,'size','input','token','busy','existing','pending','rejected','network','time','phase','title','full','job','due','unverified','notpaired','url','missing','stock','quantity','recipient','amount','debt','duplicate','capacity']
+const errors=['botMismatch','needs','apiFormat','apiBlocked','apiTimeout','apiLimit',...accessErrors,'size','input','token','busy','existing','pending','rejected','network','time','phase','title','full','job','due','unverified','notpaired','url','missing','stock','quantity','recipient','amount','debt','duplicate','capacity']
 export class AuroraOffice{
  constructor(ctx,env){this.ctx=ctx;this.db=ctx.storage;this.env=env}
  async read(){return await this.db.get('office')||fresh()}
@@ -94,7 +110,7 @@ export class AuroraOffice{
    if(ok){s.sent++;s.lastError=''}else{s.failed++;s.lastError='Một tin gửi thất bại. Kiểm tra token và hạn mức Zalo.'}
   })
  }
- async configure(token,base,stage,sid){
+ async configure(token,base,stage,sid,renew=false){
   if(!/^[\w.:~-]{16,400}$/.test(token))throw Error('token')
   const me=await botCall(token,'getMe')
   if(!me.id)throw Error('token')
@@ -104,9 +120,15 @@ export class AuroraOffice{
   const bot={id:String(me.id),name:String(me.account_name||'Zalo Bot').slice(0,65),token:crypt,wh,connected:false}
   await this.write((s,t)=>{
    if(identity(s,sid,t)!=='owner')throw Error('denied')
-   if(s.bot&&(s.bot.id!==bot.id||s.bot.connected))throw Error('busy')
    if(s.busy>t)throw Error('pending')
-   s.busy=t+35000;s.bot=bot;s.pair=null
+   if(renew){
+    if(!s.bot?.connected||s.bot.id!==bot.id)throw Error('botMismatch')
+    s.pendingHook=wh
+   }else{
+    if(s.bot&&(s.bot.id!==bot.id||s.bot.connected))throw Error('busy')
+    s.bot=bot;s.pair=null
+   }
+   s.busy=t+35000
   })
   try{
    const r=await botCall(token,'setWebhook',{url,secret_token:hook})
@@ -114,14 +136,24 @@ export class AuroraOffice{
    const now=await botCall(token,'getWebhookInfo')
    if(now.url!==url)throw Error('unverified')
    return await this.write((s,t)=>{
+    if(renew){
+     if(s.pendingHook!==wh||s.bot?.id!==bot.id)throw Error('busy')
+     s.bot=bot;s.link=null;s.lastError=''
+     delete s.pendingHook
+    }
     if(s.bot?.wh!==wh)throw Error('busy')
-    s.busy=0;s.bot.connected=true
+    s.busy=0;delete s.lastBotIssue;s.bot.connected=true
+    if(renew){
+     if(!s.peer)s.pair={code:pin(),created:t,expires:t+180000,wrong:0}
+     record(s,'Đã thay token và xác minh lại webhook Zalo',t)
+     return identity(s,sid,t)==='owner'?json(officeView(s,t)):json({},401)
+    }
     s.pair={code:pin(),created:t,expires:t+180000,wrong:0}
     s.alerts=stage.alerts===true;s.cityAlerts=s.alerts;s.shiftAlerts=false;s.daily=stage.daily===true
     apply(s,'prefs',{daily:s.daily,hour:18,alerts:s.alerts},t)
     record(s,'Đã đăng ký webhook Zalo',t);return identity(s,sid,t)==='owner'?json(officeView(s,t)):json({},401)
    })
-  }catch(e){await this.write(s=>{if(s.bot?.wh===wh)s.busy=0});throw e}
+  }catch(e){await this.write(s=>{if(s.pendingHook===wh){delete s.pendingHook;s.busy=0}else if(s.bot?.wh===wh)s.busy=0});throw e}
  }
  webSocketMessage(ws){ws.close(1008,'read only')}
  webSocketClose(ws){try{ws.close(1000)}catch{}}
@@ -131,7 +163,7 @@ export class AuroraOffice{
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:8,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:9,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
   let s=await this.read()
   if(u.pathname==='/internal/duty'){
@@ -139,7 +171,13 @@ export class AuroraOffice{
    return json({ok:true})
   }
   if(op==='webhook'){
-   if(!s.bot||req.method!=='POST'||s.bot.wh!==await hash(req.headers.get('X-Bot-Api-Secret-Token')||''))return json({},403)
+   if(!s.bot||req.method!=='POST')return json({},403)
+   const supplied=await hash(req.headers.get('X-Bot-Api-Secret-Token')||'')
+   if(s.bot.wh!==supplied){
+    // During a token rotation, acknowledge Zalo's verification probe only.
+    if(s.busy>t&&s.pendingHook===supplied)return json({ok:true})
+    return json({},403)
+   }
    const data=await payload(req)
    if(data?.event_name==='message.text.received'){
     const code=pin(),wh=s.bot.wh
@@ -186,7 +224,11 @@ export class AuroraOffice{
     socket.serializeAttachment({who,sid})
     return new Response(null,{status:101,webSocket:client})
    }
-   if(op==='state')return json(officeView(s,t,who))
+   if(op==='state'){
+    const data=officeView(s,t,who)
+    if(who==='owner'&&!s.bot?.connected)data.connectionIssue=s.lastBotIssue
+    return json(data)
+   }
    if(op==='city'){
     const v=officeView(s,t,who),owner=who==='owner'
     const accounts=owner?v.accounts.filter(m=>m.enabled).map(({id,name,staff})=>({id,name,staff})):[]
@@ -206,7 +248,18 @@ export class AuroraOffice{
    return json({},404)
   }
   if(who!=='owner'&&!['logout','action','file'].includes(op))return json({error:'denied'},403)
-  if(op==='connect')return this.configure(String(input.token||'').trim(),u.origin,input,sid)
+  if(op==='botProbe'&&who==='owner'){
+   // A negative API response is expected for this public dummy credential.
+   try{await botCall('INVALID','getMe')}catch(e){if(e.message!=='rejected')return json({reachable:false,diagnostic:e.message})}
+   return json({reachable:true})
+  }
+  if(op==='connect'||op==='renew'){
+   try{return await this.configure(String(input.token||'').trim(),u.origin,input,sid,op==='renew')}
+   catch(e){
+    if(e.api)await this.write((v,now)=>{v.lastBotIssue={...e.api,at:now}})
+    throw e
+   }
+  }
   if(op==='file'){
    const body=await upload(req)
    return this.write(async(v,now)=>{
@@ -226,7 +279,7 @@ export class AuroraOffice{
    if(identity(v,sid,now)!==who)return json({error:'auth'},401)
    if(op==='logout'){logout(v,sid,who);return json({},200,'')}
    if(op==='disconnect'){
-    v.bot=v.pair=v.uid=v.peer=v.link=null;v.out=[];v.seen=[];v.alerts=v.daily=false
+    delete v.pendingHook;delete v.lastBotIssue;v.bot=v.pair=v.uid=v.peer=v.link=null;v.out=[];v.seen=[];v.alerts=v.daily=false
     v.keys=v.keys.filter(k=>k.id===sid)
     v.lastError='';record(v,'Đã gỡ kết nối Zalo',now)
    }else if(op==='pair'){
@@ -262,6 +315,7 @@ export default {
   }
   // Serve stable HTML URLs so a cached response can also be used for offline navigation.
   if(url.pathname==='/index.html')url.pathname='/'
+  if(url.pathname==='/portal.html')url.pathname='/portal'
   if(url.pathname==='/aurora.html')url.pathname='/aurora'
   const r=await env.ASSETS.fetch(new Request(url,req))
   const out=new Response(r.body,r)

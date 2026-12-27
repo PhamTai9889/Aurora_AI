@@ -1,4 +1,4 @@
-# Aurora AI · Manchester và Selene
+# Aurora Space · Khám phá vũ trụ và điều hành nội bộ
 
 [**Văn phòng 24/7**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) · [**Mở trang web**](https://phamtai9889.github.io/Aurora_AI/) · [Vào thành phố 3D](https://phamtai9889.github.io/Aurora_AI/aurora.html) · [Tải gói đầy đủ](https://github.com/PhamTai9889/Aurora_AI/archive/refs/heads/main.zip)
 
@@ -6,7 +6,21 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 8 · Điều hành 24/7
+## Aurora Work 9 · 30 mục nội bộ và cổng du khách
+
+* [Trang du khách](https://phamtai9889.github.io/Aurora_AI/) có tám hành tinh, mô hình quỹ đạo, so sánh thông số, thư viện và đố vui. [Trạm điều hành cũ](https://phamtai9889.github.io/Aurora_AI/portal.html) vẫn giữ trợ lý Miu, hướng dẫn và các đường vào 3D.
+* [Văn phòng](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) yêu cầu đăng nhập. Khách có thể chủ động chọn **Xem bản thử** với dữ liệu mẫu lưu tại trình duyệt. Phiên đang đăng nhập luôn mở dữ liệu theo quyền thật. Dùng cửa sổ riêng tư để xem bản thử nếu đã đăng nhập.
+* Trong **Tài khoản**, chọn từng nhân viên để cấp riêng quyền xem đề tài toàn công ty, vật tư hoặc chi phí. Mặc định cả ba quyền đều tắt, kể cả với tài khoản tạo trước bản này. Người được cấp quyền xem chi phí thấy lịch sử chi phí theo loại. Để thấy thêm ngân sách từng đề tài, cấp cả quyền nghiên cứu. Chủ văn phòng duyệt bài, nhập và cấp hàng, quản lý đơn giá, ghi chi và cấu hình bot.
+* **Dự án nghiên cứu** cho phép tạo đề tài từ ba quy trình mẫu hoặc gắn một dự án đang mở. Nhập mục tiêu, ngân sách phát triển, tiêu chí, nhân lực và yêu cầu thiết bị. Mỗi công việc được duyệt góp một phần bằng nhau vào tiến độ. Cần cấp đủ vật tư đã khai báo và duyệt hết các bước trước khi nghiệm thu.
+* **Nhu cầu vật tư** hiển thị số khả dụng sau khi trừ phiếu giữ hàng. Chủ đặt lượng xưởng cần, mức dự phòng và giá dự kiến. Số thiếu bằng tổng nhu cầu chưa cấp của xưởng, các đề tài đang mở và dự phòng trừ khả dụng, tối thiểu bằng 0. Khi chia hàng, xưởng được ưu tiên trước, sau đó đến đề tài theo mã tăng dần. Dự toán tách mặt hàng chưa có giá. Các định mức do chủ khai báo, độc lập với lệnh sản xuất mô phỏng.
+* **Nhập có giá** tăng tồn và ghi chi cùng một lần. **Cấp** trừ tồn, giảm nhu cầu còn lại và không tính thêm tiền. **Chi phí & dự toán** tách tiền mua vật tư, chi phát triển gắn từng dự án và dự toán mua bổ sung. Số liệu cũ thiếu chứng từ giá được giữ nguyên. Hủy dòng chi có liên kết nhập hàng sẽ hoàn lại biến động kho nếu còn đủ hàng khả dụng.
+* Zalo đã ghép hỗ trợ **/nghiencuu**, **/thieu**, **/chiphi**. Chỉ nhập token ở form bảo mật của tài khoản chủ. Nếu khóa đã bị chia sẻ, cấp lại token của cùng bot trong Zalo Bot Manager và nhập vào **Zalo Bot → Đổi Bot Token**. Aurora xác minh lại webhook và giữ tài khoản đã ghép. Không đưa token, mã ghép hay liên kết mời lên GitHub.
+
+### Dữ liệu và hình ảnh thiên văn
+
+Thông số làm tròn theo [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), tài liệu [NASA về các hành tinh](https://science.nasa.gov/solar-system/planets/) và [NASA Eyes](https://science.nasa.gov/eyes/). Mô hình dùng quỹ đạo tròn rút gọn để học tập, không cung cấp vị trí trực tiếp hay dữ liệu dẫn đường. [Solar System Scope](https://www.solarsystemscope.com/textures/) cung cấp bản đồ hành tinh, mây, vành đai và nền sao theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Các bản đồ được nén sang WebP, xử lý ánh sáng, dựng hình cầu và tạo hình xem trước. Trình duyệt thiếu WebGL hoặc tệp mở trực tiếp từ ổ đĩa sử dụng hình xem trước.
+
+## Điều hành 24/7
 
 * Đăng nhập tài khoản chủ trên [Công việc AI](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=automation). Ca trực tự bật lần đầu. Bạn có thể tạm dừng hoặc bật lại. Ca trực lấy số liệu thực tế từ văn phòng mỗi 30 phút và luân phiên kiểm tra đội bay, hạn việc, kho và bàn giao. Các ca bắt đầu lúc 6h, 14h và 22h theo giờ Việt Nam. [Bàn giao ca](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=shifts) có lịch sử 21 ca và sổ ghi chú.
 * Mở xưởng hoặc giao nhiệm vụ trong thành phố trên cùng tên miền Cloudflare. Chờ máy chủ xác nhận trước khi đóng trang. Mục **Công việc AI** có bốn lệnh dùng số liệu văn phòng, mỗi lượt khoảng 40 giây. Phần trăm giữa các mốc là ước tính. Máy chủ xác nhận khi hoàn tất.
@@ -39,7 +53,7 @@ Chọn **Hỏi Miu** ở góc phải. Trên điện thoại, nút nằm trong th
 
 Miu chỉ tra cứu và hướng dẫn. Câu hỏi không được chuyển sang Zalo hoặc dịch vụ AI bên ngoài. Bấm nút mở trong câu trả lời để thực hiện thao tác tại đúng màn hình. Dùng nút ↺ để xóa hội thoại. Tin nhắn không được lưu khi tải lại trang. Không gửi mã, khóa đăng nhập hay token trong khung chat. Bot Zalo đã ghép vẫn dùng kênh và tập lệnh riêng.
 
-## 27 mục quản lý trên web
+## 30 mục quản lý trên web
 
 [**Quản lý tài khoản**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts) · [Hướng dẫn quản trị và nộp việc](HUONG-DAN-NHAN-VIEN.md)
 
@@ -49,6 +63,7 @@ Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aur
 
 | Nhóm | Mục trên web |
 | --- | --- |
+| Khoa học và kỹ thuật | Dự án nghiên cứu, Nhu cầu vật tư, Chi phí & dự toán |
 | Điều hành | Điều phối dự án, Công việc AI, Bàn giao ca, Kinh doanh |
 | Không gian làm việc | Tổng quan, Hôm nay, Chờ tôi duyệt, Việc của tôi, Chat nội bộ |
 | Dự án | Dự án, Công việc, Kanban công việc, Lịch hạn chót, Khối lượng việc, Lịch đăng kênh, Thành phẩm |

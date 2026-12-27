@@ -1,6 +1,6 @@
 // Membership and passkeys live in the same Durable Object as the tasks.
 import {generateAuthenticationOptions,generateRegistrationOptions,verifyAuthenticationResponse,verifyRegistrationResponse} from '@simplewebauthn/server'
-import {apply,record,view,notify} from './jobs.mjs'
+import {apply,record,view,notify,operations} from './jobs.mjs'
 const enc=new TextEncoder()
 const hex=buf=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('')
 const secret=()=>hex(crypto.getRandomValues(new Uint8Array(32)))
@@ -39,7 +39,9 @@ export function officeView(s,t,id=owner){
   start:j.start,closed:j.closed,submitted:j.submitted,result:j.result,url:j.url,file:j.file,
   feedback:j.feedback,returns:j.returns,thread:j.thread||[],versions:j.versions||[]
  }))
- return {now:t,me,jobs,news:me.rights.news?(s.messages||[]).filter(r=>r.channel==='news'&&!r.project).slice(0,25).map(r=>({at:r.created,text:r.note})):[]}
+ const r=me.rights
+ const sections=r.research||r.costs||r.warehouse?{sections:operations(s,r)}:{}
+ return {now:t,me,jobs,...sections,news:me.rights.news?(s.messages||[]).filter(r=>r.channel==='news'&&!r.project).slice(0,25).map(r=>({at:r.created,text:r.note})):[]}
 }
 export function logout(s,sid,who){
  if(who===owner)s.keys=s.keys.filter(k=>k.id!==sid)
@@ -51,7 +53,7 @@ function disable(s,m){
  s.challenges=s.challenges.filter(k=>k.user!==m.id)
 }
 function rights(d){
- return {take:d.take===true,submit:d.submit===true,comment:d.comment===true,news:d.news===true}
+ return {take:d.take===true,submit:d.submit===true,comment:d.comment===true,news:d.news===true,research:d.research===true,warehouse:d.warehouse===true,costs:d.costs===true}
 }
 async function session(s,id,t,json){
  const token=secret(),key={id:await digest(token),until:t+lifetime}
