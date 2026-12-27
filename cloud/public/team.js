@@ -172,7 +172,7 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
    <div id="myJobs">${cards()}</div>`
   $('personal').innerHTML=`<header><div class="myBar"><a class="brand" href="/"><img src="/icon-192.png" width="35" height="35" alt="">Aurora <b>Work</b></a>${btn('exit','Đăng xuất')}</div></header>
    <div class="myMain"><div class="profileIntro"><div><small>${m.id} · ${e(m.title)||'Nhân viên'}</small><h1>${e(m.name)}</h1></div><span id="memberSync">Đã đồng bộ · ${when(s.now)}</span></div>
-   <div class="personalTabs">${tabs.map(([k,n])=>btn('page',n,k,view===k?'picked':'')).join('')}</div>
+   <div class="personalTabs"><a class="subtle" href="/aurora.html#work">Việc 3D ↗</a>${tabs.map(([k,n])=>btn('page',n,k,view===k?'picked':'')).join('')}</div>
    <div role="status" id="personalStatus"></div>${content}</div>`
  }
  function toast(msg){

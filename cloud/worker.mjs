@@ -1,6 +1,6 @@
 import {identity,officeView,accessErrors,manage,logout,dispatch} from './access.mjs'
 import {maxBody,attachments,upload,download} from './files.mjs'
-import {fresh,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
+import {fresh,cityEvent,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
 const enc=new TextEncoder()
 const hex=a=>Array.from(a,v=>v.toString(16).padStart(2,'0')).join('')
 const unhex=s=>Uint8Array.from(s.match(/.{2}/g)||[],x=>parseInt(x,16))
@@ -49,6 +49,7 @@ export class AuroraOffice{
    const before=attachments(s)
    let result
    try{result=await fn(s,t)}catch(error){return {error}}
+   s.revision=(s.revision||0)+1
    await this.db.put('office',s)
    if(before.length){
     const after=new Set(attachments(s).map(f=>f.id))
@@ -58,6 +59,13 @@ export class AuroraOffice{
    const at=nextWake(s)
    if(at)await this.db.setAlarm(Math.max(at,t+80))
    else if(await this.db.getAlarm()!==null)await this.db.deleteAlarm()
+   for(const ws of this.ctx.getWebSockets?.()||[]){
+    try{
+     const {sid,who}=ws.deserializeAttachment()
+     if(!who||identity(s,sid,t)!==who)ws.close(4001,'session')
+     else ws.send('refresh')
+    }catch{}
+   }
    return {result}
   })
   if(outcome.error)throw outcome.error
@@ -114,12 +122,15 @@ export class AuroraOffice{
    })
   }catch(e){await this.write(s=>{if(s.bot?.wh===wh)s.busy=0});throw e}
  }
+ webSocketMessage(ws){ws.close(1008,'read only')}
+ webSocketClose(ws){try{ws.close(1000)}catch{}}
+ webSocketError(ws){try{ws.close(1011)}catch{}}
  async fetch(req){
   try{return await this.route(req)}catch(e){return json({error:errors.includes(e?.message)?e.message:'invalid'},e.message==='denied'?403:e.message==='auth'?401:400)}
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:5,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:7,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
   const s=await this.read()
   if(op==='webhook'){
@@ -155,10 +166,30 @@ export class AuroraOffice{
     return json(officeView(v,now),200,pass)
    })
   }
-  if(req.method==='GET'&&!who&&['state','sync'].includes(op))return json({login:false})
+  if(req.method==='GET'&&!who&&['state','sync','city'].includes(op))return json({login:false})
   if(!who)return json({error:'auth'},401)
   if(req.method==='GET'){
+   if(op==='events'){
+    if(req.headers.get('Origin')!==u.origin||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({},403)
+    const [client,socket]=Object.values(new WebSocketPair())
+    this.ctx.acceptWebSocket(socket)
+    socket.serializeAttachment({who,sid})
+    return new Response(null,{status:101,webSocket:client})
+   }
    if(op==='state')return json(officeView(s,t,who))
+   if(op==='city'){
+    const v=officeView(s,t,who),owner=who==='owner'
+    const accounts=owner?v.accounts.filter(m=>m.enabled).map(({id,name,staff})=>({id,name,staff})):[]
+    const {id,role,name,rights}=v.me
+    const staff=owner?null:s.members.find(m=>m.id===who)?.staff
+    const jobs=v.jobs.map(j=>({
+     id:j.id,title:j.title,team:owner?j.team:name,member:owner?j.member:id,staff:owner?(j.city?.staff??accounts.find(m=>m.id===j.member)?.staff):staff,
+     phase:j.phase,kind:j.kind||'task',due:j.due,start:j.start,end:j.end,submitted:j.submitted,urgent:j.urgent,
+     result:j.result,note:j.note,feedback:j.feedback,city:j.city,hasFile:!!(j.file||j.url)
+    }))
+    const production=owner?{world:s.world,counts:s.counts,light:s.light,lightAt:s.lightAt,active:jobs.filter(j=>j.phase===1&&j.end)}:{}
+    return json({now:t,me:{id,name,role,rights},jobs,accounts,...production})
+   }
    if(op==='file')return download(this.db,s,who,u.searchParams.get('id'))
    if(who!=='owner')return json({login:false})
    if(op==='sync')return json({world:s.world,counts:s.counts,light:s.light,lightAt:s.lightAt,now:t,active:s.jobs.filter(j=>j.phase===1&&j.end).map(j=>({kind:j.kind,start:j.start,end:j.end,id:j.id}))})
@@ -194,7 +225,13 @@ export class AuroraOffice{
    }else if(op==='test'){
     if(!v.peer)throw Error('notpaired')
     notify(v,'Aurora AI · Đã nhận yêu cầu gửi thử. '+dateVN(now),now,true)
+   }else if(op==='city'){
+    if(who!=='owner'||input.world!==v.world)throw Error('denied')
+    if(!Array.isArray(input.events)||input.events.length<1||input.events.length>5)throw Error('invalid')
+    for(const d of input.events)cityEvent(v,d,now)
+    return json({ok:true})
    }else if(op==='action'){
+    if(input.cityActor&&(who!==input.cityActor||who==='owner'&&input.cityWorld!==v.world))throw Error('denied')
     dispatch(v,who,input,now)
    }else return json({},404)
    return json(officeView(v,now,who))
@@ -220,7 +257,7 @@ export default {
   out.headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
   if(url.pathname.startsWith('/office')){
    out.headers.set('Cache-Control','no-store')
-   out.headers.set('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'")
+   out.headers.set('Content-Security-Policy',`default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://${url.host}`)
   }
   return out
  }

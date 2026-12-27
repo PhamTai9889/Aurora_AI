@@ -6,7 +6,17 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 6 · Tổng quan và trợ lý Miu
+## Aurora Work 7 · Tự cập nhật giữa web và 3D
+
+Mở [Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview) và [Bảng việc 3D](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#work). Để dùng dữ liệu thật, đăng nhập trên từng thiết bị. Trang GitHub Pages có nút **3D đồng bộ** để mở đúng máy chủ. Bản HTML tải về và thành phố riêng trên GitHub Pages vẫn dùng bản lưu tại chỗ. Chúng không tự tải dữ liệu cũ lên máy chủ.
+
+* Trong 3D, chọn **Việc** cạnh Hội thoại hoặc mở Trung tâm Aurora → Công việc web. Từ hồ sơ một nhân vật ở trụ sở, chọn **Việc web**. Nếu đã gắn nhân vật với tài khoản nhân viên, biểu mẫu chọn sẵn tài khoản đó. Kiểm tra đúng tên người nhận trước khi giao.
+* Việc ở hai nơi có cùng mã. Nhân viên nhận, nộp kết quả theo quyền. Chủ xem bài, yêu cầu sửa hoặc duyệt. Để đính kèm hoặc mở tệp, chọn **Xem trên web**. Khi mất kết nối, trang sẽ thử kết nối lại và tải dữ liệu mới. Dữ liệu cá nhân được đọc qua phiên đăng nhập trên từng thiết bị.
+* Chủ văn phòng có thể theo dõi công việc mô phỏng mới trong **Tổng quan**, **Công việc** và **Văn phòng 3D**. Trong Miu, gõ /3d. Nhiệm vụ mô phỏng chạy trong tab thành phố, có thể tạm dừng khi đóng, ẩn tab hoặc mở hộp thoại. Dùng **Dừng theo dõi** để đóng thẻ khi cần. Hoàn thành mô phỏng không duyệt thay bài của nhân viên.
+* Đơn đặt tại **Xưởng sản xuất** trên web hoặc Zalo chạy trên Cloudflare ngay cả khi đóng trình duyệt. Với máy bay và tên lửa, bạn có thể xem tiến độ lắp ráp trong 3D khi dây chuyền và điểm nhận còn trống. Sản phẩm mô phỏng từ 3D được cộng vào kho sau khi hoàn thành và đồng bộ. Từng bản lưu thành phố nhận thành phẩm từ máy chủ theo bộ đếm riêng.
+* Bản thử chỉ chia sẻ trong cùng trình duyệt trên cùng tên miền Cloudflare. Chưa đăng nhập thì đơn mẫu không được nhập vào thành phố thật. Không dùng bản thử để giao việc cho người khác.
+
+## Tổng quan và trợ lý Miu
 
 [Mở Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview) để xem tiến độ dự án, hạn gần nhất và hoạt động mới. Chọn một dòng chú thích cạnh biểu đồ để lọc công việc theo trạng thái. Mở **Phân bổ công việc và tình hình vận hành** ở cuối trang để xem chi tiết xưởng, kho và sổ quỹ.
 
@@ -28,7 +38,7 @@ Miu chỉ tra cứu và hướng dẫn. Câu hỏi không được chuyển sang
 
 Aurora Work dùng khóa đăng nhập WebAuthn qua [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server). Chủ tạo tài khoản, mời từng người và kiểm soát quyền nhận, nộp, trao đổi và xem bảng tin. Nhân viên chỉ nhận dữ liệu thuộc các nhiệm vụ của mình. Ứng dụng giữ tên Worker, kho dữ liệu, các phiên quản trị và cấu hình bot từ bản trước.
 
-Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today). Trên điện thoại, chọn **Menu** ở dưới cùng để mở danh mục. Trên máy tính, dùng thanh bên và **Ctrl K** để tìm việc, nhân sự hoặc dự án. Mô hình `aurora.html` giữ nguyên. Các lối tắt trong Văn phòng 3D dùng chính các điểm vào trước đây.
+Bấm **Văn phòng 24/7** trên trang chính hoặc mở [Hôm nay](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=today). Trên điện thoại, chọn **Menu** ở dưới cùng để mở danh mục. Trên máy tính, dùng thanh bên và **Ctrl K** để tìm việc, nhân sự hoặc dự án. Cảnh và điều khiển 3D được giữ lại cùng các điểm mở bảng việc. Các lối tắt trong Văn phòng 3D dùng chính các điểm vào trước đây.
 
 | Nhóm | Mục trên web |
 | --- | --- |

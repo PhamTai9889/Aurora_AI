@@ -20,7 +20,7 @@ export function notify(s,text,now,force=false){
 export function report(s,t){
  const count=v=>s.jobs.filter(j=>j.phase===v).length
  const lines=s.jobs.filter(j=>j.phase<3).slice(0,6).map(j=>'#'+j.id+' '+j.title+' · '+stages[j.phase])
- const c=s.counts
+ const c=Object.fromEntries(Object.entries(s.counts).map(([k,n])=>[k,n+(s.cityMade?.[k]||0)]))
  return ['AURORA · '+dateAt(t).split('-').reverse().join('/'),'Chờ nhận '+count(0)+' · Đang làm '+count(1)+' · Chờ duyệt '+count(2),
  'Xong hôm nay '+s.jobs.filter(j=>j.closed&&dateAt(j.closed)===dateAt(t)).length,
  'Đã bàn giao '+c.plane+' máy bay, '+c.rocket+' tên lửa, '+c.heli+' trực thăng · '+c.supply+' lượt tiếp vận.',...lines].join('\n')
@@ -33,7 +33,7 @@ function assignee(s,id){
  return m
 }
 function make(s,kind,data,now,source){
- if(s.jobs.filter(j=>j.phase!==3).length>=48)throw Error('full')
+ if(s.jobs.filter(j=>j.kind!=='city'&&j.phase!==3).length>=48)throw Error('full')
  const auto=Object.hasOwn(kinds,kind),type=auto?kinds[kind]:null
  const title=auto?type[0]+' · '+type[3]:txt(data.title)
  if(!title)throw Error('title')
@@ -52,7 +52,7 @@ function make(s,kind,data,now,source){
   job.urgent=data.urgent===true
  }
  s.jobs.unshift(job)
- if(s.jobs.length>180){const i=s.jobs.findLastIndex(j=>j.closed&&!s.projects?.some(p=>p.id===j.project&&!p.closed));if(i>=0)s.jobs.splice(i,1)}
+ trimJobs(s)
  record(s,'#'+job.id+' · '+job.title+' · '+job.team,now)
  return 'Đã nhận #'+job.id+' · '+job.title+' · '+job.team+(auto?' · khoảng '+Math.ceil((job.end-now)/1000)+' giây.':'')
 }
@@ -65,6 +65,11 @@ export function apply(s,op,d,now,source='Web',actor=null){
   const text=projectAction(s,op,d,now,source)
   if(op!=='message')record(s,text,now)
   return text
+ }
+ if(op==='stopCity'){
+  const job=s.jobs.find(j=>j.kind==='city'&&j.id===d.id)
+  if(!job||job.closed)throw Error('phase')
+  return cityEvent(s,{key:job.city.key,step:job.city.step+1,state:'stopped',detail:'Đã dừng theo dõi trên web'},now)
  }
  if(Object.hasOwn(kinds,op)||op==='task')return make(s,op,d,now,source)
  if(op==='day'||op==='night'){s.light=op==='day'?0:2;s.lightAt=now;const m=op==='day'?'Đã chọn ban ngày.':'Đã chọn ban đêm.';record(s,m,now);return m}
@@ -155,7 +160,7 @@ export function nextWake(s){
 }
 export function view(s,now){
  ready(s)
- return {now,catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:s.jobs,feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
+ return {now,revision:s.revision||0,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:s.jobs,feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
 }
 export const help='Aurora · /trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
 export function receive(s,event,t,base,oneTimeCode){
@@ -301,7 +306,7 @@ export function initStock(s){
 }
 export function stock(s,id){
  const kind=['plane','rocket','heli'][id]
- const produced=kind?s.counts[kind]:0
+ const produced=kind?s.counts[kind]+(s.cityMade?.[kind]||0):0
  const onHand=produced+s.moves.filter(m=>m.sku===id).reduce((n,v)=>n+v.delta,0)
  const reserved=s.handoffs.filter(h=>h.sku===id&&h.status==='open').reduce((n,h)=>n+h.qty,0)
  return {produced,onHand,reserved,available:onHand-reserved}
@@ -360,4 +365,58 @@ function business(s,op,d,t){
  const v={id:++s.serial,at:t,value:op==='expense'?-amount:amount,note:note||'Thu theo phiếu BG'+h.id,handoff:op==='collect'?h.id:0}
  s.ledger.unshift(v)
  return (v.value>0?'Đã ghi thu ':'Đã ghi chi ')+amount.toLocaleString('vi-VN')+' ₫ · #'+v.id
+}
+
+// A simulation has its own lifecycle. It never accepts, submits or approves a person's work.
+export function cityEvent(s,d,t){
+ ready(s)
+ const states={queued:0,active:1,done:3,stopped:3}
+ if(typeof d.key!=='string'||!/^[a-f0-9-]{36}$/.test(d.key)||!Number.isSafeInteger(d.step)||d.step<1||!Object.hasOwn(states,d.state))throw Error('invalid')
+ let j=s.jobs.find(j=>j.city?.key===d.key)
+ const detail=txt(d.detail,240),title=txt(d.title,96)
+ if(!j){
+  if(!title||s.retiredCity?.includes(d.key))return ''
+  const active=s.jobs.filter(j=>j.kind==='city'&&!j.closed)
+  if(active.length>=48)throw Error('full')
+  const type=['plane','rocket','heli','supply','moon','mission'].includes(d.type)?d.type:'mission'
+  const staff=Number.isInteger(d.staff)&&d.staff>=0&&d.staff<96?d.staff:null
+  j={id:++s.seq,kind:'city',source:'Aurora 3D',title,team:txt(d.team,42)||'Đội mô phỏng',created:t,start:0,end:0,due:0,closed:0,city:{key:d.key,step:0,type,staff}}
+  s.jobs.unshift(j)
+  trimJobs(s)
+ }
+ if(j.closed||d.step<=j.city.step||(j.city.state==='active'&&d.state==='queued'))return ''
+ Object.assign(j.city,{state:d.state,step:d.step,updated:t,percent:Math.min(99,Math.max(0,Math.floor(+d.percent||0)))})
+ j.phase=states[d.state]
+ if(j.phase===1&&!j.start)j.start=t
+ j.note=detail
+ if(j.phase===3){
+  j.closed=t;j.result=detail
+  if(d.state==='done'){
+   j.city.percent=100
+   const k=j.city.type
+   if(['plane','rocket','heli','supply'].includes(k)){
+    s.cityMade??={}
+    s.cityMade[k]=(s.cityMade[k]||0)+1
+   }
+  }
+ }
+ const msg='3D · #'+j.id+' · '+j.title+' · '+(detail||stages[j.phase])
+ if(j.closed||d.step===1)record(s,msg,t)
+ return msg
+}
+function trimJobs(s){
+ if(s.jobs.length<=180)return
+ const i=s.jobs.findLastIndex(j=>j.closed&&!s.projects?.some(p=>p.id===j.project&&!p.closed))
+ if(i<0)return
+ const [old]=s.jobs.splice(i,1)
+ if(old.city)s.retiredCity=[...(s.retiredCity||[]).slice(-511),old.city.key]
+}
+
+export const demoKey='aurora.office.trial.3'
+export function readTrial(){
+ try{const d=JSON.parse(localStorage.getItem(demoKey));if(d?.world&&Array.isArray(d.jobs))return ready(d)}catch{}
+ return null
+}
+export function storeTrial(d){
+ try{const value=JSON.stringify(d);if(localStorage.getItem(demoKey)!==value)localStorage.setItem(demoKey,value)}catch{}
 }
