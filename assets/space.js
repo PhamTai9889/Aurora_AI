@@ -17,7 +17,8 @@ const loc=name=>'./assets/space/'+name+'.webp'
 const worldImg=w=>loc(w[0]+'-globe')
 const art=['mercury','venus_atmosphere','earth_daymap','mars','jupiter','saturn','uranus','neptune']
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let index=2,yaw=0,tilt=0,spin=!reduced,drawSphere,stamp=0,drag=null,renderId=0
+const planet14=new URLSearchParams(location.search).get('planet')
+let index=/^[0-7]$/.test(planet14)?Number(planet14):2,yaw=0,tilt=0,spin=!reduced,drawSphere,stamp=0,drag=null,renderId=0
 const canvas=$('sphere'),still=$('still')
 const vertex=`attribute vec2 p; varying vec2 screen;
 void main(){screen=p;gl_Position=vec4(p,0.,1.);}`

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081528">
+<title>Hộ chiếu không gian · Aurora 14 Ultimate</title>
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 80% 0,#153e55,transparent 55%),#081528;color:#f7fbff;margin:0;font:15px/1.55 "Be Vietnam Pro",system-ui,sans-serif;min-height:100vh}
+header,main{max-width:1140px;margin:auto;padding:22px 5%}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bfd6f82d}a{color:inherit;text-decoration:none}header a:first-child{font-size:19px;letter-spacing:.5px;font-weight:900}
+em,small{font-style:normal;color:#72efe0}small{font-size:12px;letter-spacing:1.4px;font-weight:700}
+h1{font-size:clamp(35px,5vw,56px);line-height:1.13;margin:14px 0;letter-spacing:-1.6px}p{color:#b7c9df;margin:8px 0 20px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}button,.btn,select{background:#17334a;border:1px solid #395870;color:inherit;border-radius:12px;cursor:pointer;padding:12px 16px;font:inherit;font-weight:650}
+.cards button{text-align:left;border-radius:20px;overflow:hidden;padding:0;background:#0c2239}
+.cards button[aria-pressed=true]{border-color:#72efe0;box-shadow:0 0 0 2px #72efe0}
+.cards b,.cards span{display:block;padding:0 16px}.cards b{font-size:20px;margin-top:10px}.cards span{font-size:13px;color:#becfe1;margin:5px 0 18px}
+img{width:100%;height:160px;object-fit:cover;display:block}.main{background:#75efd3;color:#0a2740;border-color:transparent}.pass{margin:18px 0;padding:22px;background:linear-gradient(104deg,#192d4d,#0c3041);border:1px solid #407085;border-radius:18px}
+.pass strong{font-size:22px}.pass p{font-size:14px}.pass a{display:inline-flex}hr{border:none;border-top:1px dashed #acc9ef55;margin:20px 0}select{margin-left:10px}button:hover,.btn:hover{filter:brightness(1.15)}#receipt{display:none}#receipt.show{display:block}#install{font-size:13px}
+@media(max-width:690px){.cards{grid-template-columns:1fr;gap:10px}.cards button{display:grid;grid-template-columns:100px 1fr;align-content:center}.cards b,.cards span{align-self:center;font-size:15px}.cards span{font-size:12px}.cards img{grid-row:span 2;height:100%;min-height:92px}.pass{padding:15px}nav{font-size:13px}header{padding:15px 5%}}
+</style></head>
+<body><header><a href="./"><em>AURORA</em> 14</a><nav><a href="./">Hệ Mặt Trời</a><a href="./portal.html">Thành phố 3D</a><button id="install" hidden>Cài ứng dụng</button></nav></header>
+<main><small>DU KHÁCH / HÀNH TRÌNH MÔ PHỎNG</small><h1>Hộ chiếu không gian</h1><p>Chọn điểm đến cho đoàn của bạn. Vé miễn phí được lưu trên thiết bị này.</p>
+<div class="cards" id="options"></div>
+<div class="pass"><div class="line"><div><small>CHUYẾN THAM QUAN</small><br><strong id="route"></strong></div><label>Số khách<select id="seats" aria-label="Số khách"></select></label><button class="main" id="book">Tạo vé miễn phí</button></div><div id="receipt" role="status"></div></div>
+<div class="line"><b>Khám phá tiếp</b><nav><a class="btn" href="./aurora.html#talk">Hỏi người hướng dẫn ↗</a><a class="btn" href="./aurora.html#academy">Gặp giáo viên ↗</a><a class="btn" href="./aurora.html#ask-10">Đến trụ sở ↗</a><a class="btn" href="./aurora.html#campus">Khu nghiên cứu ↗</a><a class="btn" href="./aurora.html#hub">Thành phố ↗</a><a class="btn" href="./index.html?planet=4">Sao Mộc ↗</a></nav></div><hr><p>Chuyến đi là trải nghiệm ảo. Vé du khách độc lập với đặt chỗ nội bộ và không thu tiền. Để cài trên điện thoại, chọn thêm trang vào màn hình chính trong menu của trình duyệt.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const routes=[
+ ['Quỹ đạo Trái Đất','Theo dõi vệ tinh trên quỹ đạo 3D.','space/earth-globe','aurora.html#orbit','index.html?planet=2'],
+ ['Căn cứ Selene','Thăm tiền đồn và gặp đội khảo sát.','moon','aurora.html#selene14','aurora.html#moon'],
+ ['Sao Hỏa','Xoay hành tinh và tìm hiểu bề mặt.','space/mars','index.html?planet=3','index.html?planet=2']]
+let active=0,install
+$('options').innerHTML=routes.map(([n,d,img],i)=>`<button data-pick="${i}"><img alt="" src="./assets/${img}.webp"><b>${n}</b><span>${d}</span></button>`).join('')
+$('seats').innerHTML=Array.from({length:8},(_,i)=>'<option>'+(i+1)+'</option>').join('')
+function choose(i){
+ active=i;$('route').textContent=routes[i][0]
+ for(const b of $('options').children)b.setAttribute('aria-pressed',+b.dataset.pick===i)
+ $('receipt').className=''
+}
+for(const b of $('options').children)b.onclick=()=>choose(+b.dataset.pick)
+function ticket(t){
+ if(!Number.isInteger(t.i)||!routes[t.i]||!/^[A-F0-9]{6}$/.test(t.id)||!Number.isInteger(t.n)||t.n<1||t.n>8)return
+ choose(t.i);$('seats').value=t.n
+ const r=routes[t.i]
+ $('receipt').className='show'
+ $('receipt').innerHTML=`<hr><small>THẺ LÊN TÀU · AU-${t.id}</small><h2>${r[0]}</h2><p>${t.n} khách · ${new Date(Number(t.at)).toLocaleDateString('vi-VN')}</p><nav><a class="btn main" href="./${r[3]}">Bắt đầu tham quan ↗</a><a href="./${r[4]}">Chặng tiếp theo →</a></nav>`
+}
+$('book').onclick=()=>{
+ const t={id:crypto.randomUUID().slice(0,6).toUpperCase(),i:active,n:+$('seats').value,at:Date.now()}
+ ticket(t);try{localStorage.setItem('aurora.pass14',JSON.stringify(t))}catch{}
+}
+choose(0)
+try{const t=JSON.parse(localStorage.getItem('aurora.pass14'));if(t)ticket(t)}catch{}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;$('install').hidden=false})
+$('install').onclick=async()=>{if(install)await install.prompt();$('install').hidden=true}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></body></html>
