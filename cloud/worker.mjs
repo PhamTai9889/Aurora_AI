@@ -1,6 +1,6 @@
 import {identity,officeView,accessErrors,manage,logout,dispatch} from './access.mjs'
 import {maxBody,attachments,upload,download} from './files.mjs'
-import {fresh,wakeDuty,cityEvent,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
+import {openStudio,studioNotice,clearNotices,fresh,wakeDuty,cityEvent,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
 const enc=new TextEncoder()
 const hex=a=>Array.from(a,v=>v.toString(16).padStart(2,'0')).join('')
 const unhex=s=>Uint8Array.from(s.match(/.{2}/g)||[],x=>parseInt(x,16))
@@ -63,6 +63,7 @@ export class AuroraOffice{
    const s=await this.read(),t=Date.now()
    tick(s,t)
    if(!s.duty&&(s.keys?.length||s.bot))wakeDuty(s,t)
+   if(this.env.AUTO_STUDIO==='1'&&!s.studio&&(s.keys?.length||s.bot))openStudio(s,t)
    const before=attachments(s)
    let result
    try{result=await fn(s,t)}catch(error){return {error}}
@@ -105,7 +106,8 @@ export class AuroraOffice{
   await this.write((s,t)=>{
    const queued=s.out.find(q=>q.id===m.id)
    if(!queued)return
-   if(!ok&&++queued.n<4){queued.at=t+[0,6000,30000,120000][queued.n];s.lastError='Zalo chưa nhận tin. Máy chủ sẽ thử lại.';return}
+   if(!ok&&++queued.n<4){studioNotice(s,m,'retry',t);queued.at=t+[0,6000,30000,120000][queued.n];s.lastError='Zalo chưa nhận tin. Máy chủ sẽ thử lại.';return}
+   studioNotice(s,m,ok?'sent':'failed',t)
    s.out=s.out.filter(q=>q.id!==m.id)
    if(ok){s.sent++;s.lastError=''}else{s.failed++;s.lastError='Một tin gửi thất bại. Kiểm tra token và hạn mức Zalo.'}
   })
@@ -163,11 +165,11 @@ export class AuroraOffice{
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:10,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:11,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
   let s=await this.read()
   if(u.pathname==='/internal/duty'){
-   if((s.keys?.length||s.bot)&&(!s.duty||s.duty.on&&(!s.duty.rounds||s.duty.next<=t)||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
+   if((s.keys?.length||s.bot)&&(this.env.AUTO_STUDIO==='1'&&!s.studio||!s.duty||s.duty.on&&(!s.duty.rounds||s.duty.next<=t)||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
    return json({ok:true})
   }
   if(op==='webhook'){
@@ -213,7 +215,7 @@ export class AuroraOffice{
   if(req.method==='GET'&&!who&&['state','sync','city'].includes(op))return json({login:false})
   if(!who)return json({error:'auth'},401)
   if(req.method==='GET'){
-   if(who==='owner'&&['state','city'].includes(op)&&(!s.duty||s.duty.on&&!s.duty.rounds)){
+   if(who==='owner'&&['state','city'].includes(op)&&(this.env.AUTO_STUDIO==='1'&&!s.studio||!s.duty||s.duty.on&&!s.duty.rounds)){
     await this.write((v,now)=>{wakeDuty(v,now)})
     s=await this.read()
    }
@@ -235,11 +237,11 @@ export class AuroraOffice{
     const {id,role,name,rights}=v.me
     const staff=owner?null:s.members.find(m=>m.id===who)?.staff
     const jobs=v.jobs.map(j=>({
-     id:j.id,title:j.title,team:owner?j.team:name,member:owner?j.member:id,staff:owner?(j.city?.staff??accounts.find(m=>m.id===j.member)?.staff):staff,
-     phase:j.phase,kind:j.kind||'task',due:j.due,start:j.start,end:j.end,submitted:j.submitted,urgent:j.urgent,
+     id:j.id,title:j.title,team:owner?j.team:name,member:owner?j.member:id,staff:owner?(j.operator??j.city?.staff??accounts.find(m=>m.id===j.member)?.staff):staff,
+     robotLab:j.robotLab,project:j.project,until:j.until,technician:j.technician,phase:j.phase,kind:j.kind||'task',due:j.due,start:j.start,end:j.end,submitted:j.submitted,urgent:j.urgent,
      result:j.result,note:j.note,feedback:j.feedback,city:j.city,hasFile:!!(j.file||j.url)
     }))
-    const production=owner?{world:s.world,duty:s.duty?.on?s.duty.current:null,counts:s.counts,light:s.light,lightAt:s.lightAt,active:jobs.filter(j=>j.phase===1&&j.end)}:{}
+    const production=owner?{studio:s.studio?{id:s.studio.project,last:s.studio.last?.id,next:s.studio.on&&s.duty?.on?s.studio.next:0}:null,world:s.world,duty:s.duty?.on?s.duty.current:null,counts:s.counts,light:s.light,lightAt:s.lightAt,active:jobs.filter(j=>j.phase===1&&j.end)}:{}
     return json({now:t,me:{id,name,role,rights},jobs,accounts,...production})
    }
    if(op==='file')return download(this.db,s,who,u.searchParams.get('id'))
@@ -279,7 +281,7 @@ export class AuroraOffice{
    if(identity(v,sid,now)!==who)return json({error:'auth'},401)
    if(op==='logout'){logout(v,sid,who);return json({},200,'')}
    if(op==='disconnect'){
-    delete v.pendingHook;delete v.lastBotIssue;v.bot=v.pair=v.uid=v.peer=v.link=null;v.out=[];v.seen=[];v.alerts=v.daily=false
+    delete v.pendingHook;delete v.lastBotIssue;v.bot=v.pair=v.uid=v.peer=v.link=null;clearNotices(v,now);v.seen=[];v.alerts=v.daily=false
     v.keys=v.keys.filter(k=>k.id===sid)
     v.lastError='';record(v,'Đã gỡ kết nối Zalo',now)
    }else if(op==='pair'){

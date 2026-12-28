@@ -24,23 +24,23 @@ export function study({labs:a},admin=false){
  return '<div class="labArea">'+summary([['Đang nghiên cứu',running.length],['Đã nghiệm thu',a.length-running.length],['Cần bổ sung vật tư',running.filter(p=>p.materials.some(v=>v.short)).length],['Bước chờ duyệt',running.reduce((n,p)=>n+p.tasks.filter(t=>t.phase===2).length,0)]])+
  (admin?'<div class="flex stack">'+op('labCreate','＋ Đề tài mới','','mint')+op('labLink','Gắn dự án có sẵn')+nav('supplies','Vật tư →')+nav('costs','Chi phí →')+'</div>':'')+
  (a.map(p=>panel(esc(p.title),'<span class="chip p'+(p.closed?3:1)+'">DA'+p.id+' · '+p.percent+'%</span>',`
- <p>${esc(p.team)}${p.due?' · Hạn '+time(p.due):''} · ${p.done}/${p.tasks.length} bước đã duyệt</p>
+ <p>${esc(p.team)}${p.due?' · Hạn '+time(p.due):''} · ${p.done}/${p.tasks.length} bước ${p.automated?'tự động đã xong':'đã duyệt'}</p>
  <progress value="${p.percent}" max="100" aria-label="Tiến độ"></progress>
  <div class="labCols"><div><h3>Mục tiêu</h3><p>${esc(p.goal)}</p><h3>Điều kiện thực hiện</h3><p>${esc(p.requirements)||'Chưa khai báo điều kiện bổ sung.'}</p>
- <h3>Vật tư cần có</h3>${p.materials.map(v=>`<div class="needLine"><span><b>${esc(v.name)}</b><small>Đã cấp ${v.issued}/${v.qty} · Có thể cấp ${v.allocated}</small></span><span class="chip p${v.short?2:3}">${v.short?'Thiếu '+v.short:v.open?'Có sẵn':'Đã cấp đủ'}</span>${admin&&!p.closed?'<div class="flex">'+op('labNeed','Sửa',p.id+'-'+v.sku,'subtle')+(v.allocated?op('issue','Cấp',p.id+'-'+v.sku):'')+'</div>':''}</div>`).join('')||'<p>Chưa có vật tư yêu cầu.</p>'}
- ${admin&&!p.closed?op('labNeed','＋ Vật tư',p.id):''}</div>
- <div><h3>${p.closed?'Đã nghiệm thu':'Bước tiếp theo'}</h3><p>${p.closed?time(p.closed):esc(p.next)}</p>
- ${p.tasks.map(j=>`<div class="needLine"><span>${esc(j.title)}</span><span class="chip p${j.phase}">${phase[j.phase]}</span></div>`).join('')}
- ${admin?op('detail','Mở dự án và phân công →',p.id,'subtle'):''}</div></div>
- ${p.budget!=null?summary([['Ngân sách phát triển',fmt(p.budget)],['Đã chi phát triển',fmt(p.actual)],['Còn lại',fmt(p.remaining)],['Mua bổ sung cho đề tài',fmt(p.materialEstimate)+(p.unpriced?' + chưa đủ giá':'')]]):''}
- ${admin&&!p.closed?'<div class="flex">'+op('labEdit','Sửa hồ sơ',p.id)+op('labCost','Ghi chi phát triển',p.id,'mint')+op('addStep','＋ Công việc',p.id)+'</div>':''}`)).join('')||panel('Hồ sơ nghiên cứu','','<p>Chưa có đề tài. Khi có dự án, tiến độ sẽ tính từ các công việc đã duyệt.</p>'))+'</div>'
+ <h3>Vật tư cần có</h3>${p.materials.map(v=>`<div class="needLine"><span><b>${esc(v.name)}</b><small>Đã cấp ${v.issued}/${v.qty} · Có thể cấp ${v.allocated}</small></span><span class="chip p${v.short?2:3}">${v.short?'Thiếu '+v.short:v.open?'Có sẵn':'Đã cấp đủ'}</span>${admin&&!p.closed&&!p.automated?'<div class="flex">'+op('labNeed','Sửa',p.id+'-'+v.sku,'subtle')+(v.allocated?op('issue','Cấp',p.id+'-'+v.sku):'')+'</div>':''}</div>`).join('')||'<p>Chưa có vật tư yêu cầu.</p>'}
+ ${admin&&!p.closed&&!p.automated?op('labNeed','＋ Vật tư',p.id):''}</div>
+ <div><h3>${p.closed?(p.automated?'Đã hoàn thành':'Đã nghiệm thu'):'Bước tiếp theo'}</h3><p>${p.closed?time(p.closed):esc(p.next)}</p>
+ ${p.tasks.map(j=>`<div class="needLine"><span>${esc(j.title)}</span><span class="chip p${j.phase}">${p.automated?['Chờ lượt','Đang làm','Chờ kiểm tra','Hoàn tất'][j.phase]:phase[j.phase]}</span></div>`).join('')}
+ ${admin?op('detail',p.automated?'Xem báo cáo mô phỏng →':'Mở dự án và phân công →',p.id,'subtle'):''}</div></div>
+ ${p.budget!=null&&!p.automated?summary([['Ngân sách phát triển',fmt(p.budget)],['Đã chi phát triển',fmt(p.actual)],['Còn lại',fmt(p.remaining)],['Mua bổ sung cho đề tài',fmt(p.materialEstimate)+(p.unpriced?' + chưa đủ giá':'')]]):''}
+ ${admin&&!p.closed&&!p.automated?'<div class="flex">'+op('labEdit','Sửa hồ sơ',p.id)+op('labCost','Ghi chi phát triển',p.id,'mint')+op('addStep','＋ Công việc',p.id)+'</div>':''}`)).join('')||panel('Hồ sơ nghiên cứu','','<p>Chưa có đề tài. Khi có dự án, tiến độ sẽ tính từ các công việc đã duyệt.</p>'))+'</div>'
 }
 export function costBook({costs:c,labs},admin=false){
  return '<div class="labArea">'+summary([['Đã chi nhập kho',fmt(c.imports)],['Đã chi phát triển',fmt(c.development)],['Tổng chi đã ghi',fmt(c.imports+c.development)],['Dự toán nhập thêm',fmt(c.estimate)]])+
  panel('Chi phí nghiên cứu và phát triển',admin?nav('cash','Sổ thu chi →'):'',
  '<p>Ngân sách phát triển '+fmt(c.budget)+'. Số liệu lấy từ các phiếu nhập có giá và chi phí gắn với đề tài, đã loại các bút toán hủy. Chi phí cấp vật tư đã nằm trong tiền nhập kho.</p>'+
  '<p>'+c.unpriced+' loại vật tư thiếu chưa có đơn giá. Dự toán tách riêng với tiền thực chi.</p>'+
- (labs||[]).map(p=>`<div class="needLine"><div><b>${esc(p.title)}</b><small>Đã chi ${fmt(p.actual)} / ${fmt(p.budget)}</small></div><b class="${p.remaining<0?'late':''}">${p.remaining<0?'Vượt ':'Còn '}${fmt(Math.abs(p.remaining))}</b>${admin&&!p.closed?op('labCost','Ghi chi',p.id):''}</div>`).join(''))+
+ (labs||[]).map(p=>`<div class="needLine"><div><b>${esc(p.title)}</b><small>Đã chi ${fmt(p.actual)} / ${fmt(p.budget)}</small></div><b class="${p.remaining<0?'late':''}">${p.remaining<0?'Vượt ':'Còn '}${fmt(Math.abs(p.remaining))}</b>${admin&&!p.closed&&!p.automated?op('labCost','Ghi chi',p.id):''}</div>`).join(''))+
  panel('Chi tiết chi phí',admin?nav('supplies','Nhập vật tư →'):'',c.history.map(r=>`<div class="needLine"><div><b>${esc(r.note)}</b><small>${r.kind} · #${r.id} · ${time(r.at)}</small></div><strong>${fmt(r.total)}</strong></div>`).join('')||'<p>Chưa phát sinh chi phí.</p>')+'</div>'
 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomBytes,createHash} from 'node:crypto'
-import {apply, receive, fresh, nextHour, nextWake, tick, view} from '../cloud/jobs.mjs'
+import {openStudio, apply, receive, fresh, nextHour, nextWake, tick, view} from '../cloud/jobs.mjs'
 import {AuroraOffice} from '../cloud/worker.mjs'
 const base='https://example.test',zero=Date.parse('2026-12-24T17:59:30+07:00')
 function event(text,t=zero,id=crypto.randomUUID(),sender='owner'){
@@ -154,6 +154,21 @@ test('End-to-end API with fake storage and mocked Zalo only',async t=>{
  assert(!JSON.stringify(updated).includes(replacement))
  assert.equal((await request('webhook',{},'',{'X-Bot-Api-Secret-Token':previous})).status,403)
  assert.equal((await callback({})).status,200)
+ // Age a simulation in the private office while Zalo is temporarily unavailable.
+ db.row.out=[]
+ db.row.cityAlerts=true
+ openStudio(db.row,Date.now()-120000)
+ reject=true
+ await office.alarm()
+ assert.equal(db.row.projects[0].auto.zalo.status,'retry')
+ assert.equal(db.row.out[0].study,db.row.projects[0].id)
+ db.row.out[0].at=Date.now();reject=false
+ await office.alarm()
+ await office.alarm()
+ assert.equal(db.row.projects[0].auto.zalo.status,'sent')
+ const receipts=sent.filter(m=>m.text.startsWith('AURORA 13'))
+ assert.equal(receipts.length,1)
+ assert.equal(receipts[0].chat_id,'owner')
  await request('disconnect',{})
  assert(!target&&!db.row.peer&&!db.row.bot)
  await request('logout',{})

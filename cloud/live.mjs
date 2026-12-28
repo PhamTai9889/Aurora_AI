@@ -1,4 +1,4 @@
-import {demoKey,readTrial,storeTrial,ready,tick,wakeDuty,apply,fresh} from './jobs.js?v=10'
+import {demoKey,readTrial,storeTrial,ready,tick,wakeDuty,apply,fresh} from './jobs.js?v=11'
 
 // Notifications contain no office data. Reload using the session currently in the browser.
 export function watchOffice(onChange,scope){

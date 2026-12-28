@@ -1,7 +1,7 @@
 // Cache only the game shell under the current project, including Pages subpaths.
 const scope=self.registration.scope
 const prefix='Aurora-Selene-'+encodeURIComponent(scope)+'/'
-const storeName=prefix+'9.0.1'
+const storeName=prefix+'11.0.0'
 const local=file=>new URL(file,scope).href
 const files=["assets/fonts.css","portal.html","assets/space.js","assets/space.css","assets/space/earth-globe.webp","assets/space/earth_clouds.webp","assets/space/earth_daymap.webp","assets/space/earth_nightmap.webp","assets/space/jupiter-globe.webp","assets/space/jupiter.webp","assets/space/mars-globe.webp","assets/space/mars.webp","assets/space/mercury-globe.webp","assets/space/mercury.webp","assets/space/neptune-globe.webp","assets/space/neptune.webp","assets/space/saturn-globe.webp","assets/space/saturn.webp","assets/space/saturn_ring_alpha.webp","assets/space/stars_milky_way.webp","assets/space/uranus-globe.webp","assets/space/uranus.webp","assets/space/venus-globe.webp","assets/space/venus_atmosphere.webp",'index.html','manifest.webmanifest','icon-192.png','icon-512.png',"aurora.html","assets/site.css","assets/site.js","assets/miu.js","assets/orbit.css","assets/miu.webp","assets/jet.webp","assets/heli.webp","assets/build.webp","assets/launch.webp","assets/moon.webp","assets/hq.webp","assets/room.webp"].map(local)
 self.addEventListener('install',event=>{

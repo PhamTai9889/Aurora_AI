@@ -20,7 +20,7 @@ test('A v3 office gains sections without changing existing work, keys or counts'
  assert.equal(s.keys[0].id,'private')
 })
 test('All templates create ordered steps, require review, support changes and acceptance',()=>{
- assert.equal(templates.length,10)
+ assert.equal(templates.length,11)
  for(const [i,template] of templates.entries()){
   const {s,act}=sample()
   act('project',{title:'QA',template:i,due:t+3600000})

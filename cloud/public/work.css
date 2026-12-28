@@ -297,3 +297,36 @@ body.orbitOffice.locked{margin:0;border:none;border-radius:0;height:100dvh;overf
 }
 @media(max-width:370px){.orbitOffice .watchRow i{display:none}}
 @media(prefers-reduced-motion:reduce){.pulse i,.watchFlag i{animation:none}}
+
+
+/* Research & fabrication */
+.studioPane{display:grid;grid-template-columns:minmax(150px,21%) minmax(0,1fr);overflow:hidden;margin:0 0 16px}
+.studioImage{position:relative;isolation:isolate;display:flex;align-items:flex-end;padding:14px;min-height:158px;background:#0c2644}
+.studioImage img,.studioImage::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.studioImage::before{content:"";background:linear-gradient(transparent 40%,#091932cb);z-index:-1}
+.studioImage span,.studioHead,.studioBottom{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.studioImage span{color:white;font-weight:650;font-size:13px;border:1px solid #ffffff77;border-radius:9px;padding:6px 10px;background:#0c1d38ad}
+.studioImage svg{width:15px;height:15px}
+.studioHead,.studioBottom{justify-content:space-between}
+.studioHead>span:first-child{font-size:11px;font-weight:700;color:#3561c4;letter-spacing:.09em;text-transform:uppercase}
+.studioBody{min-width:0;padding:14px 20px;overflow-wrap:anywhere}
+.studioBody h2{margin:3px 0}
+.studioBody p,.studioBody small{font-size:13px;color:#536687;line-height:1.5;margin:4px 0}
+.studioPath{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 8px}
+.studioPath>div{font-size:12px;font-weight:550;color:#60738f}
+.studioPath i{display:block;height:5px;border-radius:5px;background:#e4eaf6;margin-bottom:5px}
+.studioPath .complete{color:#097d70}.studioPath .complete i{background:#16ae95}
+.studioPath .doing,.studioPath .doing .timeLeft{color:#345ada}
+.studioPath .doing i{background:#4b6ee2}
+.studioBottom small{font-size:12px}
+.studioBottom .flex{margin:0;gap:6px;flex-wrap:wrap}
+.orbitOffice .studioBottom button{font-size:12px;min-height:35px;padding:6px 10px}
+.studioBottom svg{width:15px;height:15px}
+@media(max-width:750px){
+ .studioPane{grid-template-columns:1fr}
+ .studioImage{min-height:105px;padding:10px}
+ .studioBody{padding:12px}
+ .studioPath{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studioBottom .flex{display:flex;justify-content:flex-start}
+ .orbitOffice .studioBottom button{min-height:42px}
+}

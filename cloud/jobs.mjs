@@ -15,7 +15,19 @@ export function record(s,note,now=Date.now()){
 }
 export function notify(s,text,now,force=false){
  if(!s.peer||!s.bot||(!s.alerts&&!force)||s.out.length>=32)return
- s.out.push({id:crypto.randomUUID(),text:text.slice(0,1800),at:now,n:0,peer:s.peer})
+ const message={id:crypto.randomUUID(),text:text.slice(0,1800),at:now,n:0,peer:s.peer}
+ s.out.push(message)
+ return message
+}
+export function studioNotice(s,m,status,t){
+ if(!m?.study)return
+ const p=s.projects.find(p=>p.id===m.study&&p.auto)
+ if(!p)return
+ p.auto.zalo={status,at:t}
+}
+export function clearNotices(s,t){
+ for(const m of s.out)studioNotice(s,m,'cancelled',t)
+ s.out=[]
 }
 export function report(s,t){
  const count=v=>s.jobs.filter(j=>j.phase===v).length
@@ -33,7 +45,7 @@ function assignee(s,id){
  return m
 }
 function make(s,kind,data,now,source){
- if(s.jobs.filter(j=>j.kind!=='city'&&j.phase!==3).length>=48)throw Error('full')
+ if(s.jobs.filter(j=>!j.robotLab&&j.kind!=='city'&&j.phase!==3).length>=48)throw Error('full')
  const auto=Object.hasOwn(kinds,kind),type=auto?kinds[kind]:null
  const title=auto?type[0]+' · '+type[3]:txt(data.title)
  if(!title)throw Error('title')
@@ -44,7 +56,7 @@ function make(s,kind,data,now,source){
  if(!auto){
   if(data.project){
    const project=s.projects?.find(p=>p.id===Number(data.project)&&!p.closed)
-   if(!project)throw Error('missing')
+   if(!project||project.auto)throw Error('missing')
    job.project=project.id;job.step=data.step||0
   }
   const m=assignee(s,data.member)
@@ -58,6 +70,7 @@ function make(s,kind,data,now,source){
 }
 export function apply(s,op,d,now,source='Web',actor=null){
  ready(s)
+ if(op==='prototype'||op==='studio')return controlStudio(s,{...d,op},now)
  if(['labCreate','labEdit','labNeed','labCost','plan','purchase','issue'].includes(op)){
   const text=workshop(s,op,d,now,source);record(s,text,now);return text
  }
@@ -82,7 +95,7 @@ export function apply(s,op,d,now,source='Web',actor=null){
   s.alerts=d.alerts===true;s.daily=d.daily===true;s.hour=d.hour
   if(typeof d.cityAlerts==='boolean')s.cityAlerts=d.cityAlerts
   if(typeof d.shiftAlerts==='boolean')s.shiftAlerts=d.shiftAlerts
-  if(!s.alerts&&!s.daily&&!s.cityAlerts&&!s.shiftAlerts)s.out=[]
+  if(!s.alerts&&!s.daily&&!s.cityAlerts&&!s.shiftAlerts)clearNotices(s,now)
   s.nextDaily=nextHour(now,s.hour)
   return 'Đã lưu thiết lập báo tin.'
  }
@@ -138,10 +151,15 @@ export function tick(s,t){
   if(j.city){if(runStep(s,j,t))dirty=true;continue}
   if(j.end&&j.end<=t){
    j.closed=j.end;j.phase=3;s.counts[j.kind]++
+   if(j.robotLab)j.note='Đã chuyển thành phẩm đến điểm nhận'
    j.result='Đã bàn giao tại '+kinds[j.kind][3]+'.'
    const msg='Đã bàn giao #'+j.id+' · '+j.title
-   record(s,msg,j.end);if((s.cityAlerts??s.alerts))notify(s,msg+' · '+j.team+'\n'+j.result,t,true);dirty=true
-  }else if(j.end&&j.start<=t&&j.phase===0){j.phase=1;dirty=true}
+   if(j.robotLab){
+    const p=s.projects.find(x=>x.id===j.project)
+    if(p?.auto)p.auto.delivery='Đã ghi nhận 1 '+kinds[j.kind][0].toLocaleLowerCase('vi')+' tại '+kinds[j.kind][3]+' · Lệnh #'+j.id+'.'
+   }
+   record(s,msg,j.end);if(!j.robotLab&&(s.cityAlerts??s.alerts))notify(s,msg+' · '+j.team+'\n'+j.result,t,true);dirty=true
+  }else if(j.end&&j.start<=t&&j.phase===0){j.phase=1;if(j.robotLab)j.note='Đội 3D đang lắp ráp tại '+j.team;dirty=true}
   else if(j.due&&j.due<=t&&!j.late){
    j.late=true;const msg='Đến hạn #'+j.id+' · '+j.title+' · '+j.team
    record(s,msg,t);notify(s,msg,t);dirty=true
@@ -153,11 +171,13 @@ export function tick(s,t){
   record(s,msg,t);notify(s,msg,t)
  }
  if(s.duty&&wakeDuty(s,t))dirty=true
+ if(s.studio&&stepStudio(s,t))dirty=true
  if(s.daily&&s.nextDaily<=t){notify(s,report(s,t),t,true);s.nextDaily=nextHour(t,s.hour);dirty=true}
  return dirty
 }
 export function nextWake(s){
  const wake=[]
+ const lab=studioWake(s);if(lab)wake.push(lab)
  if(s.duty?.on){
   if(s.duty.next)wake.push(s.duty.next)
   for(const r of Object.values(s.duty.rounds||{}))wake.push(r.next)
@@ -174,7 +194,7 @@ export function nextWake(s){
 }
 export function view(s,now){
  ready(s)
- return {now,supplyPlan:s.supplyPlan,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:[...s.jobs,...roundJobs(s,now)],feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
+ return {now,studio:s.studio,supplyPlan:s.supplyPlan,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:[...s.jobs,...roundJobs(s,now)],feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
 }
 export const help='Aurora · /nghiencuu /thieu /chiphi\n/3d /ca /robot a1 /robot stock /robot jobs\n/trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
 export function receive(s,event,t,base,oneTimeCode){
@@ -222,7 +242,7 @@ export function receive(s,event,t,base,oneTimeCode){
     const jobs=s.jobs.filter(j=>j.project===p.id)
     return p.title+' · '+jobs.filter(j=>j.closed).length+'/'+jobs.length
    }).join('\n')
-   result=[manual,roundSummary(s,t)].filter(Boolean).join('\n')||'Chưa có dự án đang mở.'
+   result=[manual,s.studio?.last?'Gần nhất · DA'+s.studio.last.id+' · '+s.studio.last.report:'',roundSummary(s,t)].filter(Boolean).join('\n')||'Chưa có dự án đang mở.'
   }else if(cmd==='lich'){
    result=s.posts?.filter(p=>!p.done).sort((a,b)=>a.due-b.due).slice(0,8).map(p=>new Date(p.due+VN).toISOString().slice(0,16).replace('T',' ')+' · '+p.channel+' · '+p.title).join('\n')||'Chưa có lịch đăng.'
   }else if(cmd==='tin'){
@@ -252,7 +272,8 @@ export const templates=[
  ['Báo cáo định kỳ','launch',['Tổng hợp số liệu','Đối soát','Nộp báo cáo']],
  ['Nghiên cứu công nghệ','room',['Xác định câu hỏi và tiêu chí','Lập phương án thử nghiệm','Thử mô hình','Phân tích số liệu','Báo cáo kết quả']],
  ['Sinh thái trạm Selene','moon',['Xác định nhu cầu môi trường','Chuẩn bị mô hình trồng cây','Theo dõi chu kỳ sinh trưởng','Đánh giá và đề xuất']],
- ['Quan sát Trái Đất','jet',['Xác định khu vực khảo sát','Thu thập hình ảnh','Xử lý và kiểm tra dữ liệu','Bàn giao bản đồ']]
+ ['Quan sát Trái Đất','jet',['Xác định khu vực khảo sát','Thu thập hình ảnh','Xử lý và kiểm tra dữ liệu','Bàn giao bản đồ']],
+ ['Nghiên cứu và chế tạo','build',['Thu thập dữ liệu','So sánh lịch bàn giao','Chế tạo mẫu','Đối chiếu thành phẩm']]
 ]
 export function ready(s){
  initStock(s)
@@ -278,13 +299,13 @@ function projectAction(s,op,d,t,source){
  ready(s)
  const title=txt(d.title),team=txt(d.team,42)||'Điều phối',note=txt(d.note,450)
  const project=s.projects.find(p=>p.id===Number(d.project))
- if(d.project&&Number(d.project)&&!project)throw Error('missing')
+ if(d.project&&Number(d.project)&&(!project||project.auto))throw Error('missing')
  if(op==='project'){
   const i=Number(d.template),type=Number.isInteger(i)&&templates[i]
   if(!type||!title)throw Error('title')
   const due=deadline(d.due,t)
-  if(s.jobs.filter(j=>!j.closed).length+type[2].length>48)throw Error('full')
-  if(s.projects.length>=80){
+  if(s.jobs.filter(j=>!j.robotLab&&!j.closed).length+type[2].length>48)throw Error('full')
+  if(s.projects.filter(p=>!p.auto).length>=80){
    const ix=s.projects.findLastIndex(p=>p.closed&&!p.lab)
    if(ix<0)throw Error('full')
    s.projects.splice(ix,1)
@@ -450,8 +471,8 @@ export function cityEvent(s,d,t){
  return msg
 }
 function trimJobs(s){
- if(s.jobs.length<=180)return
- const i=s.jobs.findLastIndex(j=>j.closed&&!s.projects?.some(p=>p.id===j.project&&!p.closed))
+ if(s.jobs.filter(j=>!j.robotLab).length<=180)return
+ const i=s.jobs.findLastIndex(j=>!j.robotLab&&j.closed&&!s.projects?.some(p=>p.id===j.project&&!p.closed))
  if(i<0)return
  const [old]=s.jobs.splice(i,1)
  if(old.city)s.retiredCity=[...(s.retiredCity||[]).slice(-511),old.city.key]
@@ -711,7 +732,7 @@ function dutyAction(s,op,d,t,source){
  }
  if(s.duty.on&&d.on!==true)s.duty.pausedAt=t
  s.duty.on=d.on===true
- if(s.duty.on){s.duty.next=t;wakeDuty(s,t)}
+ if(s.duty.on){s.duty.next=t;wakeDuty(s,t);if(s.studio)stepStudio(s,t)}
  return s.duty.on?'Đã bật ca trực tự động.':'Đã tạm dừng ca trực. Các nhiệm vụ đã giao vẫn chạy.'
 }
 
@@ -742,7 +763,7 @@ export function operations(s,rights={research:true,warehouse:true,costs:true}){
    r.free-=allocated;r.lab+=open
    return {...v,name:r.name,open,allocated,short:open-allocated,...(canCost?{price:r.price}:{} )}
   })
-  const lab={id:p.id,title:p.title,team:p.team,due:p.due,closed:p.closed,goal,requirements,materials,tasks,done,
+  const lab={id:p.id,...(p.auto?{automated:true}:{}),title:p.title,team:p.team,due:p.due,closed:p.closed,goal,requirements,materials,tasks,done,
    percent:p.closed?100:Math.floor(100*done/(tasks.length||1)),next:tasks.find(j=>j.phase!==3)?.title||(p.closed?'Đã nghiệm thu':'Chờ nghiệm thu')}
   if(canCost){
    const actual=spent(p.id)
@@ -776,7 +797,7 @@ export function operations(s,rights={research:true,warehouse:true,costs:true}){
 function workshop(s,op,d,t,source){
  const id=Number(d.id),sku=Number(d.sku),p=s.projects.find(v=>v.id===id)
  const note=txt(d.note,260)
- const project=()=>{if(!p||p.closed||!p.lab)throw Error('missing');return p.lab}
+ const project=()=>{if(!p||p.auto||p.closed||!p.lab)throw Error('missing');return p.lab}
  function part(){
   if(!Number.isInteger(sku)||sku<0||!s.catalog[sku])throw Error('quantity')
   s.supplyPlan??={}
@@ -791,7 +812,7 @@ function workshop(s,op,d,t,source){
    projectAction(s,'project',{title:d.title,team:d.team,due:d.due,template},t,source)
   }
   const x=op==='labCreate'&&!id?s.projects[0]:p
-  if(!x||x.closed||!!x.lab!==(op==='labEdit'))throw Error('missing')
+  if(!x||x.auto||x.closed||!!x.lab!==(op==='labEdit'))throw Error('missing')
   x.lab={goal,requirements,budget,needs:x.lab?.needs||[]}
   return 'Nghiên cứu · DA'+x.id+' · '+x.title
  }
@@ -839,4 +860,146 @@ function workshop(s,op,d,t,source){
   return memo+' × '+qty
  }
  throw Error('input')
+}
+
+
+// Autonomous research uses only the virtual company's data. Each cycle owns
+// four jobs. Only the factory job can credit inventory, via tick() above.
+const prototypeKinds=['plane','rocket','heli']
+const autoPlans={
+ plane:['Nhịp bàn giao máy bay về A1','So sánh thời gian nhận máy bay tại sân A1 khi có một hoặc hai vị trí bàn giao.',0],
+ rocket:['Điều phối bệ AU 07','So sánh lịch nhận mô hình vệ tinh tại AU 07. Mọi thao tác phóng do người chơi xác nhận.',1],
+ heli:['Tiếp nhận trực thăng ở bãi H','So sánh thời gian chờ giao trực thăng trong hai phương án tiếp nhận tại bãi H.',2]
+}
+const makerTeams=['Minh Tâm · R-02','Ngọc Mai · R-03','Thành Công · R-01','Đức Long · R-04']
+const makerStaff=[72,78,79,83]
+const labIntervals=[15,60,240,480,1440]
+export function openStudio(s,t){
+ if(s.studio)return
+ ready(s)
+ s.studio={on:true,minutes:480,choice:'rotate',next:t,serial:0,completed:0,project:0}
+ stepStudio(s,t)
+}
+function controlStudio(s,d,t){
+ if(!s.studio)throw Error('auth')
+ const a=s.studio
+ if(d.op==='prototype'){
+  if(a.project||!prototypeKinds.includes(d.kind))throw Error('busy')
+  beginPrototype(s,t,d.kind)
+  return 'Đã bắt đầu DA'+a.project
+ }
+ if(!labIntervals.includes(d.minutes)||!['rotate',...prototypeKinds].includes(d.choice)||typeof d.on!=='boolean')throw Error('input')
+ const enabled=!a.on&&d.on
+ const reschedule=d.minutes!==a.minutes
+ a.minutes=d.minutes;a.choice=d.choice;a.on=d.on
+ if(!a.project&&enabled)a.next=t
+ else if(reschedule)a.next=t+a.minutes*minute
+ stepStudio(s,t)
+ record(s,a.on?'Đã bật nghiên cứu và sản xuất tự động':'Đã dừng tạo đề tài mới',t)
+ return 'Đã lưu lịch nghiên cứu'
+}
+function beginPrototype(s,t,kind){
+ ready(s)
+ const a=s.studio
+ const [title,goal,sku]=autoPlans[kind],type=kinds[kind]
+ // Keep the latest nine automated studies. No human project or posting is removed.
+ const old=s.projects.filter(p=>p.auto&&p.closed).slice(8)
+ const expired=new Set(old.map(p=>p.id))
+ if(expired.size){
+  s.projects=s.projects.filter(p=>!expired.has(p.id))
+  s.jobs=s.jobs.filter(j=>!j.robotLab||!expired.has(j.project))
+ }
+ const sample=stock(s,sku)
+ const queue=s.jobs.filter(j=>!j.closed&&(j.team===type[1]&&j.end||j.city?.type===kind&&j.city?.run?.end))
+ const line=Math.max(t+45000,...queue.map(j=>j.end||j.city.run.end))
+ const finish=line+type[2]*1000
+ const seq=++a.serial
+ const p={id:++s.serial,title:title+' · '+String(seq).padStart(3,'0'),template:10,team:'Đội mô phỏng · Aurora 13',
+  created:t,due:0,closed:0,note:goal,
+  lab:{goal,requirements:'Dữ liệu kho, hàng chờ tại '+type[1]+' và một mẫu 3D. Dùng tài nguyên mô phỏng, không ghi chi.',needs:[],budget:0},
+  auto:{kind,sku,seq,sample,queued:queue.length,line,finish}}
+ a.project=p.id;a.next=t+a.minutes*minute
+ s.projects.unshift(p)
+ const times=[t,t+20000,t+45000,finish,finish+12000]
+ const names=['Lấy mẫu dữ liệu tại '+type[1],'So sánh hai lịch bàn giao',type[0]+' · '+type[3],'Đối chiếu thành phẩm và lập báo cáo']
+ for(let i=0;i<4;i++){
+  const production=i===2
+  const j={id:++s.seq,kind:production?kind:'experiment',robotLab:true,operator:makerStaff[i],project:p.id,step:i+1,
+   title:names[i],team:production?type[1]:makerTeams[i],technician:makerTeams[i],source:'Aurora 13 · Tự động',
+   phase:i?0:1,created:t,start:production?line:times[i],until:times[i+1],end:production?finish:0,due:0,closed:0,
+   note:i?'Chờ bước trước':'Đọc tồn kho và lịch giao 3D'}
+  if(production)p.auto.order=j.id
+  s.jobs.unshift(j)
+ }
+ record(s,'DA'+p.id+' · Tự tạo đề tài · '+p.title,t)
+}
+function stepStudio(s,t){
+ const a=s.studio
+ if(!a)return false
+ let changed=false
+ if(a.project){
+  const p=s.projects.find(x=>x.id===a.project&&x.auto)
+  if(!p)return false
+  const info=p.auto,kind=info.kind,type=kinds[kind]
+  const jobs=s.jobs.filter(j=>j.project===p.id&&j.robotLab).sort((a,b)=>a.step-b.step)
+  const final=jobs[3]
+  for(const j of jobs){
+   if(j.closed||j.end||j.start>t)continue
+   if(jobs[j.step-2]&&!jobs[j.step-2].closed)break
+   if(!j.phase){j.phase=1;j.note=j.title;changed=true}
+   if(j.until>t)break
+   if(j.step===1){
+    j.result='Khả dụng '+info.sample.available+' · Đã giữ '+info.sample.reserved+' · '+info.queued+' lệnh trước mẫu này.'
+   }else if(j.step===2){
+    // A small discrete-event simulation of virtual arrivals. The experiment
+    // compares two staffing layouts, never overrides the actual factory queue.
+    const count=Math.min(12,3+info.queued+info.sample.reserved)
+    const trial=slots=>{
+     const free=Array(slots).fill(0)
+     let wait=0
+     for(let i=0;i<count;i++){
+      const arrival=i*Math.max(1,Math.ceil(type[2]/2))
+      const k=free.indexOf(Math.min(...free)),start=Math.max(arrival,free[k])
+      wait+=start-arrival;free[k]=start+type[2]
+     }
+     return Math.round(wait/count)
+    }
+    const one=trial(1),two=trial(2)
+    info.trial={count,one,two}
+    j.result=count+' lượt giả lập · Chờ trung bình '+one+' giây với 1 vị trí, '+two+' giây với 2 vị trí.'
+   }else{
+    if(!jobs[2]?.closed||!info.delivery||!info.trial)break
+    j.result=info.delivery+' '+jobs[1].result
+   }
+   j.closed=j.until;j.phase=3;j.note=j.result;changed=true
+   record(s,'DA'+p.id+' · '+j.team+' · '+j.result,j.until)
+  }
+  if(final?.closed){
+   p.closed=final.closed;p.auto.report=final.result;a.project=0;a.completed++
+   a.last={id:p.id,title:p.title,at:p.closed,report:final.result}
+   if(!(s.cityAlerts??s.alerts))info.zalo={status:'off',at:t}
+   else if(!s.bot||!s.peer)info.zalo={status:'unpaired',at:t}
+   else{
+    const m=notify(s,'AURORA 13 · Hoàn tất DA'+p.id+'\n'+p.title+'\n'+final.result+'\n/duan · /nghiencuu · /kho',t,true)
+    if(m){m.study=p.id;studioNotice(s,m,'queued',t)}
+    else info.zalo={status:'full',at:t}
+   }
+   if(a.next<=t)a.next=t+a.minutes*minute
+   changed=true
+  }
+ }
+ if(!a.project&&a.on&&a.next<=t&&s.duty?.on){
+  const kind=a.choice==='rotate'?prototypeKinds[a.serial%3]:a.choice
+  beginPrototype(s,t,kind)
+  changed=true
+ }
+ return changed
+}
+function studioWake(s){
+ const a=s.studio
+ if(!a)return 0
+ if(!a.project)return a.on&&s.duty?.on?a.next:0
+ const open=s.jobs.filter(j=>j.project===a.project&&!j.closed).sort((a,b)=>a.step-b.step)[0]
+ if(!open||open.end)return 0
+ return open.phase?open.until:open.start
 }

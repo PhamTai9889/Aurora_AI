@@ -6,7 +6,19 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 10 · Dự án tự động
+## Aurora Work 11 · Nghiên cứu, chế tạo và bàn giao trong Aurora 13
+
+[Thành phố 3D đồng bộ](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#factory) · [Đề tài và lịch sản xuất](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=research) · [Kho](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=stock)
+
+Bản 3D sử dụng Aurora 13 Manchester & Selene với trường học, khu đất, Đội AI, xưởng, phương tiện và các hoạt động trên Mặt Trăng. Các nút **Việc web**, **Đội AI** và **Lệnh sản xuất** nối với văn phòng riêng trên Cloudflare. Trên GitHub Pages hoặc HTML ngoại tuyến, dùng **3D đồng bộ** để mở đúng miền của tài khoản. Giữ bản lưu JSON khi chuyển thiết bị hoặc chuyển miền. Tệp Aurora 13 giữ bộ điều phối lắp ráp riêng, các đề tài tự động chạy bằng quy tắc mô phỏng của máy chủ.
+
+1. Khi chế độ ca trực được bật, Cloudflare tự lập đề tài đầu tiên rồi lập đề tài tiếp theo mỗi 8 giờ. Mặc định luân phiên máy bay, tên lửa mô phỏng và trực thăng. Chủ văn phòng có thể đổi loại, đặt chu kỳ 15 phút, 1 giờ, 4 giờ, 8 giờ hoặc 24 giờ trong **Lịch tự động**. Tắt lịch sẽ để đơn hiện tại hoàn tất. Khi đội rảnh, **Chế tạo ngay** khởi động một đề tài riêng.
+2. Nhân viên và robot mô phỏng lấy dữ liệu kho, lượt chờ và so sánh thời gian chờ giả lập khi bố trí một hoặc hai vị trí nhận hàng. Đây là bài toán điều phối trong mô hình. Hệ thống không sửa định mức, ghi chi thực tế hoặc duyệt bài của nhân viên thật.
+3. Sau 45 giây chuẩn bị và khi dây chuyền sẵn sàng, xưởng tạo một lệnh có mã riêng. **Xem 3D** mở cảnh tương ứng. Mở trang giữa chừng sẽ thấy công đoạn theo giờ máy chủ. Lệnh tiếp tục khi đóng trang. Trình duyệt dựng cảnh và nhận thành phẩm khi kết nối lại. Máy bay về A1, trực thăng về bãi H, tên lửa xếp hàng nếu bệ AU 07 đang bận. Cần người chơi xác nhận phóng.
+4. Sau khi máy chủ ghi nhận thành phẩm, bộ phận bàn giao đối chiếu và lưu báo cáo. Văn phòng giữ 9 hồ sơ tự động gần nhất. Kho và tổng số lượt đã hoàn thành được giữ độc lập. Dự án tự tạo của người dùng có quy trình phê duyệt riêng.
+5. Khi bot đã ghép và bật **Zalo Bot → Cài đặt báo tin → Kết quả nhiệm vụ 3D và sản xuất**, mỗi đề tài đưa một báo cáo tổng kết vào hàng đợi của chủ văn phòng. Hồ sơ mới ghi thời điểm Zalo tiếp nhận yêu cầu gửi, lần thử lại hoặc lý do chưa gửi. Đây là trạng thái do máy chủ ghi nhận, không xác nhận người nhận đã đọc. Theo dõi số tin đã gửi, chờ và lỗi ở trang bot. Dùng **/duan** xem kết quả gần nhất hoặc **/nghiencuu** và **/kho** để tra cứu.
+
+## Các dự án kiểm tra định kỳ
 
 Mở [Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=overview) bằng tài khoản chủ. Khi ca trực hoạt động, bốn nhóm tự chạy kể cả lúc chưa tạo dự án. Dòng tiến độ cập nhật mỗi giây khi có kết nối. Chọn một dòng để xem bốn bước, lần lấy số liệu gần nhất và sáu báo cáo mới nhất.
 

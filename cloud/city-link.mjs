@@ -1,5 +1,5 @@
-import {watchOffice,trialState} from './live.js?v=10'
-import {apply,stages,storeTrial,cityEvent,roundJobs} from './jobs.js?v=10'
+import {watchOffice,trialState} from './live.js?v=11'
+import {apply,stages,storeTrial,cityEvent,roundJobs} from './jobs.js?v=11'
 
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -42,7 +42,7 @@ export function connectCity(ui){
   if($('dutyInfo'))$('dutyInfo').textContent=owner()?(state.duty?state.duty.name+' · '+(state.duty.person||state.duty.team)+' · '+state.duty.robot+' trực 24/7':'Máy chủ xử lý các lệnh đã nhận khi đóng web.'):trial()?'Bản thử chỉ chạy trên máy. Đăng nhập văn phòng để giao việc 24/7.':'Chỉ hiển thị việc được giao cho bạn.'
   const match=v=>String(v).toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
   const all=state.jobs.filter(j=>(staff===null||assigned(j)===staff)&&(!query||match([j.title,j.team,'#'+j.id].join(' ')).includes(match(query))))
-  const list=all.filter(j=>mode==='all'||(mode==='open'?j.phase!==3:mode==='3d'?j.city:mode==='2'?j.phase===2:j.phase===3))
+  const list=all.filter(j=>mode==='all'||(mode==='open'?j.phase!==3:mode==='3d'?j.city||j.robotLab:mode==='2'?j.phase===2:j.phase===3))
   list.sort((a,b)=>(b.id===focusJob)-(a.id===focusJob)||b.id-a.id)
   const update=JSON.stringify([mode,focusJob,list,state.me?.rights])
   if(signature!==update){
@@ -58,9 +58,9 @@ export function connectCity(ui){
      person&&action('locate','Tìm '+person.name,idx),
      j.end&&j.phase===1&&['plane','rocket'].includes(j.kind)&&owner()&&action('watch','Xem lắp ráp',j.kind==='plane'?0:1)
     ].filter(Boolean)
-    const text=j.city?.percent!=null?' · '+j.city.percent+'%':''
+    const text=j.robotLab&&j.phase===1?' · '+Math.max(0,Math.min(99,Math.floor(100*(state.now-j.start)/(j.until-j.start))))+'%':j.city?.percent!=null?' · '+j.city.percent+'%':''
     return `<article class="wcJob ${focusJob===j.id?'wcFocus':''}" data-work-id="${j.id}">
-     <div class="wcLine"><small>#${j.id} ${j.city?.watch?'· Ca tự động':j.city?'· Mô phỏng':j.end?'· Dây chuyền':''}</small><b>${phase(j)}${text}</b></div>
+     <div class="wcLine"><small>#${j.id} ${j.robotLab?'· Nghiên cứu 3D':j.city?.watch?'· Ca tự động':j.city?'· Mô phỏng':j.end?'· Dây chuyền':''}</small><b>${phase(j)}${text}</b></div>
      <h3>${esc(j.title)}</h3><p>${esc(j.team)}${j.due?' · Hạn '+when(j.due):''}</p>
      ${j.note?'<p>'+esc(j.note)+'</p>':''}
      ${j.result&&!j.city?'<p>Kết quả · '+esc(j.result)+'</p>':''}
