@@ -1,4 +1,4 @@
-# Aurora Space · Khám phá vũ trụ và điều hành nội bộ
+# Aurora 14 Ultimate · Khám phá vũ trụ và điều hành nội bộ
 
 [**Văn phòng 24/7**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) · [**Mở trang web**](https://phamtai9889.github.io/Aurora_AI/) · [Vào thành phố 3D](https://phamtai9889.github.io/Aurora_AI/aurora.html) · [Tải gói đầy đủ](https://github.com/PhamTai9889/Aurora_AI/archive/refs/heads/main.zip)
 
@@ -6,11 +6,40 @@
 
 Xây thành phố, điều hành xưởng, tự lái máy bay và trực thăng, phóng vệ tinh ở AU 07 và khám phá Mặt Trăng. Mọi hoạt động là mô phỏng 3D. Giao diện, hướng dẫn và lệnh bằng tiếng Việt.
 
-## Aurora Work 11 · Nghiên cứu, chế tạo và bàn giao trong Aurora 13
+## Aurora 14 Ultimate
+
+[Điều hành AI](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=command) · [Trò chuyện trong thành phố](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#talk) · [Gặp lớp học](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#academy) · [Thẻ du khách](https://phamtai9889.github.io/Aurora_AI/visit.html)
+
+### Tham quan và đặt câu hỏi
+
+- Bấm **Trò chuyện** trên sa bàn, trong một tòa nhà, ở xưởng hoặc trên Mặt Trăng. Vào **Đội trực**, chọn **Hỏi** hoặc **Xem** khi có nhân vật ở đó. Bấm dấu trừ để thu gọn. Hội thoại của từng khu chỉ giữ trong thẻ trình duyệt hiện tại.
+- Thử hỏi “Bạn đang làm gì?”, “Có những phòng nào?”, “Đã đến bước nào?” hoặc chọn **Đố vui**. Người trực sử dụng dữ liệu mô phỏng và câu trả lời theo từng chủ đề. Khu chưa có nhân vật có hướng dẫn viên ảo. Nếu bạn đã bật Qwen, câu hỏi mở có thể dùng mô hình đó. Đừng nhập thông tin bí mật. Tính năng giọng nói tùy thuộc trình duyệt và có thể dùng dịch vụ nhận dạng bên ngoài.
+- Tại trường, **Dự giờ** cho phép quan sát lớp từ trên cao. **Vào lớp** dùng chế độ đi bộ. Chọn giáo viên hoặc học sinh, đặt câu hỏi hoặc theo dõi cuộc trao đổi. Thành phố mới có trường khởi đầu. Với bản lưu cũ chưa có trường, bạn chọn lô để xây mà không ghi đè công trình.
+- **Quảng trường chung** cho phép chủ văn phòng và nhân viên đăng nhập bấm **Tham gia** để chia sẻ mã tài khoản và vị trí ảo. Dùng WASD, phím mũi tên hoặc nút cảm ứng. Chọn **Rời nhóm** để dừng. Vị trí hết hạn sau khoảng 10 giây mất kết nối. Phạm vi hiện diện chung là quảng trường.
+- **Hộ chiếu không gian** tạo vé miễn phí lưu trên thiết bị. Không cần đăng nhập. Vé mô phỏng trong văn phòng dùng sổ CR riêng.
+
+### Tám mục điều hành mới
+
+1. **Điều hành AI** dùng quy tắc theo lịch hoặc ưu tiên bù số lượng còn thiếu. Đặt mục tiêu từng loại và giới hạn CR cho mỗi lô. Xếp tối đa 10 mẫu mỗi lần, tổng 20 mẫu chờ.
+2. **Cung ứng & duyệt** cho biết vật tư, định mức, nhà cung cấp mô phỏng và đề nghị nhập kho. Thiếu vật tư, quá ngân sách hoặc robot bảo trì sẽ làm lô chờ. Khi đủ điều kiện, máy chủ chạy tiếp nếu lịch còn bật.
+3. **Tài chính mô phỏng** sử dụng quỹ khởi đầu 25.000 CR riêng cho mỗi văn phòng khi nâng cấp. Tiền công, mua hàng và hợp đồng đều là số liệu giả lập. Xem theo tháng hoặc xuất CSV. Các chức năng cũ về tiền thật và sổ công ty giữ riêng.
+4. **Nhân sự & robot** hiển thị bốn cặp nhân viên và robot chế tạo, số ca, lương theo lượt, kinh nghiệm, thời gian sạc và bảo trì. Trong **Tài khoản**, chọn mẫu vị trí và kiểm tra từng quyền trước khi tạo lời mời. Nhân viên được cấp quyền điều phối có thể xếp một mẫu mỗi lần. Phi hành gia được cấp quyền có thể chuyển từng kiện tiếp tế. Duyệt vốn và mua hàng thuộc chủ văn phòng.
+5. **Điều vận** hiển thị chuyến hàng theo đồng hồ máy chủ và liên kết sa bàn vận tải. Tuyến A1 và bãi H dùng phương tiện có sẵn.
+6. **Trạm Selene** theo dõi các ca khảo sát mỗi giờ, mẫu địa chất và bốn hạng mục trong tiền đồn. Mỗi chuyến tiếp tế bổ sung 3 mẫu. Cần 4 mẫu cho một hạng mục. Bạn có thể tạm dừng khảo sát hoặc tắt tự xây.
+7. **Du lịch vũ trụ** theo dõi đặt chỗ nội bộ và doanh thu CR mô phỏng.
+8. **Camera & phát lại** mở cảnh 3D trực tiếp và nhật ký 24 giờ, tối đa 480 sự kiện. Lệnh lắp ráp máy bay và tên lửa có thể phát lại quy trình chuẩn 53 giây, điều chỉnh thời gian và xem lại từ đầu. Đây là cảnh dựng lại từ loại lệnh. Các sự kiện khác mở khu vực tương ứng. Không có ghi hình webcam hay ghi video nền.
+
+### Báo cáo và điều khiển Zalo
+
+Nhắn trong cuộc trò chuyện riêng đã ghép. Dùng **/ceo**, **/dexuat**, **/vatlieu**, **/nhansu**, **/camera 06**, **/selene** hoặc **/taichinh**. Bạn cũng có thể hỏi “Nhân viên nào đang rảnh?”, “Kho còn thiếu gì?” hoặc “Báo cáo tài chính tháng này”. Dùng **/lo 3 may bay** để xếp lô hoặc **/chapnhan P1** và **/tuchoi P1** với đúng mã phiếu. Mỗi phiếu chỉ được quyết định một lần. Xem kết quả gửi trong hồ sơ của từng dự án.
+
+Máy chủ Cloudflare xử lý hàng chờ ngay cả khi bạn đóng web. Trình duyệt dựng hình khi mở lại. Cấu hình bot nằm trên máy chủ. Không đặt token vào mã nguồn, tệp chia sẻ hoặc nội dung hội thoại. Dùng phòng thử nghiệm có dữ liệu mẫu tại [Bản thử](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?demo=1&tab=command) để làm quen mà không tác động đến văn phòng riêng.
+
+## Nghiên cứu, chế tạo và bàn giao trong Aurora 14
 
 [Thành phố 3D đồng bộ](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/aurora.html#factory) · [Đề tài và lịch sản xuất](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=research) · [Kho](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=stock)
 
-Bản 3D sử dụng Aurora 13 Manchester & Selene với trường học, khu đất, Đội AI, xưởng, phương tiện và các hoạt động trên Mặt Trăng. Các nút **Việc web**, **Đội AI** và **Lệnh sản xuất** nối với văn phòng riêng trên Cloudflare. Trên GitHub Pages hoặc HTML ngoại tuyến, dùng **3D đồng bộ** để mở đúng miền của tài khoản. Giữ bản lưu JSON khi chuyển thiết bị hoặc chuyển miền. Tệp Aurora 13 giữ bộ điều phối lắp ráp riêng, các đề tài tự động chạy bằng quy tắc mô phỏng của máy chủ.
+Bản 3D sử dụng Aurora 14 Manchester & Selene với trường học, khu đất, Đội AI, xưởng, phương tiện và các hoạt động trên Mặt Trăng. Các nút **Việc web**, **Đội AI** và **Lệnh sản xuất** nối với văn phòng riêng trên Cloudflare. Trên GitHub Pages hoặc HTML ngoại tuyến, dùng **3D đồng bộ** để mở đúng miền của tài khoản. Giữ bản lưu JSON khi chuyển thiết bị hoặc chuyển miền. Tệp Aurora 14 giữ bộ điều phối lắp ráp riêng, các đề tài tự động chạy bằng quy tắc mô phỏng của máy chủ.
 
 1. Khi chế độ ca trực được bật, Cloudflare tự lập đề tài đầu tiên rồi lập đề tài tiếp theo mỗi 8 giờ. Mặc định luân phiên máy bay, tên lửa mô phỏng và trực thăng. Chủ văn phòng có thể đổi loại, đặt chu kỳ 15 phút, 1 giờ, 4 giờ, 8 giờ hoặc 24 giờ trong **Lịch tự động**. Tắt lịch sẽ để đơn hiện tại hoàn tất. Khi đội rảnh, **Chế tạo ngay** khởi động một đề tài riêng.
 2. Nhân viên và robot mô phỏng lấy dữ liệu kho, lượt chờ và so sánh thời gian chờ giả lập khi bố trí một hoặc hai vị trí nhận hàng. Đây là bài toán điều phối trong mô hình. Hệ thống không sửa định mức, ghi chi thực tế hoặc duyệt bài của nhân viên thật.
@@ -34,7 +63,7 @@ Mở [Tổng quan](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/off
 - Mở **Công việc AI → Tạm dừng ca trực** để ngừng cả bốn dự án, **Bật ca trực 24/7** để tiếp tục. Các lệnh bạn đã giao được xử lý riêng. Bản thử trên trình duyệt chỉ cập nhật khi mở trang.
 - Tài khoản Zalo đã ghép có thể tra tiến độ bằng **/duan**, **/3d** hoặc **/baocao**. Các lượt kiểm tra không tự gửi tin riêng từng phút. Tùy chọn báo tin và báo cáo theo lịch vẫn được giữ.
 
-## 30 mục nội bộ và cổng du khách
+## 38 mục nội bộ và cổng du khách
 
 * [Trang du khách](https://phamtai9889.github.io/Aurora_AI/) có tám hành tinh, mô hình quỹ đạo, so sánh thông số, thư viện và đố vui. [Trạm điều hành cũ](https://phamtai9889.github.io/Aurora_AI/portal.html) vẫn giữ trợ lý Miu, hướng dẫn và các đường vào 3D.
 * [Văn phòng](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office) yêu cầu đăng nhập. Khách có thể chủ động chọn **Xem bản thử** với dữ liệu mẫu lưu tại trình duyệt. Phiên đang đăng nhập luôn mở dữ liệu theo quyền thật. Dùng cửa sổ riêng tư để xem bản thử nếu đã đăng nhập.
@@ -81,7 +110,7 @@ Chọn **Hỏi Miu** ở góc phải. Trên điện thoại, nút nằm trong th
 
 Miu chỉ tra cứu và hướng dẫn. Câu hỏi không được chuyển sang Zalo hoặc dịch vụ AI bên ngoài. Bấm nút mở trong câu trả lời để thực hiện thao tác tại đúng màn hình. Dùng nút ↺ để xóa hội thoại. Tin nhắn không được lưu khi tải lại trang. Không gửi mã, khóa đăng nhập hay token trong khung chat. Bot Zalo đã ghép vẫn dùng kênh và tập lệnh riêng.
 
-## 30 mục quản lý trên web
+## 38 mục quản lý trên web
 
 [**Quản lý tài khoản**](https://aurora-ai-ops-9889.aurora-phamtai9889.workers.dev/office?tab=accounts) · [Hướng dẫn quản trị và nộp việc](HUONG-DAN-NHAN-VIEN.md)
 

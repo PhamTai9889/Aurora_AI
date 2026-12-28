@@ -1,5 +1,5 @@
-import {watchOffice,trialState} from './live.js?v=11'
-import {apply,stages,storeTrial,cityEvent,roundJobs} from './jobs.js?v=11'
+import {watchOffice,trialState} from './live.js?v=14'
+import {apply,stages,storeTrial,cityEvent,roundJobs} from './jobs.js?v=14'
 
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -211,7 +211,7 @@ export function connectCity(ui){
     try{if(state.world)sessionStorage.removeItem('Aurora.queue.'+state.world)}catch{}
     outbox.clear()
     if($('wc'))ui.close()
-    ui.clear()
+    ui.world14?.(null);ui.clear()
    }
    const old=state
    account=identity(v)
@@ -233,6 +233,7 @@ export function connectCity(ui){
    }
    events.use(!!v.me)
    connection=(trial()?'Bản thử · Máy này':member()?v.me.name:'Văn phòng riêng')+' · '+when(v.now)
+   ui.world14?.(v.city14)
    if(owner())ui.sync(v)
    else ui.sync(false)
    opening=false

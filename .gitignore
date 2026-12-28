@@ -22,3 +22,5 @@ cloud/public/*
 
 !cloud/public/work.css
 !cloud/public/lab.js
+!cloud/public/ultimate.css
+!cloud/public/control14.js

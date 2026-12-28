@@ -41,7 +41,8 @@ export function officeView(s,t,id=owner){
  }))
  const r=me.rights
  const sections=r.research||r.costs||r.warehouse?{sections:operations(s,r)}:{}
- return {now:t,me,jobs,...sections,news:me.rights.news?(s.messages||[]).filter(r=>r.channel==='news'&&!r.project).slice(0,25).map(r=>({at:r.created,text:r.note})):[]}
+ const shared=s.u14&&(r.flight||r.lead)?{progress:{count:s.u14.completed,modules:s.u14.modules.length,science:s.u14.science,transit:s.u14.freight.filter(f=>!f.done).length,...(r.lead?{pending:s.u14.offers.filter(o=>o.state==='pending').length}:{} )}}:{}
+ return {now:t,me,jobs,...sections,...shared,news:me.rights.news?(s.messages||[]).filter(r=>r.channel==='news'&&!r.project).slice(0,25).map(r=>({at:r.created,text:r.note})):[]}
 }
 export function logout(s,sid,who){
  if(who===owner)s.keys=s.keys.filter(k=>k.id!==sid)
@@ -53,7 +54,7 @@ function disable(s,m){
  s.challenges=s.challenges.filter(k=>k.user!==m.id)
 }
 function rights(d){
- return {take:d.take===true,submit:d.submit===true,comment:d.comment===true,news:d.news===true,research:d.research===true,warehouse:d.warehouse===true,costs:d.costs===true}
+ return {take:d.take===true,submit:d.submit===true,comment:d.comment===true,news:d.news===true,research:d.research===true,warehouse:d.warehouse===true,costs:d.costs===true,flight:d.flight===true,lead:d.lead===true}
 }
 async function session(s,id,t,json){
  const token=secret(),key={id:await digest(token),until:t+lifetime}
@@ -167,6 +168,12 @@ export async function manage(s,sid,d,t,u,json){
 export function dispatch(s,who,d,t,file){
  const m=employee(s,who)
  const j=s.jobs.find(v=>v.kind==='task'&&v.id===Number(d.id))
+ if(who!==owner&&d.op==='ultimate'){
+  check(m?.enabled&&((m.rights.lead&&d.task==='batch'&&d.qty===1)||(m.rights.flight&&d.task==='dispatch'&&d.index===3&&d.qty===1)))
+  const result=apply(s,'ultimate',d,t,m.name,m.id)
+  notify(s,m.name+' · '+result,t)
+  return
+ }
  if(who!==owner){
   check(m?.enabled&&j&&j.member===who&&['take','submit','comment'].includes(d.op)&&m.rights[d.op])
   check(!j.closed,'phase')

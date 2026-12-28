@@ -1,3 +1,4 @@
+import {init14,city14} from './ultimate.mjs'
 import {identity,officeView,accessErrors,manage,logout,dispatch} from './access.mjs'
 import {maxBody,attachments,upload,download} from './files.mjs'
 import {openStudio,studioNotice,clearNotices,fresh,wakeDuty,cityEvent,apply,tick,receive,record,nextWake,notify} from './jobs.mjs'
@@ -61,6 +62,7 @@ export class AuroraOffice{
  async write(fn){
   const outcome=await this.ctx.blockConcurrencyWhile(async()=>{
    const s=await this.read(),t=Date.now()
+   if(this.env.AUTO_STUDIO==='1'&&(s.keys?.length||s.bot))init14(s,t)
    tick(s,t)
    if(!s.duty&&(s.keys?.length||s.bot))wakeDuty(s,t)
    if(this.env.AUTO_STUDIO==='1'&&!s.studio&&(s.keys?.length||s.bot))openStudio(s,t)
@@ -165,11 +167,11 @@ export class AuroraOffice{
  }
  async route(req){
   const u=new URL(req.url),op=u.pathname.slice(5),t=Date.now()
-  if(op==='health')return json({service:'Aurora AI',version:11,online:true})
+  if(op==='health')return json({service:'Aurora AI',version:14,online:true})
   if(!this.env.AURORA_MASTER)return json({error:'setup'},503)
   let s=await this.read()
   if(u.pathname==='/internal/duty'){
-   if((s.keys?.length||s.bot)&&(this.env.AUTO_STUDIO==='1'&&!s.studio||!s.duty||s.duty.on&&(!s.duty.rounds||s.duty.next<=t)||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
+   if((s.keys?.length||s.bot)&&(this.env.AUTO_STUDIO==='1'&&(!s.studio||!s.u14)||!s.duty||s.duty.on&&(!s.duty.rounds||s.duty.next<=t)||nextWake(s)&&nextWake(s)<=t))await this.write(()=>true)
    return json({ok:true})
   }
   if(op==='webhook'){
@@ -209,13 +211,24 @@ export class AuroraOffice{
     v.keys=v.keys.filter(k=>k.until>now).slice(-5)
     v.keys.push({id,until:now+lifetime})
     wakeDuty(v,now)
+    if(this.env.AUTO_STUDIO==='1'){init14(v,now);openStudio(v,now)}
     return json(officeView(v,now),200,pass)
    })
   }
   if(req.method==='GET'&&!who&&['state','sync','city'].includes(op))return json({login:false})
   if(!who)return json({error:'auth'},401)
+  if(op==='plaza'&&req.method==='POST'){
+   // Only explicit visitors publish a short-lived game position. No coordinates outside the simulation.
+   const peers=this.plaza??=new Map()
+   for(const [id,p] of peers)if(t-p.at>9500||identity(s,p.session,t)!==id)peers.delete(id)
+   if(input.leave){peers.delete(who);return json({ok:true})}
+   if(![input.x,input.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=8))return json({},400)
+   if(!peers.has(who)&&peers.size>=32)return json({error:'full'},429)
+   peers.set(who,{id:who,x:input.x,z:input.z,session:sid,at:t})
+   return json({you:who,peers:Array.from(peers.values(),({id,x,z})=>({id,x,z}))})
+  }
   if(req.method==='GET'){
-   if(who==='owner'&&['state','city'].includes(op)&&(this.env.AUTO_STUDIO==='1'&&!s.studio||!s.duty||s.duty.on&&!s.duty.rounds)){
+   if(who==='owner'&&['state','city'].includes(op)&&(this.env.AUTO_STUDIO==='1'&&(!s.studio||!s.u14)||!s.duty||s.duty.on&&!s.duty.rounds)){
     await this.write((v,now)=>{wakeDuty(v,now)})
     s=await this.read()
    }
@@ -242,7 +255,7 @@ export class AuroraOffice{
      result:j.result,note:j.note,feedback:j.feedback,city:j.city,hasFile:!!(j.file||j.url)
     }))
     const production=owner?{studio:s.studio?{id:s.studio.project,last:s.studio.last?.id,next:s.studio.on&&s.duty?.on?s.studio.next:0}:null,world:s.world,duty:s.duty?.on?s.duty.current:null,counts:s.counts,light:s.light,lightAt:s.lightAt,active:jobs.filter(j=>j.phase===1&&j.end)}:{}
-    return json({now:t,me:{id,name,role,rights},jobs,accounts,...production})
+    return json({now:t,me:{id,name,role,rights},jobs,accounts,city14:owner||rights?.flight?city14(s.u14):undefined,...production})
    }
    if(op==='file')return download(this.db,s,who,u.searchParams.get('id'))
    if(who!=='owner')return json({login:false})
@@ -317,6 +330,7 @@ export default {
   }
   // Serve stable HTML URLs so a cached response can also be used for offline navigation.
   if(url.pathname==='/index.html')url.pathname='/'
+  if(url.pathname==='/visit.html')url.pathname='/visit'
   if(url.pathname==='/portal.html')url.pathname='/portal'
   if(url.pathname==='/aurora.html')url.pathname='/aurora'
   const r=await env.ASSETS.fetch(new Request(url,req))
@@ -324,7 +338,7 @@ export default {
   out.headers.set('X-Frame-Options','DENY')
   out.headers.set('Referrer-Policy','no-referrer')
   out.headers.set('X-Content-Type-Options','nosniff')
-  out.headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
+  out.headers.set('Permissions-Policy','camera=(), microphone=(self), geolocation=()')
   if(url.pathname.startsWith('/office')){
    out.headers.set('Cache-Control','no-store')
    out.headers.set('Content-Security-Policy',`default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://${url.host}`)

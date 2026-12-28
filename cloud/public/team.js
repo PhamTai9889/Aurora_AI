@@ -8,7 +8,7 @@ const when=t=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'
 const stages=['Chờ nhận','Đang làm','Chờ duyệt','Hoàn tất']
 const fileLink=j=>j?.file?`<a class="plain attachment" download href="/api/file?id=${encodeURIComponent(j.file.id)}">↓ ${e(j.file.name)} · ${Math.ceil(j.file.size/1000)} KB</a>`:''
 const urlLink=j=>j?.url&&/^https:\/\//.test(j.url)?`<a class="plain" target="_blank" rel="noopener noreferrer" href="${e(j.url)}">Mở liên kết ↗</a>`:''
-const rightsNames={take:'Nhận việc',submit:'Nộp kết quả',comment:'Trao đổi trong việc',news:'Xem bảng tin chung',research:'Xem các đề tài, tiến độ và nhu cầu nghiên cứu',warehouse:'Xem tồn kho và nhu cầu xưởng',costs:'Xem chi phí, đơn giá và ngân sách nghiên cứu'}
+const rightsNames={lead:'Điều phối sản xuất mô phỏng, từng mẫu',flight:'Xem trạm và giao chuyến tiếp tế Selene',take:'Nhận việc',submit:'Nộp kết quả',comment:'Trao đổi trong việc',news:'Xem bảng tin chung',research:'Xem các đề tài, tiến độ và nhu cầu nghiên cứu',warehouse:'Xem tồn kho và nhu cầu xưởng',costs:'Xem chi phí, đơn giá và ngân sách nghiên cứu'}
 const permissionList=m=>Object.keys(rightsNames).filter(k=>m.rights[k]).map(k=>rightsNames[k]).join(' · ')||'Chỉ xem việc được giao'
 export function memberPicker(s,id){
  if(!s.accounts?.length)return ''
@@ -108,6 +108,7 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
   ${m?'':`<label for="roster">Hồ sơ nhân sự</label><select id="roster" name="roster"><option value="">Nhân viên khác</option>${free}</select>`}
   <label for="accountName">Họ tên</label><input name="name" id="accountName" required maxlength="42" value="${e(name)}" ${m?'readonly':''}>
   <label for="accountTitle">Vị trí hoặc bộ phận</label><input name="title" id="accountTitle" maxlength="60" value="${e(title)}">
+  <label>Mẫu vị trí<select id="role14"><option value="">Tùy chỉnh từng quyền</option><option value="1">Nhân viên</option><option value="2">Giám đốc</option><option value="3">Nhà khoa học</option><option value="4">Thủ kho</option><option value="5">Phi hành gia</option></select></label>
   <div class="roleBox"><b>Quyền cá nhân</b>${Object.entries(rightsNames).map(([k,v])=>`<label><input name="${k}" type="checkbox" ${perms[k]?'checked':''}>${v}</label>`).join('')}</div>
   <p>Nhân viên chỉ nhận và nộp việc của mình. Các mục nghiên cứu, vật tư và chi phí cho phép xem toàn công ty theo từng quyền đã chọn. Chủ văn phòng giữ quyền duyệt, ghi sổ và quản trị bot.</p>`,m?'Lưu quyền':'Tạo và lấy liên kết mời',async d=>{
    const options={id:m?.id,name:d.name,title:d.title,staff:d.roster?Number(d.roster):null}
@@ -115,6 +116,14 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
    const r=await access(m?'permissions':'create',options)
    if(m)update(r);else{filter=search='';invitation(r)}
   })
+  $('role14').onchange=()=>{
+   const presets=['','news','news research warehouse costs lead flight','news research','news warehouse','news research flight']
+   const id=+$('role14').value
+   if(!id)return
+   const grant=('take submit comment '+presets[id]).split(' ')
+   for(const k of Object.keys(rightsNames))fields.querySelector('[name="'+k+'"]').checked=grant.includes(k)
+   $('accountTitle').value=$('role14').selectedOptions[0].textContent
+  }
   if(!m)$('roster').onchange=()=>{const data=directory[$('roster').value];$('accountName').value=data?.[0]||'';$('accountTitle').value=data?.[3]||''}
  }
  function memberCards(){
@@ -176,6 +185,8 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
   $('personal').innerHTML=`<header><div class="myBar"><a class="brand" href="/"><img src="/icon-192.png" width="35" height="35" alt="">Aurora <b>Work</b></a>${btn('exit','Đăng xuất')}</div></header>
    <div class="myMain"><div class="profileIntro"><div><small>${m.id} · ${e(m.title)||'Nhân viên'}</small><h1>${e(m.name)}</h1></div><span id="memberSync">Đã đồng bộ · ${when(s.now)}</span></div>
    <div class="personalTabs"><a class="subtle" href="/aurora.html#work">Việc 3D ↗</a>${tabs.map(([k,n])=>btn('page',n,k,view===k?'picked':'')).join('')}</div>
+   <div class="flex"><a class="uLink" href="/aurora.html#plaza">Quảng trường 3D ↗</a></div>
+   ${s.progress?'<section class="card"><h2>Điều hành mô phỏng</h2><p>Chế tạo '+s.progress.count.join(' / ')+' · Selene '+s.progress.modules+'/4 khu · '+s.progress.science+' điểm · '+s.progress.transit+' chuyến đang chạy</p><div class="flex">'+(m.rights.lead?btn('lot14','Xếp mẫu sản xuất'):'')+(m.rights.flight?btn('flight14','Tiếp tế Selene')+'<a class="uLink" href="/aurora.html#moon">Mở trạm ↗</a>':'')+'</div></section>':''}
    <div role="status" id="personalStatus"></div>${content}</div>`
  }
  function toast(msg){
@@ -220,6 +231,10 @@ export function setupTeam({state,api,draw,note,errors,ownerLogin,newTask,refresh
   const op=target.dataset.team,id=target.dataset.key
   const m=state()?.accounts?.find(v=>v.id===id),j=state()?.jobs?.find(v=>v.id===+id)
   switch(op){
+   case 'lot14':case 'flight14':{
+    const lot=op==='lot14'
+    return pop(lot?'Giao một mẫu':'Tiếp tế Selene',lot?'<select name="kind"><option value="plane">Máy bay</option><option value="rocket">Tên lửa mô phỏng</option><option value="heli">Trực thăng</option></select>':'<p>Chuyển một kiện mô phỏng tới trạm.</p>','Giao việc',async d=>{update(await api('action',{op:'ultimate',task:lot?'batch':'dispatch',kind:d.kind,index:3,qty:1}));draw()})
+   }
    case 'owner':dialog.close();return ownerLogin()
    case 'signIn':return login()
    case 'exit':return pop('Đăng xuất',`<p>${state().me.passkeys.length?'Bạn có thể đăng nhập lại bằng khóa thiết bị.':'Bạn chưa lưu khóa. Sau khi đăng xuất, cần xin liên kết mời mới từ quản trị viên.'}</p>`,'Đăng xuất',async()=>{await api('logout',{});location.replace('/office?tab=accounts')})

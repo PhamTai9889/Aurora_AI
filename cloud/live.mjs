@@ -1,4 +1,5 @@
-import {demoKey,readTrial,storeTrial,ready,tick,wakeDuty,apply,fresh} from './jobs.js?v=11'
+import {init14} from './ultimate.mjs'
+import {demoKey,readTrial,storeTrial,ready,tick,wakeDuty,apply,fresh,openStudio} from './jobs.js?v=14'
 
 // Notifications contain no office data. Reload using the session currently in the browser.
 export function watchOffice(onChange,scope){
@@ -54,6 +55,8 @@ export function trialState(){
  }
  ready(demo)
  if(!demo.duty)wakeDuty(demo,Date.now())
+ init14(demo,Date.now())
+ openStudio(demo,Date.now())
  tick(demo,Date.now())
  storeTrial(demo)
  return demo

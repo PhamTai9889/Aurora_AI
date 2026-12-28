@@ -175,10 +175,17 @@
    $('miuAsk').value=''
    message('Mình không nhận mã đăng nhập hoặc mã ghép bot. Hãy dùng đúng cửa sổ đăng nhập hoặc cuộc trò chuyện riêng với bot.');return
   }
-  const [reply,key,id]=answer(q,api,lastJob)
+  const answer14=api.extra?.(q)
+  const [reply,key,id]=answer14?[answer14]:answer(q,api,lastJob)
   lastJob=key==='job'?id:undefined
   message(q,'miuUser')
   message(reply,'miuReply',key,id)
+  if($('read14')?.checked&&window.speechSynthesis){
+   const msg=new SpeechSynthesisUtterance(reply);msg.lang='vi-VN'
+   const local=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('vi'))
+   if(local)msg.voice=local
+   speechSynthesis.cancel();speechSynthesis.speak(msg)
+  }
   $('miuAsk').value=''
  }
  function mount(ctx={}){
@@ -207,6 +214,28 @@
    nav.innerHTML='<a href="'+new URL('?tab=overview',document.querySelector('.focal').href)+'">Tổng quan</a><a href="./aurora.html">Thành phố 3D</a>'
    document.body.insertBefore(nav,launch)
   }
+  const voice=document.createElement('div')
+  voice.style.cssText='display:flex;align-items:center;gap:10px;padding:6px 14px;flex-wrap:wrap;font-size:12px;color:#254060;background:#f3f7ff'
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+  voice.innerHTML=(Speech?'<button type="button" id="listen14" style="border:1px solid #9fafdc;padding:6px 10px;border-radius:12px;background:white;color:#274394">Nói với Miu</button>':'')+(window.speechSynthesis?'<label style="display:flex;gap:5px;align-items:center;margin:0"><input type="checkbox" id="read14" style="width:auto;margin:0"> Đọc câu trả lời</label>':'')
+  if(voice.childElementCount){
+   const privacy=modal.querySelector('.privacy')
+   privacy.textContent='Giọng nói có thể dùng dịch vụ của trình duyệt. Tránh đọc dữ liệu riêng.'
+   privacy.style.display='block';privacy.prepend(voice)
+  }
+  if(Speech){
+   let recognition
+   $('listen14').onclick=()=>{
+    if(recognition){recognition.stop();return}
+    const r=recognition=new Speech();r.lang='vi-VN'
+    r.onresult=ev=>{$('miuAsk').value=ev.results[0][0].transcript.slice(0,280);$('miuAsk').focus()}
+    r.onend=()=>{recognition=null;$('listen14').textContent='Nói với Miu'}
+    r.onerror=()=>message('Chưa nhận được giọng nói. Bạn có thể nhập câu hỏi bằng bàn phím.')
+    try{r.start();$('listen14').textContent='Dừng nghe'}catch{r.onend()}
+   }
+   modal.addEventListener('close',()=>recognition?.abort())
+  }
+  modal.addEventListener('close',()=>{if($('read14')?.checked)speechSynthesis.cancel()})
   function place(){
    const dock=$('dock')
    if(!dock){

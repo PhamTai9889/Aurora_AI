@@ -1,3 +1,4 @@
+import {choose14,authorize14,start14,finish14,step14,wake14,view14,command14,zalo14,summary14} from './ultimate.mjs'
 // Domain state for a single private virtual office. All timestamps are UTC milliseconds.
 export const VN=7*3600000
 export const kinds={
@@ -70,6 +71,12 @@ function make(s,kind,data,now,source){
 }
 export function apply(s,op,d,now,source='Web',actor=null){
  ready(s)
+ if(op==='ultimate'){
+  const result=command14(s,d,now,notify)
+  record(s,result,now)
+  stepStudio(s,now)
+  return result
+ }
  if(op==='prototype'||op==='studio')return controlStudio(s,{...d,op},now)
  if(['labCreate','labEdit','labNeed','labCost','plan','purchase','issue'].includes(op)){
   const text=workshop(s,op,d,now,source);record(s,text,now);return text
@@ -171,12 +178,14 @@ export function tick(s,t){
   record(s,msg,t);notify(s,msg,t)
  }
  if(s.duty&&wakeDuty(s,t))dirty=true
+ if(step14(s,t))dirty=true
  if(s.studio&&stepStudio(s,t))dirty=true
- if(s.daily&&s.nextDaily<=t){notify(s,report(s,t),t,true);s.nextDaily=nextHour(t,s.hour);dirty=true}
+ if(s.daily&&s.nextDaily<=t){notify(s,report(s,t)+(s.u14?'\n'+summary14(s,t):''),t,true);s.nextDaily=nextHour(t,s.hour);dirty=true}
  return dirty
 }
 export function nextWake(s){
  const wake=[]
+ const ultimate=wake14(s.u14);if(ultimate)wake.push(ultimate)
  const lab=studioWake(s);if(lab)wake.push(lab)
  if(s.duty?.on){
   if(s.duty.next)wake.push(s.duty.next)
@@ -194,9 +203,9 @@ export function nextWake(s){
 }
 export function view(s,now){
  ready(s)
- return {now,studio:s.studio,supplyPlan:s.supplyPlan,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:[...s.jobs,...roundJobs(s,now)],feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
+ return {now,u14:view14(s,now),studio:s.studio,supplyPlan:s.supplyPlan,revision:s.revision||0,duty:s.duty,cityAlerts:(s.cityAlerts??s.alerts),shiftAlerts:!!s.shiftAlerts,cityMade:s.cityMade, catalog:s.catalog,moves:s.moves,handoffs:s.handoffs,ledger:s.ledger,projects:s.projects,posts:s.posts,messages:s.messages,world:s.world,jobs:[...s.jobs,...roundJobs(s,now)],feed:s.feed,counts:s.counts,light:s.light,lightAt:s.lightAt,alerts:s.alerts,daily:s.daily,hour:s.hour,bot:s.bot?.name||'',paired:!!s.peer,queued:s.out.length,sent:s.sent,failed:s.failed,lastError:s.lastError||'',connected:!!s.bot?.connected,code:s.pair?.expires>now?s.pair.code:null,expires:s.pair?.expires||0}
 }
-export const help='Aurora · /nghiencuu /thieu /chiphi\n/3d /ca /robot a1 /robot stock /robot jobs\n/trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
+export const help='Aurora 14 · /ceo /dexuat /vatlieu /selene /camera 06 /nhansu\n/lo 3 may bay · /chapnhan P1 · /tuchoi P1\nAurora · /nghiencuu /thieu /chiphi\n/3d /ca /robot a1 /robot stock /robot jobs\n/trangthai /baocao /web\n/maybay /tenlua /tructhang /tiepvan\n/viec Tên việc | Người phụ trách\n/nhan 12 · /xong 12 Kết quả · /duyet 12 · /tralai 12\n/duan · /lich · /tin Nội dung · /kho · /quy\n/ngay /dem · /bat · /tat · /nhac 18 · /huy'
 export function receive(s,event,t,base,oneTimeCode){
  const m=event?.message
  if(!s.bot||event?.event_name!=='message.text.received'||m?.chat?.chat_type!=='PRIVATE'||m.from?.is_bot!==false||!m.chat.id||!m.from.id||!m.message_id||typeof m.text!=='string'||m.text.length>580)return false
@@ -215,7 +224,9 @@ export function receive(s,event,t,base,oneTimeCode){
  const action=({trangthai:'report',baocao:'report',maybay:'plane',tenlua:'rocket',tructhang:'heli',tiepvan:'supply',ngay:'day',dem:'night',viec:'task',nhan:'take',xong:'submit',duyet:'approve',tralai:'return'})[cmd]
  let result
  try{
-  if(['thieu','chiphi','nghiencuu'].includes(cmd)){
+  const extra=zalo14(s,text,t,base,notify)
+  if(extra){result=extra;if(s.u14&&s.studio)stepStudio(s,t)}
+  else if(['thieu','chiphi','nghiencuu'].includes(cmd)){
    const {labs,parts,costs:c}=operations(s),cash=v=>v.toLocaleString('vi-VN')+' ₫'
    if(cmd==='thieu')result=parts.filter(v=>v.short).map(v=>v.name+' · thiếu '+v.short+' · '+(v.price?cash(v.estimate):'chưa báo giá')).join('\n')||'Đủ vật tư theo định mức đã khai báo.'
    if(cmd==='chiphi')result='Đã chi nhập kho '+cash(c.imports)+'\nPhát triển '+cash(c.development)+'\nCần nhập thêm '+cash(c.estimate)+' · '+c.unpriced+' mặt hàng chưa báo giá.'
@@ -885,6 +896,7 @@ function controlStudio(s,d,t){
  const a=s.studio
  if(d.op==='prototype'){
   if(a.project||!prototypeKinds.includes(d.kind))throw Error('busy')
+  if(!authorize14(s,d.kind,t,notify))return s.u14.block
   beginPrototype(s,t,d.kind)
   return 'Đã bắt đầu DA'+a.project
  }
@@ -918,14 +930,16 @@ function beginPrototype(s,t,kind){
   created:t,due:0,closed:0,note:goal,
   lab:{goal,requirements:'Dữ liệu kho, hàng chờ tại '+type[1]+' và một mẫu 3D. Dùng tài nguyên mô phỏng, không ghi chi.',needs:[],budget:0},
   auto:{kind,sku,seq,sample,queued:queue.length,line,finish}}
+ if(s.u14){p.team='Đội mô phỏng · Aurora 14';p.lab.requirements='Kho mô phỏng, nhân viên, robot và hai lịch bàn giao.'}
  a.project=p.id;a.next=t+a.minutes*minute
  s.projects.unshift(p)
+ start14(s,p,t,notify)
  const times=[t,t+20000,t+45000,finish,finish+12000]
  const names=['Lấy mẫu dữ liệu tại '+type[1],'So sánh hai lịch bàn giao',type[0]+' · '+type[3],'Đối chiếu thành phẩm và lập báo cáo']
  for(let i=0;i<4;i++){
   const production=i===2
   const j={id:++s.seq,kind:production?kind:'experiment',robotLab:true,operator:makerStaff[i],project:p.id,step:i+1,
-   title:names[i],team:production?type[1]:makerTeams[i],technician:makerTeams[i],source:'Aurora 13 · Tự động',
+   title:names[i],team:production?type[1]:makerTeams[i],technician:makerTeams[i],source:s.u14?'Aurora 14 · Tự động':'Aurora 13 · Tự động',
    phase:i?0:1,created:t,start:production?line:times[i],until:times[i+1],end:production?finish:0,due:0,closed:0,
    note:i?'Chờ bước trước':'Đọc tồn kho và lịch giao 3D'}
   if(production)p.auto.order=j.id
@@ -975,21 +989,25 @@ function stepStudio(s,t){
    record(s,'DA'+p.id+' · '+j.team+' · '+j.result,j.until)
   }
   if(final?.closed){
+   final.result+=finish14(s,p,final.closed)
+   final.note=final.result
    p.closed=final.closed;p.auto.report=final.result;a.project=0;a.completed++
    a.last={id:p.id,title:p.title,at:p.closed,report:final.result}
    if(!(s.cityAlerts??s.alerts))info.zalo={status:'off',at:t}
    else if(!s.bot||!s.peer)info.zalo={status:'unpaired',at:t}
    else{
-    const m=notify(s,'AURORA 13 · Hoàn tất DA'+p.id+'\n'+p.title+'\n'+final.result+'\n/duan · /nghiencuu · /kho',t,true)
+    const m=notify(s,(s.u14?'AURORA 14':'AURORA 13')+' · Hoàn tất DA'+p.id+'\n'+p.title+'\n'+final.result+'\n/duan · /nghiencuu · /kho',t,true)
     if(m){m.study=p.id;studioNotice(s,m,'queued',t)}
     else info.zalo={status:'full',at:t}
    }
-   if(a.next<=t)a.next=t+a.minutes*minute
+   if(s.u14?.queue?.length)a.next=t+5000
+   else if(a.next<=t)a.next=t+a.minutes*minute
    changed=true
   }
  }
  if(!a.project&&a.on&&a.next<=t&&s.duty?.on){
-  const kind=a.choice==='rotate'?prototypeKinds[a.serial%3]:a.choice
+  const kind=choose14(s,a.choice==='rotate'?prototypeKinds[a.serial%3]:a.choice)
+  if(!authorize14(s,kind,t,notify))return true
   beginPrototype(s,t,kind)
   changed=true
  }
