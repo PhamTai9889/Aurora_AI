@@ -1292,7 +1292,8 @@ body.fabMode #city{top:var(--fTop);width:calc(100% - var(--fRail));height:calc(1
 .fOrder .fItem button{font-size:12px;padding:6px 8px}
 .fOrder p.fInfo{color:#9cb1cc;font-size:12px;margin-bottom:0}
 #popup:has(.fOrder){width:min(468px,94vw);max-height:92dvh}
-#fabQuick[hidden]{display:none!important}
+/* Indoor rendering skips fabUpdate. Keep the floor selector clear during entry as well. */
+.indoors #fabQuick,#fabQuick[hidden]{display:none!important}
 @media(min-width:851px){
  body.closed #fabQuick{display:flex;position:absolute;top:var(--gap);right:76px;z-index:9;min-height:39px}
  #controller{display:grid;grid-template-columns:1fr auto auto}
